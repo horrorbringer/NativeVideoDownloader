@@ -1503,6 +1503,9 @@ pub async fn resolve_vimeo_native(url: &str, proxy: Option<&str>) -> Result<Vide
 /// Scrapes a generic webpage's HTML to locate embedded video tags, OpenGraph video, or .m3u8/.mp4 stream URLs with optional proxy
 pub async fn scrape_page_for_media_with_proxy(page_url: &str, proxy: Option<&str>) -> Result<VideoMetadata> {
     info!("Universal media sniffer analyzing page: {} (proxy: {:?})", page_url, proxy);
+    if super::huangguoai::is_huangguoai_url(page_url) {
+        return super::huangguoai::inspect_huangguoai(page_url, proxy).await;
+    }
     let mut builder = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
         .user_agent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
@@ -3785,6 +3788,14 @@ static SHARED_HTTP_CLIENT: std::sync::LazyLock<reqwest::Client> = std::sync::Laz
 
 /// Resolves the underlying stream or platform URL (such as Dailymotion, YouTube, Vimeo, or .m3u8).
 pub async fn resolve_playable_stream_url(url: &str, proxy: Option<&str>) -> String {
+    // Fast path: Huangguoai encrypted edge playback resolution (fresh auth_key per request)
+    if super::huangguoai::is_huangguoai_url(url) {
+        if let Ok(stream) = super::huangguoai::resolve_huangguoai_stream(url, proxy).await {
+            info!("Resolved Huangguoai playable stream: {} -> {}", url, stream);
+            return stream;
+        }
+    }
+
     // Fast path: KissKH episode streaming resolution
     if url.contains("kisskh.") && url.contains("ep=") {
         if let Ok(stream) = resolve_kisskh_episode_stream(url, proxy).await {

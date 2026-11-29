@@ -1,4 +1,5 @@
 pub mod extractor;
+pub mod huangguoai;
 pub mod job;
 pub mod manager;
 pub mod progress;

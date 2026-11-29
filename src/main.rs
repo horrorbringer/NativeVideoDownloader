@@ -389,6 +389,9 @@ fn run_url_analysis(
         window.set_format_720_label("720p HD".into());
         window.set_format_480_label("480p SD".into());
         window.set_format_audio_label("Extract Audio".into());
+        window.set_has_format_1080(true);
+        window.set_has_format_720(true);
+        window.set_has_format_480(true);
         window.set_status_message(format!("Inspecting media at {}...", url_str).into());
     }
 
@@ -531,9 +534,41 @@ fn run_url_analysis(
                     (None, None) => String::new(),
                 };
 
+                // Check which resolutions were actually detected from the origin source
+                // (before ensure_available_formats() populates generic fallback entries).
+                // For streaming-platform playlists (e.g. YouTube playlists), yt-dlp --flat-playlist
+                // doesn't list per-video formats upfront, but still supports capping resolution per item.
+                let is_platform_playlist = metadata.is_playlist
+                    && crate::downloader::extractor::is_streaming_platform(&url_str)
+                    && metadata.available_formats.is_empty();
+
+                let has_1080 = is_platform_playlist
+                    || metadata.size_1080p.is_some()
+                    || metadata.available_formats.iter().any(|f| f.format_id == "1080p");
+                let has_720 = is_platform_playlist
+                    || metadata.size_720p.is_some()
+                    || metadata.available_formats.iter().any(|f| f.format_id == "720p");
+                let has_480 = is_platform_playlist
+                    || metadata.size_480p.is_some()
+                    || metadata.available_formats.iter().any(|f| f.format_id == "480p");
+                let has_multi_res = has_1080 || has_720 || has_480;
+
+                let best_base_label = if has_multi_res {
+                    "Best Quality".to_string()
+                } else if let Some(ref res) = metadata.resolution {
+                    let trimmed = res.trim();
+                    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("unknown") {
+                        "Source Quality".to_string()
+                    } else {
+                        format!("Source Quality ({})", trimmed)
+                    }
+                } else {
+                    "Source Quality".to_string()
+                };
+
                 let format_best_label = match metadata.size_best.or(metadata.content_length) {
-                    Some(s) => format!("Best Quality • ~{}", DownloadProgress::format_size(s)),
-                    None => "Best Quality".to_string(),
+                    Some(s) => format!("{} • ~{}", best_base_label, DownloadProgress::format_size(s)),
+                    None => best_base_label,
                 };
 
                 let format_1080_label = match metadata.size_1080p {
@@ -638,6 +673,16 @@ fn run_url_analysis(
                     window.set_format_720_label(format_720_label.into());
                     window.set_format_480_label(format_480_label.into());
                     window.set_format_audio_label(format_audio_label.into());
+                    window.set_has_format_1080(has_1080);
+                    window.set_has_format_720(has_720);
+                    window.set_has_format_480(has_480);
+                    let cur_fmt = window.get_selected_format_index();
+                    if (cur_fmt == 1 && !has_1080)
+                        || (cur_fmt == 2 && !has_720)
+                        || (cur_fmt == 3 && !has_480)
+                    {
+                        window.set_selected_format_index(0);
+                    }
                     window.set_status_message(
                         if is_playlist {
                             format!("Series analyzed: {} episodes found. Ready to download.", playlist_count).into()
@@ -670,6 +715,9 @@ fn run_url_analysis(
                     window.set_format_720_label("720p HD".into());
                     window.set_format_480_label("480p SD".into());
                     window.set_format_audio_label("Extract Audio".into());
+                    window.set_has_format_1080(true);
+                    window.set_has_format_720(true);
+                    window.set_has_format_480(true);
                     window.set_has_error(true);
                     window.set_error_message(clean_msg.into());
                     window.set_status_message("Unable to analyze URL. See details above.".into());
@@ -705,9 +753,25 @@ struct DownloadItemDto {
     destination_display: String,
 }
 
+fn is_valid_slinted_image_bytes(bytes: &[u8]) -> bool {
+    bytes.starts_with(&[0xFF, 0xD8, 0xFF]) // JPEG
+        || bytes.starts_with(b"\x89PNG\r\n\x1a\n") // PNG
+        || bytes.starts_with(b"GIF8") // GIF
+        || bytes.starts_with(b"BM") // BMP
+}
+
+fn is_webp_avif_heic(bytes: &[u8], url: &str) -> (bool, bool, bool) {
+    let is_webp = bytes.starts_with(b"RIFF") && bytes.len() > 12 && &bytes[8..12] == b"WEBP";
+    let is_avif = (bytes.len() > 12 && (&bytes[4..12] == b"ftypavif" || &bytes[4..12] == b"ftypavis"))
+        || url.to_lowercase().contains(".avif");
+    let is_heic = bytes.len() > 12 && (&bytes[4..12] == b"ftypheic" || &bytes[4..12] == b"ftypmif1");
+    (is_webp, is_avif, is_heic)
+}
+
 /// Computes a deterministic cache path for a thumbnail URL if it has already been downloaded.
 pub fn get_cached_thumbnail_path_for_url(url: &str) -> Option<std::path::PathBuf> {
     use std::hash::{Hash, Hasher};
+    use std::io::Read;
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     url.hash(&mut hasher);
     let hash = format!("{:016x}", hasher.finish());
@@ -715,19 +779,24 @@ pub fn get_cached_thumbnail_path_for_url(url: &str) -> Option<std::path::PathBuf
     for ext in &["png", "jpg", "jpeg", "webp"] {
         let candidate = temp.join(format!("nvd_thumb_{}.{}", hash, ext));
         if candidate.is_file() {
-            if let Ok(meta) = std::fs::metadata(&candidate) {
-                if meta.len() > 0 {
-                    return Some(candidate);
+            if let Ok(mut file) = std::fs::File::open(&candidate) {
+                let mut header = [0u8; 16];
+                if let Ok(n) = file.read(&mut header) {
+                    if n >= 4 && is_valid_slinted_image_bytes(&header[..n]) {
+                        return Some(candidate);
+                    }
                 }
             }
+            // Remove stale/corrupt/encrypted cached file so it can be re-fetched cleanly
+            let _ = std::fs::remove_file(&candidate);
         }
     }
     None
 }
 
 /// Downloads a remote thumbnail image to a temporary file for rendering in the UI thread.
-/// Automatically handles and converts AVIF, WebP, and HEIC images to standard PNG format.
-/// Employs deterministic caching by URL to allow instantaneous zero-delay reuse across download cards.
+/// Automatically handles and converts AVIF, WebP, and HEIC images to standard PNG format,
+/// and decrypts AES-128-CBC protected thumbnails when applicable.
 async fn download_thumbnail_to_cache(url: &str) -> Option<std::path::PathBuf> {
     if let Some(cached) = get_cached_thumbnail_path_for_url(url) {
         info!("Reusing existing cached thumbnail for URL: {:?}", cached);
@@ -745,17 +814,22 @@ async fn download_thumbnail_to_cache(url: &str) -> Option<std::path::PathBuf> {
         warn!("Thumbnail HTTP fetch returned status: {}", resp.status());
         return None;
     }
-    let bytes = resp.bytes().await.ok()?;
+    let mut bytes = resp.bytes().await.ok()?.to_vec();
+
+    // If raw bytes are not a recognized image (e.g. AES-encrypted pic.qnlycc.cn thumbnails), try decrypting
+    let (w0, a0, h0) = is_webp_avif_heic(&bytes, url);
+    if !is_valid_slinted_image_bytes(&bytes) && !(w0 || a0 || h0) {
+        if let Some(decrypted) = crate::downloader::huangguoai::decrypt_huangguoai_image(&bytes) {
+            bytes = decrypted;
+        }
+    }
 
     use std::hash::{Hash, Hasher};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     url.hash(&mut hasher);
     let hash = format!("{:016x}", hasher.finish());
 
-    let is_webp = bytes.starts_with(b"RIFF") && bytes.len() > 12 && &bytes[8..12] == b"WEBP";
-    let is_avif = (bytes.len() > 12 && (&bytes[4..12] == b"ftypavif" || &bytes[4..12] == b"ftypavis"))
-        || url.to_lowercase().contains(".avif");
-    let is_heic = bytes.len() > 12 && (&bytes[4..12] == b"ftypheic" || &bytes[4..12] == b"ftypmif1");
+    let (is_webp, is_avif, is_heic) = is_webp_avif_heic(&bytes, url);
 
     if is_webp || is_avif || is_heic {
         let raw_ext = if is_avif { "avif" } else if is_heic { "heic" } else { "webp" };
@@ -790,8 +864,20 @@ async fn download_thumbnail_to_cache(url: &str) -> Option<std::path::PathBuf> {
         }
     }
 
-    let is_png = bytes.starts_with(b"\x89PNG") || url.to_lowercase().contains(".png");
-    let ext = if is_png { "png" } else { "jpg" };
+    if !is_valid_slinted_image_bytes(&bytes) {
+        warn!("Skipping invalid/undecodable thumbnail from {}", url);
+        return None;
+    }
+
+    let ext = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        "png"
+    } else if bytes.starts_with(b"GIF8") {
+        "gif"
+    } else if bytes.starts_with(b"BM") {
+        "bmp"
+    } else {
+        "jpg"
+    };
     let temp_file = std::env::temp_dir().join(format!("nvd_thumb_{}.{}", hash, ext));
     if tokio::fs::write(&temp_file, &bytes).await.is_err() {
         return None;
@@ -1640,6 +1726,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             window.set_format_720_label("720p HD".into());
             window.set_format_480_label("480p SD".into());
             window.set_format_audio_label("Extract Audio".into());
+            window.set_has_format_1080(true);
+            window.set_has_format_720(true);
+            window.set_has_format_480(true);
             window.set_has_thumbnail(false);
             window.set_thumbnail_image(slint::Image::default());
             window.set_has_subtitles(false);

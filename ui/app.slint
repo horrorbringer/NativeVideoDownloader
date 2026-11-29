@@ -126,6 +126,9 @@ export component AppWindow inherits Window {
     in-out property <string> format_720_label: "720p HD";
     in-out property <string> format_480_label: "480p SD";
     in-out property <string> format_audio_label: "Extract Audio";
+    in-out property <bool> has_format_1080: true;
+    in-out property <bool> has_format_720: true;
+    in-out property <bool> has_format_480: true;
 
     // Dedicated Audio Extractor properties
     in-out property <int> selected_audio_format_index: 0;
@@ -665,6 +668,9 @@ export component AppWindow inherits Window {
                 format_720_label: root.format_720_label;
                 format_480_label: root.format_480_label;
                 format_audio_label: root.format_audio_label;
+                has_format_1080: root.has_format_1080;
+                has_format_720: root.has_format_720;
+                has_format_480: root.has_format_480;
                 selected_audio_format_index <=> root.selected_audio_format_index;
                 selected_audio_bitrate_index <=> root.selected_audio_bitrate_index;
                 embed_audio_metadata <=> root.embed_audio_metadata;

@@ -60,6 +60,9 @@ export component HomeTab inherits ScrollView {
     in-out property <string> format_720_label: "720p HD";
     in-out property <string> format_480_label: "480p SD";
     in-out property <string> format_audio_label: "Extract Audio";
+    in-out property <bool> has_format_1080: true;
+    in-out property <bool> has_format_720: true;
+    in-out property <bool> has_format_480: true;
 
     // Dedicated Audio Extractor options
     in-out property <int> selected_audio_format_index: 0;
@@ -983,21 +986,21 @@ export component HomeTab inherits ScrollView {
                         selected: root.selected_format_index == 0;
                         clicked => { root.selected_format_index = 0; }
                     }
-                    IconChip {
+                    if root.has_format_1080: IconChip {
                         text: root.format_1080_label;
                         icon: @image-url("../icons/video.svg");
                         has_icon: true;
                         selected: root.selected_format_index == 1;
                         clicked => { root.selected_format_index = 1; }
                     }
-                    IconChip {
+                    if root.has_format_720: IconChip {
                         text: root.format_720_label;
                         icon: @image-url("../icons/video.svg");
                         has_icon: true;
                         selected: root.selected_format_index == 2;
                         clicked => { root.selected_format_index = 2; }
                     }
-                    IconChip {
+                    if root.has_format_480: IconChip {
                         text: root.format_480_label;
                         icon: @image-url("../icons/video.svg");
                         has_icon: true;

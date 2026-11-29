@@ -1149,13 +1149,14 @@ export component DownloadsTab inherits VerticalLayout {
 
                     // Left Column: Checkbox + Thumbnail Preview (or Icon Badge fallback)
                     HorizontalLayout {
+                        horizontal-stretch: 0;
                         spacing: 10px;
                         alignment: start;
 
-                        // Checkbox (top-aligned)
+                        // Checkbox (aligned with thumbnail/badge)
                         VerticalLayout {
                             alignment: start;
-                            padding-top: 8px;
+                            padding-top: item.has_thumbnail ? 17px : 14px;
 
                             Rectangle {
                                 width: 20px;
@@ -1251,9 +1252,9 @@ export component DownloadsTab inherits VerticalLayout {
 
                             // Fallback: Status icon badge (no thumbnail available)
                             if !item.has_thumbnail: Rectangle {
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 9px;
+                                width: 48px;
+                                height: 48px;
+                                border-radius: 10px;
                                 background: item.status == "Completed" ? (Theme.is_dark ? #064e3b : #dcfce7) :
                                             item.status == "Downloading" ? (Theme.is_dark ? #1e293b : #e0f2fe) :
                                             item.status == "Paused" ? (Theme.is_dark ? #451a03 : #fef3c7) :
@@ -1300,7 +1301,6 @@ export component DownloadsTab inherits VerticalLayout {
 
                         // Row 1: Header (Title + Badges on Left | Action Buttons on Right)
                         HorizontalLayout {
-                            alignment: space-between;
                             spacing: 12px;
 
                             VerticalLayout {
