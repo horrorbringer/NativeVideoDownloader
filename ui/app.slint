@@ -19,10 +19,10 @@ export { DownloadItemData, EpisodeItemData, HistoryItemData, LogEntryData, Speed
 export component AppWindow inherits Window {
     title: root.active_downloads_count > 0 ? ("Native Video Downloader (" + root.active_downloads_count + " downloading • " + root.current_total_speed_text + ")") : "Native Video Downloader";
     icon: @image-url("../assets/app_icon.png");
-    preferred-width: 1180px;
-    preferred-height: 760px;
-    min-width: 860px;
-    min-height: 560px;
+    preferred-width: 960px;
+    preferred-height: 620px;
+    min-width: 760px;
+    min-height: 500px;
     background: Theme.app_bg;
 
     in-out property <bool> is_dark_mode <=> Theme.is_dark;
@@ -126,6 +126,7 @@ export component AppWindow inherits Window {
     in-out property <string> format_720_label: "720p HD";
     in-out property <string> format_480_label: "480p SD";
     in-out property <string> format_audio_label: "Extract Audio";
+    in-out property <string> file_manager_label: "Finder";
     in-out property <bool> has_format_1080: true;
     in-out property <bool> has_format_720: true;
     in-out property <bool> has_format_480: true;
@@ -366,38 +367,38 @@ export component AppWindow inherits Window {
     HorizontalLayout {
         // Sidebar Navigation
         Rectangle {
-            width: 216px;
+            width: 176px;
             background: Theme.sidebar_bg;
             border-width: 1px;
             border-color: Theme.sidebar_border;
             animate background { duration: 150ms; }
 
             VerticalLayout {
-                padding: 10px;
-                spacing: 4px;
+                padding: 8px;
+                spacing: 3px;
 
                 // App Title & Brand + Quick Theme Toggle
                 HorizontalLayout {
                     alignment: space-between;
-                    padding-bottom: 10px;
+                    padding-bottom: 8px;
                     padding-left: 2px;
                     padding-right: 2px;
                     padding-top: 2px;
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: 7px;
                         Rectangle {
-                            width: 32px;
-                            height: 32px;
-                            border-radius: 8px;
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 7px;
                             background: Theme.sidebar_brand_bg;
                             border-width: 1px;
                             border-color: Theme.sidebar_brand_border;
 
                             Image {
                                 source: @image-url("icons/bolt.svg");
-                                width: 17px;
-                                height: 17px;
+                                width: 14px;
+                                height: 14px;
                                 colorize: Theme.brand_purple;
                                 x: (parent.width - self.width) / 2;
                                 y: (parent.height - self.height) / 2;
@@ -406,17 +407,17 @@ export component AppWindow inherits Window {
 
                         VerticalLayout {
                             alignment: center;
-                            spacing: 1px;
+                            spacing: 0px;
                             Text {
                                 text: "Media Stream";
                                 color: Theme.text_primary;
-                                font-size: 14px;
+                                font-size: 12px;
                                 font-weight: 700;
                             }
                             Text {
                                 text: "Native Pro Downloader";
                                 color: Theme.brand_purple;
-                                font-size: 11px;
+                                font-size: 10px;
                                 font-weight: 600;
                             }
                         }
@@ -560,15 +561,15 @@ export component AppWindow inherits Window {
 
         // Main Content Area
         VerticalLayout {
-            padding: 16px;
-            spacing: 14px;
+            padding: 12px;
+            spacing: 10px;
 
             // Header Bar
             HorizontalLayout {
                 alignment: space-between;
 
                 VerticalLayout {
-                    spacing: 2px;
+                    spacing: 1px;
                     Text {
                         text: root.active_tab == 0 ? "Download Media" :
                               root.active_tab == 1 ? "Active Downloads" :
@@ -576,7 +577,7 @@ export component AppWindow inherits Window {
                               root.active_tab == 3 ? "Engine & Activity Logs" :
                               root.active_tab == 4 ? "Application Settings" : "About This Tool";
                         color: Theme.text_primary;
-                        font-size: 20px;
+                        font-size: 16px;
                         font-weight: 700;
                     }
                     Text {
@@ -586,7 +587,7 @@ export component AppWindow inherits Window {
                               root.active_tab == 3 ? "Real-time engine operations, streaming events, and diagnostics" :
                               root.active_tab == 4 ? "Configure directories, concurrency, and defaults" : "System architecture, core engine diagnostics & supported extractors";
                         color: Theme.text_secondary;
-                        font-size: 12px;
+                        font-size: 11px;
                     }
                 }
 
@@ -722,6 +723,7 @@ export component AppWindow inherits Window {
             }
 
             if root.active_tab == 1: DownloadsTab {
+                file_manager_label: root.file_manager_label;
                 download_items: root.download_items;
                 total_queue_count: root.total_queue_count;
                 queue_filter_index <=> root.queue_filter_index;
@@ -772,6 +774,7 @@ export component AppWindow inherits Window {
             }
 
             if root.active_tab == 2: HistoryTab {
+                file_manager_label: root.file_manager_label;
                 history_items: root.history_items;
                 history_search_query <=> root.history_search_query;
                 history_status_filter <=> root.history_status_filter;
@@ -816,6 +819,7 @@ export component AppWindow inherits Window {
             }
 
             if root.active_tab == 4: SettingsTab {
+                file_manager_label: root.file_manager_label;
                 download_dir_path <=> root.download_dir_path;
                 selected_speed_limit_index <=> root.selected_speed_limit_index;
                 selected_concurrency <=> root.selected_concurrency;
@@ -938,10 +942,10 @@ export component AppWindow inherits Window {
             // Status bar at bottom
             Rectangle {
                 background: Theme.sidebar_status_bg;
-                border-radius: 8px;
+                border-radius: 6px;
                 border-width: 1px;
                 border-color: Theme.sidebar_status_border;
-                height: 36px;
+                height: 28px;
 
                 HorizontalLayout {
                     padding-left: 12px;
@@ -1078,6 +1082,7 @@ export component AppWindow inherits Window {
 
     // Built-in Audio Extractor & Media Converter Modal
     MediaConverterModal {
+        file_manager_label: root.file_manager_label;
         is_open: root.show_converter_modal;
         source_file_path: root.converter_source_path;
         source_file_title: root.converter_source_title;

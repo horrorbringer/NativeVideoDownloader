@@ -17,27 +17,27 @@ export component ActionButton inherits Rectangle {
                 root.danger ? (touch.pressed ? Theme.btn_danger_pressed : touch.has-hover ? Theme.btn_danger_hover : Theme.btn_danger_bg) :
                 (touch.pressed ? Theme.btn_secondary_pressed : touch.has-hover ? Theme.btn_secondary_hover : Theme.btn_secondary_bg);
     animate background { duration: 120ms; }
-    border-radius: 7px;
+    border-radius: 6px;
     border-width: 1px;
     border-color: !root.enabled ? Theme.btn_disabled_border :
                   root.primary ? Theme.primary_border :
                   root.danger ? Theme.btn_danger_border :
                   Theme.btn_secondary_border;
     animate border-color { duration: 120ms; }
-    height: 34px;
+    height: 28px;
 
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        spacing: 7px;
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 5px;
         alignment: center;
 
         if root.loading: VerticalLayout {
             alignment: center;
             Spinner {
                 indeterminate: true;
-                width: 14px;
-                height: 14px;
+                width: 12px;
+                height: 12px;
             }
         }
 
@@ -45,8 +45,8 @@ export component ActionButton inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                width: 14px;
-                height: 14px;
+                width: 12px;
+                height: 12px;
                 colorize: !root.enabled ? Theme.btn_disabled_text :
                           (root.primary || root.danger) ? #ffffff :
                           (touch.has-hover ? Theme.text_primary : Theme.text_secondary);
@@ -59,7 +59,7 @@ export component ActionButton inherits Rectangle {
             color: !root.enabled ? Theme.btn_disabled_text :
                    (root.primary || root.danger) ? #ffffff :
                    (touch.has-hover ? Theme.text_primary : Theme.btn_secondary_text);
-            font-size: 12px;
+            font-size: 11px;
             font-weight: (root.primary || root.danger) ? 600 : 500;
             vertical-alignment: center;
             animate color { duration: 120ms; }

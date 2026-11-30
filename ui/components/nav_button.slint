@@ -10,29 +10,29 @@ export component NavButton inherits Rectangle {
     background: root.active ? Theme.nav_active_bg :
                 touch.has-hover ? Theme.nav_hover_bg : transparent;
     animate background { duration: 120ms; }
-    border-radius: 8px;
+    border-radius: 6px;
     border-width: 1px;
     border-color: root.active ? Theme.nav_active_border :
                   touch.has-hover ? Theme.nav_hover_border : transparent;
     animate border-color { duration: 120ms; }
-    height: 36px;
+    height: 30px;
 
     HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 10px;
-        spacing: 10px;
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 8px;
         alignment: space-between;
 
         HorizontalLayout {
-            spacing: 10px;
+            spacing: 8px;
             alignment: start;
 
             VerticalLayout {
                 alignment: center;
                 Image {
                     source: root.icon;
-                    width: 16px;
-                    height: 16px;
+                    width: 14px;
+                    height: 14px;
                     colorize: root.active ? Theme.brand_purple : (touch.has-hover ? Theme.text_primary : Theme.icon_default);
                     animate colorize { duration: 120ms; }
                 }
@@ -41,7 +41,7 @@ export component NavButton inherits Rectangle {
             Text {
                 text: root.text;
                 color: root.active ? Theme.nav_active_text : (touch.has-hover ? Theme.text_primary : Theme.nav_inactive_text);
-                font-size: 13px;
+                font-size: 12px;
                 font-weight: root.active ? 600 : 500;
                 vertical-alignment: center;
                 animate color { duration: 120ms; }
@@ -53,19 +53,19 @@ export component NavButton inherits Rectangle {
             alignment: center;
             Rectangle {
                 background: root.active ? Theme.primary_accent : Theme.chip_bg;
-                border-radius: 9px;
-                height: 18px;
-                min-width: 18px;
+                border-radius: 8px;
+                height: 16px;
+                min-width: 16px;
 
                 HorizontalLayout {
-                    padding-left: 6px;
-                    padding-right: 6px;
+                    padding-left: 5px;
+                    padding-right: 5px;
                     alignment: center;
 
                     Text {
                         text: root.badge_count;
                         color: root.active ? #ffffff : Theme.chip_text;
-                        font-size: 10px;
+                        font-size: 9px;
                         font-weight: 700;
                         vertical-alignment: center;
                     }

@@ -5,6 +5,7 @@ import { StyledInput } from "../components/styled_input.slint";
 import { Theme } from "../theme.slint";
 
 export component SettingsTab inherits ScrollView {
+    in property <string> file_manager_label: "Finder";
     in-out property <string> download_dir_path: "~/Downloads";
     in-out property <int> selected_speed_limit_index: 0;
     in-out property <int> selected_concurrency: 3;
@@ -122,7 +123,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 14px;
 
                 HorizontalLayout {
@@ -366,7 +367,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 14px;
 
                 HorizontalLayout {
@@ -416,7 +417,7 @@ export component SettingsTab inherits ScrollView {
                         border-width: 1px;
                         border-color: Theme.inner_border;
                         horizontal-stretch: 1;
-                        height: 38px;
+                        height: 30px;
 
                         HorizontalLayout {
                             padding-left: 12px;
@@ -438,15 +439,15 @@ export component SettingsTab inherits ScrollView {
                         text: "Change...";
                         icon: @image-url("../icons/folder.svg");
                         has_icon: true;
-                        height: 38px;
+                        height: 30px;
                         clicked => { root.browse_download_dir(); }
                     }
 
                     ActionButton {
-                        text: "Finder";
+                        text: root.file_manager_label;
                         icon: @image-url("../icons/monitor.svg");
                         has_icon: true;
-                        height: 38px;
+                        height: 30px;
                         clicked => { root.open_current_download_dir(); }
                     }
 
@@ -454,7 +455,7 @@ export component SettingsTab inherits ScrollView {
                         text: "Reset";
                         icon: @image-url("../icons/refresh.svg");
                         has_icon: true;
-                        height: 38px;
+                        height: 30px;
                         clicked => { root.reset_download_dir(); }
                     }
                 }
@@ -492,7 +493,7 @@ export component SettingsTab inherits ScrollView {
                             horizontal-stretch: 1;
                             text <=> root.filename_template;
                             font_size: 13px;
-                            height: 38px;
+                            height: 30px;
                             has_icon: true;
                             icon: @image-url("../icons/sparkles.svg");
                             placeholder_text: "{title} [{resolution}].{ext}";
@@ -506,7 +507,7 @@ export component SettingsTab inherits ScrollView {
                             icon: @image-url("../icons/check.svg");
                             has_icon: true;
                             primary: true;
-                            height: 38px;
+                            height: 30px;
                             clicked => {
                                 root.set_filename_template(root.filename_template);
                             }
@@ -871,7 +872,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 18px;
 
                 // Speed Limiter
@@ -1142,7 +1143,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 18px;
 
                 // Header
@@ -1496,7 +1497,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 14px;
 
                 HorizontalLayout {
@@ -1668,7 +1669,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 14px;
 
                 HorizontalLayout {
@@ -1863,7 +1864,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 14px;
 
                 HorizontalLayout {
@@ -1944,7 +1945,7 @@ export component SettingsTab inherits ScrollView {
                             has_icon: true;
                             icon: @image-url("../icons/bolt.svg");
                             font_size: 13px;
-                            height: 36px;
+                            height: 30px;
                             accepted => {
                                 root.set_proxy(true, self.text);
                             }
@@ -1955,7 +1956,7 @@ export component SettingsTab inherits ScrollView {
                             icon: @image-url("../icons/refresh.svg");
                             has_icon: true;
                             enabled: !root.is_testing_proxy && root.proxy_url_input != "";
-                            height: 36px;
+                            height: 30px;
                             clicked => {
                                 root.test_proxy(root.proxy_url_input);
                             }
@@ -1966,7 +1967,7 @@ export component SettingsTab inherits ScrollView {
                             icon: @image-url("../icons/check.svg");
                             has_icon: true;
                             primary: true;
-                            height: 36px;
+                            height: 30px;
                             clicked => {
                                 root.set_proxy(true, root.proxy_url_input);
                             }
@@ -2066,7 +2067,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 12px;
 
                 HorizontalLayout {
@@ -2200,7 +2201,7 @@ export component SettingsTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 14px;
 
                 HorizontalLayout {

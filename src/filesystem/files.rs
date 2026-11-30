@@ -913,8 +913,11 @@ pub fn reveal_in_file_manager(path: &Path) -> Result<()> {
     }
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
         if resolved.exists() && resolved.is_file() {
-            let _ = std::process::Command::new("explorer").arg(format!("/select,\"{}\"", resolved.display())).spawn();
+            let _ = std::process::Command::new("explorer")
+                .raw_arg(format!("/select,\"{}\"", resolved.display()))
+                .spawn();
         } else if resolved.exists() && resolved.is_dir() {
             let _ = std::process::Command::new("explorer").arg(&resolved).spawn();
         } else {

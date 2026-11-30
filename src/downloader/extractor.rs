@@ -259,6 +259,70 @@ pub fn is_streaming_platform(url: &str) -> bool {
         || lower.contains("kuaikaw.cn")
 }
 
+/// Parses `#EXT-X-STREAM-INF` `RESOLUTION=WxH` heights from an HLS `.m3u8` master playlist.
+pub fn parse_hls_master_resolutions(m3u8_text: &str) -> Vec<u32> {
+    let mut heights = Vec::new();
+    for line in m3u8_text.lines() {
+        let trimmed = line.trim();
+        if !trimmed.starts_with("#EXT-X-STREAM-INF:") {
+            continue;
+        }
+        if let Some(pos) = trimmed.find("RESOLUTION=") {
+            let after = &trimmed[pos + 11..];
+            let token = after.split(',').next().unwrap_or("");
+            if let Some(x_pos) = token.find('x').or_else(|| token.find('X')) {
+                if let Ok(h) = token[x_pos + 1..].trim().parse::<u32>() {
+                    if h > 0 && !heights.contains(&h) {
+                        heights.push(h);
+                    }
+                }
+            }
+        }
+    }
+    heights
+}
+
+/// Fetches an HLS `.m3u8` playlist (if applicable) and returns detected stream heights from `#EXT-X-STREAM-INF`.
+pub async fn detect_hls_resolutions(
+    m3u8_url: &str,
+    referer: Option<&str>,
+    proxy: Option<&str>,
+) -> Vec<u32> {
+    if !m3u8_url.to_ascii_lowercase().contains(".m3u8") {
+        return Vec::new();
+    }
+    let mut builder = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(6))
+        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+    if let Some(p) = proxy {
+        let trimmed = p.trim();
+        if !trimmed.is_empty() {
+            if let Ok(prx) = reqwest::Proxy::all(trimmed) {
+                builder = builder.proxy(prx);
+            }
+        }
+    }
+    let Ok(client) = builder.build() else {
+        return Vec::new();
+    };
+    let mut req = client.get(m3u8_url);
+    if let Some(r) = referer {
+        if !r.trim().is_empty() {
+            req = req.header("Referer", r.trim());
+        }
+    }
+    let Ok(resp) = req.send().await else {
+        return Vec::new();
+    };
+    if !resp.status().is_success() {
+        return Vec::new();
+    }
+    let Ok(text) = resp.text().await else {
+        return Vec::new();
+    };
+    parse_hls_master_resolutions(&text)
+}
+
 /// Checks if a URL directly targets a media file or playlist by extension
 pub fn is_direct_media_url(url: &str) -> bool {
     let lower = url.to_lowercase();
@@ -5635,6 +5699,20 @@ pub async fn clear_all_caches() -> Result<String> {
         Ok("All caches are already clean (0 files to remove).".to_string())
     } else {
         Ok(format!("Cleared: {}", cleared_items.join(", ")))
+    }
+}
+
+#[cfg(test)]
+mod hls_resolution_tests {
+    use super::parse_hls_master_resolutions;
+
+    #[test]
+    fn test_parse_hls_master_resolutions() {
+        let master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1920x1080\n1080p.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=1500000,RESOLUTION=1280x720\n720p.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=854x480\n480p.m3u8\n";
+        assert_eq!(parse_hls_master_resolutions(master), vec![1080, 720, 480]);
+
+        let single_media = "#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXTINF:5.0,\nseg0.ts\n";
+        assert!(parse_hls_master_resolutions(single_media).is_empty());
     }
 }
 

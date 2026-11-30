@@ -6,6 +6,7 @@ import { HistoryItemData } from "../models.slint";
 import { Theme } from "../theme.slint";
 
 export component HistoryTab inherits VerticalLayout {
+    in property <string> file_manager_label: "Finder";
     in-out property <[HistoryItemData]> history_items: [];
     in-out property <string> history_search_query: "";
     in-out property <int> history_status_filter: 0; // 0 = All, 1 = Completed, 2 = Failed
@@ -59,7 +60,7 @@ export component HistoryTab inherits VerticalLayout {
 
                 Rectangle {
                     width: 38px;
-                    height: 38px;
+                    height: 30px;
                     border-radius: 19px;
                     background: Theme.is_dark ? #2e1065 : #f3e8ff;
                     border-width: 1px;
@@ -101,7 +102,7 @@ export component HistoryTab inherits VerticalLayout {
 
                 Rectangle {
                     width: 38px;
-                    height: 38px;
+                    height: 30px;
                     border-radius: 19px;
                     background: Theme.is_dark ? #064e3b : #d1fae5;
                     border-width: 1px;
@@ -143,7 +144,7 @@ export component HistoryTab inherits VerticalLayout {
 
                 Rectangle {
                     width: 38px;
-                    height: 38px;
+                    height: 30px;
                     border-radius: 19px;
                     background: Theme.is_dark ? #0c4a6e : #e0f2fe;
                     border-width: 1px;
@@ -185,7 +186,7 @@ export component HistoryTab inherits VerticalLayout {
 
                 Rectangle {
                     width: 38px;
-                    height: 38px;
+                    height: 30px;
                     border-radius: 19px;
                     background: root.history_failed_count > 0 ? (Theme.is_dark ? #450a0a : #fee2e2) : (Theme.is_dark ? #1e293b : #f1f5f9);
                     border-width: 1px;
@@ -239,7 +240,7 @@ export component HistoryTab inherits VerticalLayout {
             border-radius: 7px;
             border-width: 1px;
             border-color: Theme.sidebar_status_border;
-            height: 36px;
+            height: 30px;
 
             HorizontalLayout {
                 padding-left: 12px;
@@ -259,7 +260,7 @@ export component HistoryTab inherits VerticalLayout {
             text: "Export CSV";
             icon: @image-url("../icons/download.svg");
             has_icon: true;
-            height: 36px;
+            height: 30px;
             enabled: root.history_items.length > 0;
             clicked => { root.export_history(); }
         }
@@ -269,7 +270,7 @@ export component HistoryTab inherits VerticalLayout {
             icon: @image-url("../icons/trash.svg");
             has_icon: true;
             danger: true;
-            height: 36px;
+            height: 30px;
             enabled: root.history_items.length > 0;
             clicked => { root.clear_all_history(); }
         }
@@ -680,18 +681,18 @@ export component HistoryTab inherits VerticalLayout {
                                 Text {
                                     text: item.title;
                                     color: Theme.text_primary;
-                                    font-size: 15px;
+                                    font-size: 12px;
                                     font-weight: 700;
                                     overflow: elide;
                                 }
 
                                 HorizontalLayout {
-                                    spacing: 8px;
+                                    spacing: 6px;
                                     alignment: start;
 
                                     // Status pill
                                     Rectangle {
-                                        height: 22px;
+                                        height: 18px;
                                         border-radius: 4px;
                                         border-width: 1px;
                                         background: item.status == "Completed" ? (Theme.is_dark ? #0e291b : #dcfce7) :
@@ -831,7 +832,7 @@ export component HistoryTab inherits VerticalLayout {
                                 }
 
                                 ActionButton {
-                                    text: "Finder";
+                                    text: root.file_manager_label;
                                     icon: @image-url("../icons/folder.svg");
                                     has_icon: true;
                                     height: 32px;

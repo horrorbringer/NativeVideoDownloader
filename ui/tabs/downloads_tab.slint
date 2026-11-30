@@ -8,6 +8,7 @@ import { DownloadItemData, SpeedSampleData } from "../models.slint";
 import { Theme } from "../theme.slint";
 
 export component DownloadsTab inherits VerticalLayout {
+    in property <string> file_manager_label: "Finder";
     in-out property <[DownloadItemData]> download_items: [];
     in-out property <int> total_queue_count: 0;
     in-out property <int> queue_filter_index: 0;
@@ -116,7 +117,7 @@ export component DownloadsTab inherits VerticalLayout {
                         Text {
                             text: root.current_total_speed_text;
                             color: root.is_downloading_active ? #38bdf8 : #94a3b8;
-                            font-size: 16px;
+                            font-size: 14px;
                             font-weight: 800;
                             vertical-alignment: center;
                         }
@@ -785,7 +786,7 @@ export component DownloadsTab inherits VerticalLayout {
         border-radius: 10px;
         border-width: 1px;
         border-color: Theme.is_dark ? #4338ca : #c7d2fe;
-        height: 42px;
+        height: 34px;
 
         HorizontalLayout {
             padding-left: 14px;
@@ -909,7 +910,7 @@ export component DownloadsTab inherits VerticalLayout {
             text: root.selected_downloads_count > 0 && root.selected_downloads_count == root.download_items.length ? "Deselect All" : "Select All";
             icon: @image-url("../icons/check.svg");
             has_icon: true;
-            height: 36px;
+            height: 30px;
             enabled: root.download_items.length > 0;
             clicked => {
                 if (root.selected_downloads_count > 0 && root.selected_downloads_count == root.download_items.length) {
@@ -1130,9 +1131,9 @@ export component DownloadsTab inherits VerticalLayout {
             padding-bottom: 12px;
 
             for item in root.download_items: Rectangle {
-                min-height: 108px;
+                min-height: 76px;
                 background: item.selected ? (Theme.is_dark ? #1e1b4b : #f5f3ff) : (touch.has-hover ? Theme.card_hover : Theme.card_bg);
-                border-radius: 12px;
+                border-radius: 9px;
                 border-width: item.selected ? 1.5px : 1px;
                 border-color: item.selected ? Theme.brand_purple : (touch.has-hover ? Theme.primary_border : Theme.card_border);
                 animate background { duration: 150ms; }
@@ -1141,27 +1142,27 @@ export component DownloadsTab inherits VerticalLayout {
                 touch := TouchArea { }
 
                 HorizontalLayout {
-                    padding-left: 14px;
-                    padding-right: 16px;
-                    padding-top: 13px;
-                    padding-bottom: 13px;
-                    spacing: 14px;
+                    padding-left: 10px;
+                    padding-right: 12px;
+                    padding-top: 9px;
+                    padding-bottom: 9px;
+                    spacing: 10px;
 
                     // Left Column: Checkbox + Thumbnail Preview (or Icon Badge fallback)
                     HorizontalLayout {
                         horizontal-stretch: 0;
-                        spacing: 10px;
+                        spacing: 8px;
                         alignment: start;
 
                         // Checkbox (aligned with thumbnail/badge)
                         VerticalLayout {
                             alignment: start;
-                            padding-top: item.has_thumbnail ? 17px : 14px;
+                            padding-top: item.has_thumbnail ? 12px : 10px;
 
                             Rectangle {
-                                width: 20px;
-                                height: 20px;
-                                border-radius: 6px;
+                                width: 17px;
+                                height: 17px;
+                                border-radius: 5px;
                                 border-width: 1.5px;
                                 border-color: item.selected ? Theme.brand_purple : (cb_touch.has-hover ? Theme.brand_purple : (Theme.is_dark ? #475569 : #cbd5e1));
                                 background: item.selected ? Theme.brand_purple : (cb_touch.has-hover ? Theme.card_hover : Theme.inner_bg);
@@ -1190,9 +1191,9 @@ export component DownloadsTab inherits VerticalLayout {
                             alignment: start;
 
                             if item.has_thumbnail: Rectangle {
-                                width: 86px;
-                                height: 54px;
-                                border-radius: 8px;
+                                width: 68px;
+                                height: 34px;
+                                border-radius: 6px;
                                 clip: true;
                                 background: Theme.is_dark ? #0f172a : #e2e8f0;
                                 border-width: 1px;
@@ -1252,9 +1253,9 @@ export component DownloadsTab inherits VerticalLayout {
 
                             // Fallback: Status icon badge (no thumbnail available)
                             if !item.has_thumbnail: Rectangle {
-                                width: 48px;
-                                height: 48px;
-                                border-radius: 10px;
+                                width: 38px;
+                                height: 38px;
+                                border-radius: 8px;
                                 background: item.status == "Completed" ? (Theme.is_dark ? #064e3b : #dcfce7) :
                                             item.status == "Downloading" ? (Theme.is_dark ? #1e293b : #e0f2fe) :
                                             item.status == "Paused" ? (Theme.is_dark ? #451a03 : #fef3c7) :
@@ -1311,7 +1312,7 @@ export component DownloadsTab inherits VerticalLayout {
                                 Text {
                                     text: item.title;
                                     color: Theme.text_primary;
-                                    font-size: 14px;
+                                    font-size: 12px;
                                     font-weight: 700;
                                     overflow: elide;
                                 }
@@ -1502,7 +1503,7 @@ export component DownloadsTab inherits VerticalLayout {
                             }
 
                             if item.is_completed: ActionButton {
-                                text: "Finder";
+                                text: root.file_manager_label;
                                 icon: @image-url("../icons/folder.svg");
                                 has_icon: true;
                                 height: 28px;

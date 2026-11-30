@@ -304,7 +304,7 @@ export component HomeTab inherits ScrollView {
                         has_icon: true;
                         icon: @image-url("../icons/link.svg");
                         font_size: 13px;
-                        height: 38px;
+                        height: 32px;
                         accepted => {
                             root.analyze_url(self.text);
                         }
@@ -314,7 +314,7 @@ export component HomeTab inherits ScrollView {
                         text: "Clear";
                         icon: @image-url("../icons/x.svg");
                         has_icon: true;
-                        height: 38px;
+                        height: 32px;
                         clicked => {
                             root.input_url_text = "";
                             root.clear_analysis();
@@ -325,7 +325,7 @@ export component HomeTab inherits ScrollView {
                         text: "Paste";
                         icon: @image-url("../icons/clipboard.svg");
                         has_icon: true;
-                        height: 38px;
+                        height: 32px;
                         clicked => {
                             root.paste_from_clipboard();
                         }
@@ -338,7 +338,7 @@ export component HomeTab inherits ScrollView {
                         primary: true;
                         loading: root.is_analyzing;
                         enabled: !root.is_analyzing && root.input_url_text != "";
-                        height: 38px;
+                        height: 32px;
                         clicked => {
                             root.analyze_url(root.input_url_text);
                         }
@@ -515,7 +515,7 @@ export component HomeTab inherits ScrollView {
                         Text {
                             text: root.video_title != "" ? root.video_title : "Title unknown";
                             color: Theme.text_primary;
-                            font-size: 16px;
+                            font-size: 14px;
                             font-weight: 600;
                             overflow: elide;
                         }
@@ -1385,7 +1385,7 @@ export component HomeTab inherits ScrollView {
                         text: "Cancel";
                         icon: @image-url("../icons/x.svg");
                         has_icon: true;
-                        height: 38px;
+                        height: 32px;
                         clicked => {
                             root.clear_analysis();
                         }
@@ -1395,7 +1395,7 @@ export component HomeTab inherits ScrollView {
                         text: "Quality & Stream Inspector";
                         icon: @image-url("../icons/sparkles.svg");
                         has_icon: true;
-                        height: 38px;
+                        height: 32px;
                         clicked => {
                             root.open_stream_selector();
                         }
@@ -1410,7 +1410,7 @@ export component HomeTab inherits ScrollView {
                         has_icon: true;
                         primary: true;
                         enabled: !root.is_playlist || root.selected_episodes_count > 0;
-                        height: 38px;
+                        height: 32px;
                         clicked => {
                             root.start_download(
                                 root.selected_format_index,
@@ -1570,7 +1570,7 @@ export component HomeTab inherits ScrollView {
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 20px;
+                padding: 14px;
                 spacing: 14px;
 
                 HorizontalLayout {
@@ -1836,7 +1836,7 @@ export component HomeTab inherits ScrollView {
                         has_icon: true;
                         primary: true;
                         enabled: root.batch_urls_text != "";
-                        height: 38px;
+                        height: 32px;
                         clicked => {
                             root.start_batch_download(
                                 root.batch_urls_text,

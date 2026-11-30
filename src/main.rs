@@ -536,21 +536,44 @@ fn run_url_analysis(
 
                 // Check which resolutions were actually detected from the origin source
                 // (before ensure_available_formats() populates generic fallback entries).
-                // For streaming-platform playlists (e.g. YouTube playlists), yt-dlp --flat-playlist
-                // doesn't list per-video formats upfront, but still supports capping resolution per item.
+                // For streaming-platform playlists (e.g. YouTube, Dailymotion, or scraped series
+                // embedding them), yt-dlp supports capping resolution per episode.
                 let is_platform_playlist = metadata.is_playlist
-                    && crate::downloader::extractor::is_streaming_platform(&url_str)
-                    && metadata.available_formats.is_empty();
+                    && metadata.available_formats.is_empty()
+                    && (crate::downloader::extractor::is_streaming_platform(&url_str)
+                        || crate::downloader::extractor::is_streaming_platform(&metadata.url)
+                        || metadata
+                            .playlist_entries
+                            .iter()
+                            .take(3)
+                            .any(|e| crate::downloader::extractor::is_streaming_platform(&e.url)));
+
+                let hls_heights = if metadata.available_formats.is_empty()
+                    && !is_platform_playlist
+                    && metadata.url.to_ascii_lowercase().contains(".m3u8")
+                {
+                    crate::downloader::extractor::detect_hls_resolutions(
+                        &metadata.url,
+                        metadata.referer.as_deref(),
+                        proxy.as_deref(),
+                    )
+                    .await
+                } else {
+                    Vec::new()
+                };
 
                 let has_1080 = is_platform_playlist
                     || metadata.size_1080p.is_some()
-                    || metadata.available_formats.iter().any(|f| f.format_id == "1080p");
+                    || metadata.available_formats.iter().any(|f| f.format_id == "1080p")
+                    || hls_heights.iter().any(|&h| (950..=1150).contains(&h));
                 let has_720 = is_platform_playlist
                     || metadata.size_720p.is_some()
-                    || metadata.available_formats.iter().any(|f| f.format_id == "720p");
+                    || metadata.available_formats.iter().any(|f| f.format_id == "720p")
+                    || hls_heights.iter().any(|&h| (650..=800).contains(&h));
                 let has_480 = is_platform_playlist
                     || metadata.size_480p.is_some()
-                    || metadata.available_formats.iter().any(|f| f.format_id == "480p");
+                    || metadata.available_formats.iter().any(|f| f.format_id == "480p")
+                    || hls_heights.iter().any(|&h| (420..=540).contains(&h));
                 let has_multi_res = has_1080 || has_720 || has_480;
 
                 let best_base_label = if has_multi_res {
@@ -899,8 +922,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Initialize Slint UI window with increased width
     let main_window = AppWindow::new()?;
+    #[cfg(target_os = "windows")]
+    main_window.set_file_manager_label("Explorer".into());
+    #[cfg(target_os = "macos")]
+    main_window.set_file_manager_label("Finder".into());
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    main_window.set_file_manager_label("Files".into());
     theme::set_macos_app_icon();
-    main_window.window().set_size(WindowSize::Logical(LogicalSize::new(1180.0, 760.0)));
+    main_window.window().set_size(WindowSize::Logical(LogicalSize::new(960.0, 620.0)));
     ui_log_layer.set_window(main_window.as_weak());
 
     let os_name = match std::env::consts::OS {
@@ -2920,10 +2949,15 @@ fn get_selected_sub_langs_indices(window: &AppWindow) -> Vec<i32> {
                     } else {
                         entry.referer.or_else(|| metadata.referer.clone())
                     };
+                    let entry_title = if !series_title.is_empty() && !entry.title.contains(&series_title) {
+                        format!("{} - {}", series_title, entry.title)
+                    } else {
+                        entry.title
+                    };
                     if mgr
                         .add_download_with_context(
                             entry_url,
-                            entry.title,
+                            entry_title,
                             &download_dir,
                             None,
                             true,

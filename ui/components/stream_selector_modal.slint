@@ -70,7 +70,7 @@ export component StreamSelectorModal inherits Rectangle {
                     // Glow icon badge
                     Rectangle {
                         width: 36px;
-                        height: 36px;
+                        height: 30px;
                         border-radius: 8px;
                         background: Theme.is_dark ? #6366f12a : #6366f118;
                         border-width: 1px;
@@ -521,7 +521,7 @@ export component StreamSelectorModal inherits Rectangle {
                     // Cancel
                     ActionButton {
                         text: "Cancel";
-                        height: 36px;
+                        height: 30px;
                         clicked => { root.close(); }
                     }
 
@@ -531,7 +531,7 @@ export component StreamSelectorModal inherits Rectangle {
                         icon: @image-url("../icons/download.svg");
                         has_icon: true;
                         primary: true;
-                        height: 36px;
+                        height: 30px;
                         clicked => {
                             // Compute quality spec
                             root.confirm_download(

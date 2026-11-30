@@ -4,6 +4,7 @@ import { IconChip } from "icon_chip.slint";
 import { ScrollView } from "std-widgets.slint";
 
 export component MediaConverterModal inherits Rectangle {
+    in property <string> file_manager_label: "Finder";
     in property <bool> is_open: false;
     in property <string> source_file_path: "";
     in property <string> source_file_title: "";
@@ -104,7 +105,7 @@ export component MediaConverterModal inherits Rectangle {
                             Text {
                                 text: "Audio Extractor & Media Converter";
                                 color: Theme.text_primary;
-                                font-size: 16px;
+                                font-size: 14px;
                                 font-weight: 700;
                             }
 
@@ -141,7 +142,7 @@ export component MediaConverterModal inherits Rectangle {
                 vertical-stretch: 1;
 
                 VerticalLayout {
-                    padding: 20px;
+                    padding: 14px;
                     spacing: 16px;
 
                     // 1. Source Media Card
@@ -377,7 +378,7 @@ export component MediaConverterModal inherits Rectangle {
                                 }
 
                                 ActionButton {
-                                    text: "Finder";
+                                    text: root.file_manager_label;
                                     icon: @image-url("../icons/folder.svg");
                                     has_icon: true;
                                     height: 26px;

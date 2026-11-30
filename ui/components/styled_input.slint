@@ -3,12 +3,12 @@ import { Theme } from "../theme.slint";
 export component StyledInput inherits Rectangle {
     in-out property <string> text <=> input.text;
     in property <string> placeholder_text: "";
-    in property <length> font_size: 13px;
+    in property <length> font_size: 12px;
     in property <bool> enabled: true;
     in property <bool> has_icon: false;
     in property <image> icon: @image-url("../icons/link.svg");
     in property <bool> clearable: false;
-    in property <length> custom_radius: 8px;
+    in property <length> custom_radius: 6px;
     out property <bool> has_focus: input.has-focus;
 
     callback edited(string);
@@ -18,7 +18,7 @@ export component StyledInput inherits Rectangle {
     forward-focus: input;
 
     min-width: 60px;
-    height: 38px;
+    height: 32px;
     border-radius: root.custom_radius;
     background: input.has-focus ? Theme.input_bg_focus : (hover_area.has-hover ? (Theme.is_dark ? #181c30 : #f1f5f9) : Theme.input_bg);
     border-width: 1.5px;

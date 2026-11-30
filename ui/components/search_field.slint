@@ -3,7 +3,7 @@ import { Theme } from "../theme.slint";
 export component SearchField inherits Rectangle {
     in-out property <string> text <=> input.text;
     in property <string> placeholder_text: "Search...";
-    in property <length> font_size: 13px;
+    in property <length> font_size: 12px;
     in property <bool> enabled: true;
     out property <bool> has_focus: input.has-focus;
 
@@ -13,9 +13,9 @@ export component SearchField inherits Rectangle {
 
     forward-focus: input;
 
-    min-width: 140px;
-    height: 36px;
-    border-radius: 8px;
+    min-width: 120px;
+    height: 30px;
+    border-radius: 6px;
     background: input.has-focus ? Theme.input_bg_focus : (hover_area.has-hover ? (Theme.is_dark ? #181c30 : #f1f5f9) : Theme.input_bg);
     border-width: 1.5px;
     border-color: input.has-focus ? Theme.input_border_focus : (hover_area.has-hover ? Theme.input_border_hover : Theme.input_border);
