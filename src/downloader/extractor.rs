@@ -910,6 +910,20 @@ pub fn extract_available_stream_formats(
     streams
 }
 
+fn is_browser_cookie_error(lower_err: &str) -> bool {
+    lower_err.contains("413")
+        || lower_err.contains("request entity too large")
+        || lower_err.contains("cookie")
+        || lower_err.contains("database is locked")
+        || lower_err.contains("could not copy")
+        || lower_err.contains("keychain")
+        || lower_err.contains("keyring")
+        || lower_err.contains("permission denied")
+        || lower_err.contains("dpapi")
+        || lower_err.contains("failed to decrypt")
+        || lower_err.contains("app-bound")
+}
+
 /// Inspects a video or album/playlist streaming URL to fetch metadata with optional browser cookies and proxy
 pub async fn inspect_video_with_options(
     url: &str,
@@ -1014,13 +1028,7 @@ pub async fn inspect_video_with_options(
         if cookies_browser.is_some() {
             let err_text = String::from_utf8_lossy(&output.stderr);
             let lower_err = err_text.to_lowercase();
-            let is_cookie_related = lower_err.contains("413")
-                || lower_err.contains("cookie")
-                || lower_err.contains("database is locked")
-                || lower_err.contains("could not copy")
-                || lower_err.contains("keychain")
-                || lower_err.contains("keyring")
-                || lower_err.contains("permission denied");
+            let is_cookie_related = is_browser_cookie_error(&lower_err);
 
             if is_cookie_related {
                 let first_line = err_text
@@ -4341,15 +4349,9 @@ where
         // automatically sniff the page and retry!
         let lower_err = err_detail.to_lowercase();
 
-        // Self-healing Cookie Fallback: If download failed because browser cookies were locked, bloated, or rejected,
+        // Self-healing Cookie Fallback: If download failed because browser cookies were locked, bloated, or rejected (e.g. Windows Chrome DPAPI/ABE),
         // automatically purge corrupted cache and retry seamlessly in guest mode
-        let is_cookie_err = lower_err.contains("413")
-            || lower_err.contains("request entity too large")
-            || lower_err.contains("cookie")
-            || lower_err.contains("database is locked")
-            || lower_err.contains("could not copy")
-            || lower_err.contains("keychain")
-            || lower_err.contains("keyring");
+        let is_cookie_err = is_browser_cookie_error(&lower_err);
 
         if cookies_browser.is_some() && is_cookie_err {
             warn!(
