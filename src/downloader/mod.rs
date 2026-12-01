@@ -2,6 +2,7 @@ pub mod extractor;
 pub mod huangguoai;
 pub mod job;
 pub mod manager;
+pub mod pinterest;
 pub mod progress;
 pub mod queue;
 pub mod retry;

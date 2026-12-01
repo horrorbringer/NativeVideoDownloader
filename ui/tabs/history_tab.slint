@@ -10,7 +10,7 @@ export component HistoryTab inherits VerticalLayout {
     in-out property <[HistoryItemData]> history_items: [];
     in-out property <string> history_search_query: "";
     in-out property <int> history_status_filter: 0; // 0 = All, 1 = Completed, 2 = Failed
-    in-out property <int> history_domain_filter: 0; // 0 = All, 1 = YouTube, 2 = KissKH, 3 = TikTok, 4 = Douyin, 5 = Facebook, 6 = Other
+    in-out property <int> history_domain_filter: 0; // 0 = All, 1 = YouTube, 2 = KissKH, 3 = TikTok, 4 = Douyin, 5 = Facebook, 6 = Pinterest, 7 = Other
     in-out property <int> history_selected_count: 0;
     in-out property <int> history_total_count: 0;
     in-out property <int> history_completed_count: 0;
@@ -402,13 +402,23 @@ export component HistoryTab inherits VerticalLayout {
             }
         }
         IconChip {
-            text: "Other";
-            icon: @image-url("../icons/package.svg");
+            text: "Pinterest";
+            icon: @image-url("../icons/link.svg");
             has_icon: true;
             selected: root.history_domain_filter == 6;
             clicked => {
                 root.history_domain_filter = 6;
                 root.set_history_domain_filter(6);
+            }
+        }
+        IconChip {
+            text: "Other";
+            icon: @image-url("../icons/package.svg");
+            has_icon: true;
+            selected: root.history_domain_filter == 7;
+            clicked => {
+                root.history_domain_filter = 7;
+                root.set_history_domain_filter(7);
             }
         }
     }

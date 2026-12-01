@@ -32,7 +32,7 @@ slint::include_modules!();
 #[derive(Default, Clone)]
 struct HistoryState {
     status_filter: i32,  // 0 = All, 1 = Completed, 2 = Failed
-    domain_filter: i32,  // 0 = All, 1 = YouTube, 2 = KissKH, 3 = TikTok, 4 = Douyin, 5 = Facebook, 6 = Other
+    domain_filter: i32,  // 0 = All, 1 = YouTube, 2 = KissKH, 3 = TikTok, 4 = Douyin, 5 = Facebook, 6 = Pinterest, 7 = Other
     search_query: String,
     selected_ids: HashSet<Uuid>,
 }
@@ -169,6 +169,29 @@ fn resolve_batch_item_title_and_referer(url: &str) -> (String, Option<String>) {
     }
 }
 
+fn matches_history_domain_filter(domain: &str, domain_filter: i32) -> bool {
+    match domain_filter {
+        1 => domain.contains("youtube") || domain.contains("youtu.be"),
+        2 => domain.contains("kisskh"),
+        3 => domain.contains("tiktok"),
+        4 => domain.contains("douyin"),
+        5 => domain.contains("facebook") || domain.contains("fb.watch"),
+        6 => domain.contains("pinterest") || domain.contains("pin.it"),
+        7 => {
+            !domain.contains("youtube")
+                && !domain.contains("youtu.be")
+                && !domain.contains("kisskh")
+                && !domain.contains("tiktok")
+                && !domain.contains("douyin")
+                && !domain.contains("facebook")
+                && !domain.contains("fb.watch")
+                && !domain.contains("pinterest")
+                && !domain.contains("pin.it")
+        }
+        _ => true,
+    }
+}
+
 /// Helper: load history from database, apply active filters, compute stats, and push it into the Slint UI
 async fn refresh_history(
     db: &Database,
@@ -220,23 +243,7 @@ async fn refresh_history(
 
                     // Domain filter
                     let domain = extract_domain_from_url(&r.url);
-                    let domain_ok = match domain_filter {
-                        1 => domain.contains("youtube") || domain.contains("youtu.be"),
-                        2 => domain.contains("kisskh"),
-                        3 => domain.contains("tiktok"),
-                        4 => domain.contains("douyin"),
-                        5 => domain.contains("facebook") || domain.contains("fb.watch"),
-                        6 => {
-                            !domain.contains("youtube")
-                                && !domain.contains("youtu.be")
-                                && !domain.contains("kisskh")
-                                && !domain.contains("tiktok")
-                                && !domain.contains("douyin")
-                                && !domain.contains("facebook")
-                                && !domain.contains("fb.watch")
-                        }
-                        _ => true,
-                    };
+                    let domain_ok = matches_history_domain_filter(&domain, domain_filter);
                     if !domain_ok {
                         return false;
                     }
@@ -791,8 +798,18 @@ fn is_webp_avif_heic(bytes: &[u8], url: &str) -> (bool, bool, bool) {
     (is_webp, is_avif, is_heic)
 }
 
+static THUMBNAIL_PREVIEWS_ENABLED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(true);
+
+pub fn is_thumbnail_previews_enabled() -> bool {
+    THUMBNAIL_PREVIEWS_ENABLED.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// Computes a deterministic cache path for a thumbnail URL if it has already been downloaded.
 pub fn get_cached_thumbnail_path_for_url(url: &str) -> Option<std::path::PathBuf> {
+    if !is_thumbnail_previews_enabled() {
+        return None;
+    }
     use std::hash::{Hash, Hasher};
     use std::io::Read;
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -821,6 +838,9 @@ pub fn get_cached_thumbnail_path_for_url(url: &str) -> Option<std::path::PathBuf
 /// Automatically handles and converts AVIF, WebP, and HEIC images to standard PNG format,
 /// and decrypts AES-128-CBC protected thumbnails when applicable.
 async fn download_thumbnail_to_cache(url: &str) -> Option<std::path::PathBuf> {
+    if !is_thumbnail_previews_enabled() {
+        return None;
+    }
     if let Some(cached) = get_cached_thumbnail_path_for_url(url) {
         info!("Reusing existing cached thumbnail for URL: {:?}", cached);
         return Some(cached);
@@ -1135,6 +1155,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     notifications::set_sound_enabled(saved_sound_enabled);
     main_window.set_notifications_enabled(saved_notifs_enabled);
     main_window.set_notification_sound_enabled(saved_sound_enabled);
+
+    let saved_thumb_previews = db
+        .get_setting("thumbnail_previews_enabled")
+        .await
+        .unwrap_or(None)
+        .map(|v| v == "true")
+        .unwrap_or(true);
+    THUMBNAIL_PREVIEWS_ENABLED.store(saved_thumb_previews, std::sync::atomic::Ordering::Relaxed);
+    main_window.set_thumbnail_previews_enabled(saved_thumb_previews);
 
     // Restore scheduler and automated downloads configuration
     let saved_sched_enabled = db
@@ -3634,18 +3663,7 @@ fn get_selected_sub_langs_indices(window: &AppWindow) -> Vec<i32> {
                             };
                             if !status_ok { return false; }
                             let domain = extract_domain_from_url(&r.url);
-                            let domain_ok = match domain_filter {
-                                1 => domain.contains("youtube") || domain.contains("youtu.be"),
-                                2 => domain.contains("kisskh"),
-                                3 => domain.contains("tiktok"),
-                                4 => domain.contains("douyin"),
-                                5 => domain.contains("facebook") || domain.contains("fb.watch"),
-                                6 => !domain.contains("youtube") && !domain.contains("youtu.be")
-                                     && !domain.contains("kisskh") && !domain.contains("tiktok")
-                                     && !domain.contains("douyin") && !domain.contains("facebook")
-                                     && !domain.contains("fb.watch"),
-                                _ => true,
-                            };
+                            let domain_ok = matches_history_domain_filter(&domain, domain_filter);
                             if !domain_ok { return false; }
                             if !search_query.is_empty() {
                                 let q = search_query.to_lowercase();
@@ -4422,6 +4440,35 @@ fn get_selected_sub_langs_indices(window: &AppWindow) -> Vec<i32> {
             let _ = db.set_setting("notification_sound_enabled", if enabled { "true" } else { "false" }).await;
             let msg = if enabled { "Notification audio chimes enabled" } else { "Notification audio chimes muted" };
             let _ = weak.upgrade_in_event_loop(move |win| {
+                win.set_status_message(msg.into());
+            });
+        });
+    });
+
+    // Callback: Toggle Thumbnail Previews (Analyze & Downloads)
+    let db_thumb_prev = db.clone();
+    let weak_thumb_prev = main_window.as_weak();
+    let mgr_thumb_prev = download_manager.clone();
+    main_window.on_set_thumbnail_previews_enabled(move |enabled| {
+        THUMBNAIL_PREVIEWS_ENABLED.store(enabled, std::sync::atomic::Ordering::Relaxed);
+        let db = db_thumb_prev.clone();
+        let weak = weak_thumb_prev.clone();
+        let mgr = mgr_thumb_prev.clone();
+        tokio::spawn(async move {
+            let _ = db
+                .set_setting("thumbnail_previews_enabled", if enabled { "true" } else { "false" })
+                .await;
+            mgr.notify_update().await;
+            let msg = if enabled {
+                "Thumbnail previews enabled"
+            } else {
+                "Thumbnail previews disabled"
+            };
+            let _ = weak.upgrade_in_event_loop(move |win| {
+                if !enabled {
+                    win.set_has_thumbnail(false);
+                    win.set_thumbnail_image(slint::Image::default());
+                }
                 win.set_status_message(msg.into());
             });
         });

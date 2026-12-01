@@ -936,6 +936,16 @@ pub async fn inspect_video_with_options(
         return extract_kisskh_drama(url, cookies_browser, proxy).await;
     }
 
+    // Fast path: Native Pinterest Pin / Idea Pin / GIF / Board resolver (falls back to yt-dlp if needed)
+    if super::pinterest::is_pinterest_url(url) {
+        match super::pinterest::inspect_pinterest(url, proxy).await {
+            Ok(meta) => return Ok(meta),
+            Err(e) => {
+                warn!("Native Pinterest resolver failed for {} ({}), falling back to yt-dlp...", url, e);
+            }
+        }
+    }
+
     // Fast path: Native Douyin resolver via DouyinSaver (no cookies needed, bypasses Douyin 403 anti-bot block)
     if url.contains("douyin.com") || url.contains("iesdouyin.com") {
         match resolve_douyin_via_douyinsaver(url, proxy).await {
@@ -3856,6 +3866,20 @@ pub async fn resolve_playable_stream_url(url: &str, proxy: Option<&str>) -> Stri
     if super::huangguoai::is_huangguoai_url(url) {
         if let Ok(stream) = super::huangguoai::resolve_huangguoai_stream(url, proxy).await {
             info!("Resolved Huangguoai playable stream: {} -> {}", url, stream);
+            return stream;
+        }
+    }
+
+    // Fast path: Pinterest Pin resolution (for queued board items)
+    if super::pinterest::is_pinterest_url(url)
+        && !url.contains(".mp4")
+        && !url.contains(".m3u8")
+        && !url.contains(".jpg")
+        && !url.contains(".png")
+        && !url.contains(".gif")
+    {
+        if let Ok(stream) = super::pinterest::resolve_pinterest_stream(url, proxy).await {
+            info!("Resolved Pinterest playable stream: {} -> {}", url, stream);
             return stream;
         }
     }

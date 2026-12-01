@@ -50,6 +50,7 @@ export component SettingsTab inherits ScrollView {
     in-out property <int> theme_mode: 2;
     in-out property <bool> notifications_enabled: true;
     in-out property <bool> notification_sound_enabled: true;
+    in-out property <bool> thumbnail_previews_enabled: true;
 
     // Scheduler & Automation
     in-out property <bool> scheduler_enabled: false;
@@ -71,6 +72,7 @@ export component SettingsTab inherits ScrollView {
 
     callback set_notifications_enabled(bool);
     callback set_notification_sound_enabled(bool);
+    callback set_thumbnail_previews_enabled(bool);
     callback set_theme_mode(int);
     callback set_theme_dark(bool);
     callback browse_download_dir();
@@ -2300,6 +2302,55 @@ export component SettingsTab inherits ScrollView {
                             color: #949db2;
                             font-size: 11px;
                             vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Thumbnail Previews Toggle (Analyze & Downloads)
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: space-between;
+                    padding-top: 6px;
+
+                    VerticalLayout {
+                        spacing: 2px;
+                        Text {
+                            text: "Thumbnail Previews (Analyze & Downloads)";
+                            color: Theme.text_primary;
+                            font-size: 13px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Fetch and display cover art previews when analyzing URLs and on download cards.";
+                            color: Theme.text_secondary;
+                            font-size: 11px;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+
+                    IconChip {
+                        text: "Enabled";
+                        icon: @image-url("../icons/check.svg");
+                        has_icon: true;
+                        selected: root.thumbnail_previews_enabled;
+                        clicked => {
+                            root.thumbnail_previews_enabled = true;
+                            root.set_thumbnail_previews_enabled(true);
+                        }
+                    }
+
+                    IconChip {
+                        text: "Disabled";
+                        icon: @image-url("../icons/x.svg");
+                        has_icon: true;
+                        selected: !root.thumbnail_previews_enabled;
+                        clicked => {
+                            root.thumbnail_previews_enabled = false;
+                            root.set_thumbnail_previews_enabled(false);
                         }
                     }
                 }
