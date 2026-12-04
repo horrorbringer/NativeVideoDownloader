@@ -1,5 +1,6 @@
 import { LineEdit, ProgressIndicator, ScrollView, TextEdit } from "std-widgets.slint";
 import { ActionButton } from "../components/action_button.slint";
+import { Dropdown } from "../components/dropdown.slint";
 import { IconChip } from "../components/icon_chip.slint";
 import { StyledInput } from "../components/styled_input.slint";
 import { EpisodeItemData, BatchItemData } from "../models.slint";
@@ -1037,33 +1038,12 @@ export component HomeTab inherits ScrollView {
                                 font-weight: 600;
                                 vertical-alignment: center;
                             }
-                            HorizontalLayout {
-                                spacing: 6px;
-                                IconChip {
-                                    text: "MP3";
-                                    selected: root.selected_audio_format_index == 0;
-                                    clicked => { root.selected_audio_format_index = 0; }
-                                }
-                                IconChip {
-                                    text: "M4A (AAC)";
-                                    selected: root.selected_audio_format_index == 1;
-                                    clicked => { root.selected_audio_format_index = 1; }
-                                }
-                                IconChip {
-                                    text: "FLAC (Lossless)";
-                                    selected: root.selected_audio_format_index == 2;
-                                    clicked => { root.selected_audio_format_index = 2; }
-                                }
-                                IconChip {
-                                    text: "WAV";
-                                    selected: root.selected_audio_format_index == 3;
-                                    clicked => { root.selected_audio_format_index = 3; }
-                                }
-                                IconChip {
-                                    text: "OPUS";
-                                    selected: root.selected_audio_format_index == 4;
-                                    clicked => { root.selected_audio_format_index = 4; }
-                                }
+                            Dropdown {
+                                width: 220px;
+                                icon: @image-url("../icons/music.svg");
+                                has_icon: true;
+                                options: ["MP3", "M4A (AAC)", "FLAC (Lossless)", "WAV", "OPUS"];
+                                current_index <=> root.selected_audio_format_index;
                             }
                         }
 
@@ -1077,28 +1057,15 @@ export component HomeTab inherits ScrollView {
                                 font-weight: 600;
                                 vertical-alignment: center;
                             }
-                            HorizontalLayout {
-                                spacing: 6px;
-                                IconChip {
-                                    text: "320 kbps (Extreme)";
-                                    selected: root.selected_audio_bitrate_index == 0;
-                                    clicked => { root.selected_audio_bitrate_index = 0; }
-                                }
-                                IconChip {
-                                    text: "256 kbps (High)";
-                                    selected: root.selected_audio_bitrate_index == 1;
-                                    clicked => { root.selected_audio_bitrate_index = 1; }
-                                }
-                                IconChip {
-                                    text: "192 kbps (Standard)";
-                                    selected: root.selected_audio_bitrate_index == 2;
-                                    clicked => { root.selected_audio_bitrate_index = 2; }
-                                }
-                                IconChip {
-                                    text: "128 kbps (Compact)";
-                                    selected: root.selected_audio_bitrate_index == 3;
-                                    clicked => { root.selected_audio_bitrate_index = 3; }
-                                }
+                            Dropdown {
+                                width: 220px;
+                                options: [
+                                    "320 kbps (Extreme)",
+                                    "256 kbps (High)",
+                                    "192 kbps (Standard)",
+                                    "128 kbps (Compact)",
+                                ];
+                                current_index <=> root.selected_audio_bitrate_index;
                             }
                         }
 

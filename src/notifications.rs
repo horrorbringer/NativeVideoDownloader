@@ -184,10 +184,19 @@ fn dispatch_system_notification(
             let urgency = if is_error { "critical" } else { "normal" };
             let mut cmd = std::process::Command::new("notify-send");
             cmd.arg("-u").arg(urgency);
+            if sound_on {
+                let sound_name = if is_error { "dialog-error" } else { "message-new-instant" };
+                cmd.arg("-h").arg(format!("string:sound-name:{}", sound_name));
+            }
             if let Some(icon_path) = get_app_icon_temp_path() {
                 cmd.arg("-i").arg(icon_path);
             }
-            cmd.arg(&title).arg(&message);
+            let body = if subtitle.is_empty() {
+                message.clone()
+            } else {
+                format!("{}\n{}", subtitle, message)
+            };
+            cmd.arg(&title).arg(&body);
             let _ = cmd.spawn();
         }
     });

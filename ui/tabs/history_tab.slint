@@ -1,5 +1,6 @@
 import { LineEdit, ScrollView } from "std-widgets.slint";
 import { ActionButton } from "../components/action_button.slint";
+import { Dropdown } from "../components/dropdown.slint";
 import { IconChip } from "../components/icon_chip.slint";
 import { SearchField } from "../components/search_field.slint";
 import { HistoryItemData } from "../models.slint";
@@ -338,87 +339,27 @@ export component HistoryTab inherits VerticalLayout {
         }
     }
 
-    // 4. Domain & Platform Filters Row
+    // 4. Domain & Platform Filter Dropdown
     HorizontalLayout {
-        spacing: 6px;
+        spacing: 8px;
         alignment: start;
 
-        IconChip {
-            text: "All Sites";
-            selected: root.history_domain_filter == 0;
-            clicked => {
-                root.history_domain_filter = 0;
-                root.set_history_domain_filter(0);
-            }
+        Text {
+            text: "Platform:";
+            color: Theme.text_secondary;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
         }
-        IconChip {
-            text: "YouTube";
-            icon: @image-url("../icons/video.svg");
-            has_icon: true;
-            selected: root.history_domain_filter == 1;
-            clicked => {
-                root.history_domain_filter = 1;
-                root.set_history_domain_filter(1);
-            }
-        }
-        IconChip {
-            text: "KissKH";
-            icon: @image-url("../icons/tv.svg");
-            has_icon: true;
-            selected: root.history_domain_filter == 2;
-            clicked => {
-                root.history_domain_filter = 2;
-                root.set_history_domain_filter(2);
-            }
-        }
-        IconChip {
-            text: "TikTok";
-            icon: @image-url("../icons/music.svg");
-            has_icon: true;
-            selected: root.history_domain_filter == 3;
-            clicked => {
-                root.history_domain_filter = 3;
-                root.set_history_domain_filter(3);
-            }
-        }
-        IconChip {
-            text: "Douyin";
-            icon: @image-url("../icons/sparkles.svg");
-            has_icon: true;
-            selected: root.history_domain_filter == 4;
-            clicked => {
-                root.history_domain_filter = 4;
-                root.set_history_domain_filter(4);
-            }
-        }
-        IconChip {
-            text: "Facebook";
+
+        Dropdown {
+            width: 180px;
             icon: @image-url("../icons/link.svg");
             has_icon: true;
-            selected: root.history_domain_filter == 5;
-            clicked => {
-                root.history_domain_filter = 5;
-                root.set_history_domain_filter(5);
-            }
-        }
-        IconChip {
-            text: "Pinterest";
-            icon: @image-url("../icons/link.svg");
-            has_icon: true;
-            selected: root.history_domain_filter == 6;
-            clicked => {
-                root.history_domain_filter = 6;
-                root.set_history_domain_filter(6);
-            }
-        }
-        IconChip {
-            text: "Other";
-            icon: @image-url("../icons/package.svg");
-            has_icon: true;
-            selected: root.history_domain_filter == 7;
-            clicked => {
-                root.history_domain_filter = 7;
-                root.set_history_domain_filter(7);
+            options: ["All Sites", "YouTube", "KissKH", "TikTok", "Douyin", "Facebook", "Pinterest", "Other"];
+            current_index <=> root.history_domain_filter;
+            selected(idx) => {
+                root.set_history_domain_filter(idx);
             }
         }
     }

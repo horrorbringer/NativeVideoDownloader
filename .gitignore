@@ -20,3 +20,8 @@ Icon
 
 # Downloaded test outputs
 /Downloads/
+
+# Local SQLite database
+downloads.db
+downloads.db-wal
+downloads.db-shm

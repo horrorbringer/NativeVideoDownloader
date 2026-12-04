@@ -894,7 +894,14 @@ async fn download_thumbnail_to_cache(url: &str) -> Option<std::path::PathBuf> {
 
             #[cfg(not(target_os = "macos"))]
             let status = {
-                let ffmpeg_bin = crate::downloader::extractor::get_bin_dir().join("ffmpeg");
+                let bundled_ffmpeg = crate::downloader::extractor::get_bin_dir().join(
+                    if cfg!(target_os = "windows") { "ffmpeg.exe" } else { "ffmpeg" }
+                );
+                let ffmpeg_bin = if bundled_ffmpeg.is_file() {
+                    bundled_ffmpeg
+                } else {
+                    std::path::PathBuf::from("ffmpeg")
+                };
                 tokio::process::Command::new(ffmpeg_bin)
                     .args(["-y", "-i"])
                     .arg(&raw_file)

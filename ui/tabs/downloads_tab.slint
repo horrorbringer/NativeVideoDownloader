@@ -1,5 +1,6 @@
 import { LineEdit, ScrollView } from "std-widgets.slint";
 import { ActionButton } from "../components/action_button.slint";
+import { Dropdown } from "../components/dropdown.slint";
 import { IconChip } from "../components/icon_chip.slint";
 import { ProgressBar } from "../components/progress_bar.slint";
 import { SearchField } from "../components/search_field.slint";
@@ -926,62 +927,22 @@ export component DownloadsTab inherits VerticalLayout {
         spacing: 8px;
         alignment: start;
 
-        IconChip {
-            text: "All";
-            selected: root.queue_filter_index == 0;
-            clicked => {
-                root.queue_filter_index = 0;
-                root.set_queue_filter(0);
-            }
+        Text {
+            text: "Status:";
+            color: Theme.text_secondary;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
         }
-        IconChip {
-            text: "Downloading";
-            icon: @image-url("../icons/download.svg");
+
+        Dropdown {
+            width: 170px;
+            icon: @image-url("../icons/layers.svg");
             has_icon: true;
-            selected: root.queue_filter_index == 1;
-            clicked => {
-                root.queue_filter_index = 1;
-                root.set_queue_filter(1);
-            }
-        }
-        IconChip {
-            text: "Queued";
-            icon: @image-url("../icons/history.svg");
-            has_icon: true;
-            selected: root.queue_filter_index == 2;
-            clicked => {
-                root.queue_filter_index = 2;
-                root.set_queue_filter(2);
-            }
-        }
-        IconChip {
-            text: "Paused";
-            icon: @image-url("../icons/pause.svg");
-            has_icon: true;
-            selected: root.queue_filter_index == 3;
-            clicked => {
-                root.queue_filter_index = 3;
-                root.set_queue_filter(3);
-            }
-        }
-        IconChip {
-            text: "Completed";
-            icon: @image-url("../icons/check.svg");
-            has_icon: true;
-            selected: root.queue_filter_index == 4;
-            clicked => {
-                root.queue_filter_index = 4;
-                root.set_queue_filter(4);
-            }
-        }
-        IconChip {
-            text: "Failed";
-            icon: @image-url("../icons/x.svg");
-            has_icon: true;
-            selected: root.queue_filter_index == 5;
-            clicked => {
-                root.queue_filter_index = 5;
-                root.set_queue_filter(5);
+            options: ["All", "Downloading", "Queued", "Paused", "Completed", "Failed"];
+            current_index <=> root.queue_filter_index;
+            selected(idx) => {
+                root.set_queue_filter(idx);
             }
         }
     }
