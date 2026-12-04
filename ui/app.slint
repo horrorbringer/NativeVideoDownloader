@@ -473,7 +473,7 @@ export component AppWindow inherits Window {
                     text: "Downloads";
                     icon: @image-url("icons/download.svg");
                     active: root.active_tab == 1;
-                    badge_count: root.active_downloads_count;
+                    badge_count: root.total_queue_count;
                     clicked => { root.active_tab = 1; }
                 }
 

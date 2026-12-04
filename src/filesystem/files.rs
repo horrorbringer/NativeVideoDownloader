@@ -42,6 +42,16 @@ pub fn default_download_dir() -> PathBuf {
 
 /// Prompts user with native desktop folder chooser dialog
 pub async fn pick_directory() -> Option<PathBuf> {
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    {
+        return rfd::AsyncFileDialog::new()
+            .set_title("Select Download Directory")
+            .pick_folder()
+            .await
+            .map(|handle| handle.path().to_path_buf());
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     tokio::task::spawn_blocking(|| {
         #[cfg(target_os = "macos")]
         {
@@ -71,19 +81,6 @@ pub async fn pick_directory() -> Option<PathBuf> {
                 }
             }
         }
-        #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
-        {
-            let output = std::process::Command::new("zenity")
-                .args(["--file-selection", "--directory", "--title=Select Download Directory"])
-                .output()
-                .ok()?;
-            if output.status.success() {
-                let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                if !path_str.is_empty() {
-                    return Some(PathBuf::from(path_str));
-                }
-            }
-        }
         None
     })
     .await
@@ -93,6 +90,17 @@ pub async fn pick_directory() -> Option<PathBuf> {
 
 /// Prompts user with native desktop file chooser dialog for text / link files
 pub async fn pick_file() -> Option<PathBuf> {
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    {
+        return rfd::AsyncFileDialog::new()
+            .set_title("Select Links File")
+            .add_filter("Text & Playlist Files", &["txt", "m3u", "m3u8", "csv"])
+            .pick_file()
+            .await
+            .map(|handle| handle.path().to_path_buf());
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     tokio::task::spawn_blocking(|| {
         #[cfg(target_os = "macos")]
         {
@@ -122,23 +130,6 @@ pub async fn pick_file() -> Option<PathBuf> {
                 }
             }
         }
-        #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
-        {
-            let output = std::process::Command::new("zenity")
-                .args([
-                    "--file-selection",
-                    "--title=Select Links File",
-                    "--file-filter=Text & Playlist Files (*.txt, *.m3u, *.m3u8, *.csv) | *.txt *.m3u *.m3u8 *.csv",
-                ])
-                .output()
-                .ok()?;
-            if output.status.success() {
-                let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                if !path_str.is_empty() {
-                    return Some(PathBuf::from(path_str));
-                }
-            }
-        }
         None
     })
     .await
@@ -148,70 +139,64 @@ pub async fn pick_file() -> Option<PathBuf> {
 
 /// Prompts user with native desktop save file dialog
 pub async fn pick_save_file(default_filename: &str, prompt_title: &str) -> Option<PathBuf> {
-    let def_name = default_filename.to_string();
-    let prompt = prompt_title.to_string();
-    tokio::task::spawn_blocking(move || {
-        #[cfg(target_os = "macos")]
-        {
-            let script = format!(
-                "POSIX path of (choose file name with prompt \"{}\" default name \"{}\")",
-                prompt.replace('\"', "\\\""),
-                def_name.replace('\"', "\\\"")
-            );
-            let output = std::process::Command::new("osascript")
-                .arg("-e")
-                .arg(&script)
-                .output()
-                .ok()?;
-            if output.status.success() {
-                let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                if !path_str.is_empty() {
-                    return Some(PathBuf::from(path_str));
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    {
+        return rfd::AsyncFileDialog::new()
+            .set_title(prompt_title)
+            .set_file_name(default_filename)
+            .save_file()
+            .await
+            .map(|handle| handle.path().to_path_buf());
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
+    {
+        let def_name = default_filename.to_string();
+        let prompt = prompt_title.to_string();
+        tokio::task::spawn_blocking(move || {
+            #[cfg(target_os = "macos")]
+            {
+                let script = format!(
+                    "POSIX path of (choose file name with prompt \"{}\" default name \"{}\")",
+                    prompt.replace('\"', "\\\""),
+                    def_name.replace('\"', "\\\"")
+                );
+                let output = std::process::Command::new("osascript")
+                    .arg("-e")
+                    .arg(&script)
+                    .output()
+                    .ok()?;
+                if output.status.success() {
+                    let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                    if !path_str.is_empty() {
+                        return Some(PathBuf::from(path_str));
+                    }
                 }
             }
-        }
-        #[cfg(target_os = "windows")]
-        {
-            let script = format!(
-                "[System.Reflection.Assembly]::LoadWithPartialName('System.windows.forms') | Out-Null; $f = New-Object System.Windows.Forms.SaveFileDialog; $f.Title = '{}'; $f.FileName = '{}'; $f.Filter = 'CSV Files (*.csv)|*.csv|All Files (*.*)|*.*'; if ($f.ShowDialog() -eq 'OK') {{ $f.FileName }}",
-                prompt.replace('\'', "''"),
-                def_name.replace('\'', "''")
-            );
-            let output = std::process::Command::new("powershell")
-                .args(["-NoProfile", "-Command", &script])
-                .output()
-                .ok()?;
-            if output.status.success() {
-                let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                if !path_str.is_empty() {
-                    return Some(PathBuf::from(path_str));
+            #[cfg(target_os = "windows")]
+            {
+                let script = format!(
+                    "[System.Reflection.Assembly]::LoadWithPartialName('System.windows.forms') | Out-Null; $f = New-Object System.Windows.Forms.SaveFileDialog; $f.Title = '{}'; $f.FileName = '{}'; $f.Filter = 'CSV Files (*.csv)|*.csv|All Files (*.*)|*.*'; if ($f.ShowDialog() -eq 'OK') {{ $f.FileName }}",
+                    prompt.replace('\'', "''"),
+                    def_name.replace('\'', "''")
+                );
+                let output = std::process::Command::new("powershell")
+                    .args(["-NoProfile", "-Command", &script])
+                    .output()
+                    .ok()?;
+                if output.status.success() {
+                    let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                    if !path_str.is_empty() {
+                        return Some(PathBuf::from(path_str));
+                    }
                 }
             }
-        }
-        #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
-        {
-            let output = std::process::Command::new("zenity")
-                .args([
-                    "--file-selection",
-                    "--save",
-                    "--confirm-overwrite",
-                    &format!("--filename={}", def_name),
-                    &format!("--title={}", prompt),
-                ])
-                .output()
-                .ok()?;
-            if output.status.success() {
-                let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                if !path_str.is_empty() {
-                    return Some(PathBuf::from(path_str));
-                }
-            }
-        }
-        None
-    })
-    .await
-    .ok()
-    .flatten()
+            None
+        })
+        .await
+        .ok()
+        .flatten()
+    }
 }
 
 /// Escapes a CSV column value according to RFC 4180

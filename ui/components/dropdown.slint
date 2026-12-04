@@ -1,0 +1,144 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+
+export component Dropdown inherits Rectangle {
+    in property <[string]> options: [];
+    in-out property <int> current_index: 0;
+    in property <string> placeholder: "Select...";
+    in property <image> icon;
+    in property <bool> has_icon: false;
+    in property <bool> enabled: true;
+    in property <length> min_menu_width: 180px;
+    callback selected(int);
+
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    background: !root.enabled ? Theme.btn_disabled_bg :
+                (touch.pressed ? Theme.btn_secondary_pressed :
+                 touch.has-hover ? Theme.btn_secondary_hover : Theme.btn_secondary_bg);
+    border-color: !root.enabled ? Theme.btn_disabled_border :
+                  (touch.has-hover ? Theme.input_border_hover : Theme.btn_secondary_border);
+    animate background { duration: 120ms; }
+    animate border-color { duration: 120ms; }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+
+            if root.has_icon: VerticalLayout {
+                alignment: center;
+                Image {
+                    source: root.icon;
+                    width: 13px;
+                    height: 13px;
+                    colorize: !root.enabled ? Theme.btn_disabled_text :
+                              (touch.has-hover ? Theme.brand_purple : Theme.text_secondary);
+                }
+            }
+
+            Text {
+                text: (root.current_index >= 0 && root.current_index < root.options.length)
+                    ? root.options[root.current_index]
+                    : root.placeholder;
+                color: !root.enabled ? Theme.btn_disabled_text : Theme.text_primary;
+                font-size: 12px;
+                font-weight: 500;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        Text {
+            text: "▾";
+            color: !root.enabled ? Theme.btn_disabled_text : Theme.text_secondary;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            popup.show();
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0px;
+        y: root.height + 4px;
+        width: max(root.width, root.min_menu_width);
+        height: min(root.options.length * 30px + 10px, 240px);
+
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            background: Theme.card_bg;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.input_border_hover;
+            drop-shadow-blur: 14px;
+            drop-shadow-offset-y: 4px;
+            drop-shadow-color: #00000045;
+
+            ScrollView {
+                width: 100%;
+                height: 100%;
+
+                VerticalLayout {
+                    padding: 4px;
+                    spacing: 2px;
+                    alignment: start;
+
+                    for opt[idx] in root.options: Rectangle {
+                        height: 28px;
+                        border-radius: 5px;
+                        background: idx == root.current_index
+                            ? Theme.nav_active_bg
+                            : (item_touch.has-hover ? Theme.card_hover : transparent);
+
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 6px;
+                            alignment: space-between;
+
+                            Text {
+                                text: opt;
+                                color: idx == root.current_index ? Theme.nav_active_text : Theme.text_primary;
+                                font-size: 12px;
+                                font-weight: idx == root.current_index ? 600 : 400;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+
+                            if idx == root.current_index: Text {
+                                text: "✓";
+                                color: Theme.brand_purple;
+                                font-size: 11px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        item_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.current_index = idx;
+                                root.selected(idx);
+                                popup.close();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

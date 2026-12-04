@@ -569,15 +569,19 @@ fn run_url_analysis(
                     Vec::new()
                 };
 
+                let is_extractor_playlist = is_playlist && metadata.is_extractor;
                 let has_1080 = is_platform_playlist
+                    || is_extractor_playlist
                     || metadata.size_1080p.is_some()
                     || metadata.available_formats.iter().any(|f| f.format_id == "1080p")
                     || hls_heights.iter().any(|&h| (950..=1150).contains(&h));
                 let has_720 = is_platform_playlist
+                    || is_extractor_playlist
                     || metadata.size_720p.is_some()
                     || metadata.available_formats.iter().any(|f| f.format_id == "720p")
                     || hls_heights.iter().any(|&h| (650..=800).contains(&h));
                 let has_480 = is_platform_playlist
+                    || is_extractor_playlist
                     || metadata.size_480p.is_some()
                     || metadata.available_formats.iter().any(|f| f.format_id == "480p")
                     || hls_heights.iter().any(|&h| (420..=540).contains(&h));
@@ -1484,7 +1488,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         // 1. Status Filter
                         let matches_status = match cur_filter {
                             1 => j.status == DownloadStatus::Downloading,
-                            2 => j.status == DownloadStatus::Queued,
+                            2 => matches!(j.status, DownloadStatus::Queued | DownloadStatus::Scheduled),
                             3 => j.status == DownloadStatus::Paused,
                             4 => j.status == DownloadStatus::Completed,
                             5 => matches!(j.status, DownloadStatus::Failed(_)),
@@ -1517,9 +1521,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let sel_set = sel_dl_lock.read().await;
 
                 // Snapshot thumbnail cache & spawn fetches for new thumbnails
-                let thumb_snapshot = thumb_cache_ref.read().await.clone();
+                let mut thumb_snapshot = thumb_cache_ref.read().await.clone();
                 {
-                    let pending = thumb_pending_ref.read().await;
+                    let mut pending = thumb_pending_ref.write().await;
                     for j in &filtered_jobs {
                         let jid = j.id.to_string();
                         if thumb_snapshot.contains_key(&jid) || pending.contains(&jid) {
@@ -1529,7 +1533,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                             if !url.is_empty() {
                                 // Fast-path: Synchronous reuse from persistent thumbnail cache
                                 if let Some(cached_path) = get_cached_thumbnail_path_for_url(url) {
-                                    thumb_cache_ref.write().await.insert(jid.clone(), cached_path);
+                                    thumb_cache_ref.write().await.insert(jid.clone(), cached_path.clone());
+                                    thumb_snapshot.insert(jid.clone(), cached_path);
                                     continue;
                                 }
 
@@ -1538,7 +1543,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 let cache = thumb_cache_ref.clone();
                                 let pend = thumb_pending_ref.clone();
                                 let mgr_notify = mgr.clone();
-                                pend.write().await.insert(jid_clone.clone());
+                                pending.insert(jid_clone.clone());
                                 tokio::spawn(async move {
                                     if let Some(path) = download_thumbnail_to_cache(&url).await {
                                         cache.write().await.insert(jid_clone.clone(), path);

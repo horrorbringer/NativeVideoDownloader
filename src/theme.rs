@@ -51,8 +51,9 @@ impl std::str::FromStr for ThemeMode {
 /// with cross-platform support across macOS, Windows, and Linux.
 pub fn is_system_dark_mode() -> bool {
     // 1. Primary cross-platform detection via dark-light crate
-    // Uses macOS NSAppearance, Windows Registry, Linux XDG Desktop Portal / FreeDesktop D-Bus
-    if let Ok(mode) = dark_light::detect() {
+    // Run on a dedicated OS thread so it never panics if called from inside a Tokio runtime
+    // (ashpd/zbus with tokio enabled may call block_on internally).
+    if let Ok(Ok(mode)) = std::thread::spawn(dark_light::detect).join() {
         match mode {
             dark_light::Mode::Dark => return true,
             dark_light::Mode::Light => return false,

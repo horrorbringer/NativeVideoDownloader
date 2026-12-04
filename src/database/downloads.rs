@@ -279,7 +279,8 @@ impl Database {
                     r#"
                     SELECT id, url, title, filename, output_path, status, total_size, downloaded_size, error, created_at, completed_at
                     FROM downloads
-                    WHERE title LIKE ? OR filename LIKE ? OR url LIKE ?
+                    WHERE status IN ('Completed', 'Failed', 'Cancelled')
+                      AND (title LIKE ? OR filename LIKE ? OR url LIKE ?)
                     ORDER BY created_at DESC
                     "#,
                 )
@@ -291,6 +292,7 @@ impl Database {
                 r#"
                 SELECT id, url, title, filename, output_path, status, total_size, downloaded_size, error, created_at, completed_at
                 FROM downloads
+                WHERE status IN ('Completed', 'Failed', 'Cancelled')
                 ORDER BY created_at DESC
                 "#,
             ),

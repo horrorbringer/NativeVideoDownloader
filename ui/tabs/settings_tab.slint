@@ -1,5 +1,6 @@
 import { ScrollView, LineEdit } from "std-widgets.slint";
 import { ActionButton } from "../components/action_button.slint";
+import { Dropdown } from "../components/dropdown.slint";
 import { IconChip } from "../components/icon_chip.slint";
 import { StyledInput } from "../components/styled_input.slint";
 import { Theme } from "../theme.slint";
@@ -589,33 +590,20 @@ export component SettingsTab inherits ScrollView {
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
                         alignment: start;
 
-                        IconChip {
-                            text: "Dedicated Video Folder (Approach 1)";
+                        Dropdown {
+                            width: 300px;
                             icon: @image-url("../icons/folder.svg");
                             has_icon: true;
-                            selected: root.selected_asset_org_mode == 0;
-                            clicked => {
-                                root.selected_asset_org_mode = 0;
-                                root.set_asset_organization_mode(0);
-                            }
-                        }
-                        IconChip {
-                            text: "Grouped Subs (Subtitles/Video/)";
-                            selected: root.selected_asset_org_mode == 1;
-                            clicked => {
-                                root.selected_asset_org_mode = 1;
-                                root.set_asset_organization_mode(1);
-                            }
-                        }
-                        IconChip {
-                            text: "Flat Subs (Subtitles/)";
-                            selected: root.selected_asset_org_mode == 2;
-                            clicked => {
-                                root.selected_asset_org_mode = 2;
-                                root.set_asset_organization_mode(2);
+                            options: [
+                                "Dedicated Video Folder (Approach 1)",
+                                "Grouped Subs (Subtitles/Video/)",
+                                "Flat Subs (Subtitles/)",
+                            ];
+                            current_index <=> root.selected_asset_org_mode;
+                            selected(idx) => {
+                                root.set_asset_organization_mode(idx);
                             }
                         }
                     }
@@ -799,41 +787,21 @@ export component SettingsTab inherits ScrollView {
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
                         alignment: start;
 
-                        IconChip {
-                            text: "Auto-Resume or Rename";
+                        Dropdown {
+                            width: 260px;
                             icon: @image-url("../icons/refresh.svg");
                             has_icon: true;
-                            selected: root.selected_file_conflict_policy == 0;
-                            clicked => {
-                                root.selected_file_conflict_policy = 0;
-                                root.set_file_conflict_policy(0);
-                            }
-                        }
-                        IconChip {
-                            text: "Always Auto-Rename (1)";
-                            selected: root.selected_file_conflict_policy == 1;
-                            clicked => {
-                                root.selected_file_conflict_policy = 1;
-                                root.set_file_conflict_policy(1);
-                            }
-                        }
-                        IconChip {
-                            text: "Overwrite";
-                            selected: root.selected_file_conflict_policy == 2;
-                            clicked => {
-                                root.selected_file_conflict_policy = 2;
-                                root.set_file_conflict_policy(2);
-                            }
-                        }
-                        IconChip {
-                            text: "Skip Existing";
-                            selected: root.selected_file_conflict_policy == 3;
-                            clicked => {
-                                root.selected_file_conflict_policy = 3;
-                                root.set_file_conflict_policy(3);
+                            options: [
+                                "Auto-Resume or Rename",
+                                "Always Auto-Rename (1)",
+                                "Overwrite",
+                                "Skip Existing",
+                            ];
+                            current_index <=> root.selected_file_conflict_policy;
+                            selected(idx) => {
+                                root.set_file_conflict_policy(idx);
                             }
                         }
                     }
@@ -920,49 +888,16 @@ export component SettingsTab inherits ScrollView {
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
                         alignment: start;
 
-                        IconChip {
-                            text: "No Limit";
+                        Dropdown {
+                            width: 200px;
                             icon: @image-url("../icons/bolt.svg");
                             has_icon: true;
-                            selected: root.selected_speed_limit_index == 0;
-                            clicked => {
-                                root.selected_speed_limit_index = 0;
-                                root.set_speed_limit(0);
-                            }
-                        }
-                        IconChip {
-                            text: "2 MB/s";
-                            selected: root.selected_speed_limit_index == 1;
-                            clicked => {
-                                root.selected_speed_limit_index = 1;
-                                root.set_speed_limit(1);
-                            }
-                        }
-                        IconChip {
-                            text: "5 MB/s";
-                            selected: root.selected_speed_limit_index == 2;
-                            clicked => {
-                                root.selected_speed_limit_index = 2;
-                                root.set_speed_limit(2);
-                            }
-                        }
-                        IconChip {
-                            text: "10 MB/s";
-                            selected: root.selected_speed_limit_index == 3;
-                            clicked => {
-                                root.selected_speed_limit_index = 3;
-                                root.set_speed_limit(3);
-                            }
-                        }
-                        IconChip {
-                            text: "20 MB/s";
-                            selected: root.selected_speed_limit_index == 4;
-                            clicked => {
-                                root.selected_speed_limit_index = 4;
-                                root.set_speed_limit(4);
+                            options: ["No Limit", "2 MB/s", "5 MB/s", "10 MB/s", "20 MB/s"];
+                            current_index <=> root.selected_speed_limit_index;
+                            selected(idx) => {
+                                root.set_speed_limit(idx);
                             }
                         }
                     }
@@ -1541,55 +1476,14 @@ export component SettingsTab inherits ScrollView {
                 }
 
                 HorizontalLayout {
-                    spacing: 8px;
                     alignment: start;
 
-                    IconChip {
-                        text: "Guest (Off)";
-                        selected: root.selected_cookies_browser_index == 0;
-                        clicked => {
-                            root.selected_cookies_browser_index = 0;
-                            root.set_cookies_browser(0);
-                        }
-                    }
-                    IconChip {
-                        text: "Chrome";
-                        selected: root.selected_cookies_browser_index == 1;
-                        clicked => {
-                            root.selected_cookies_browser_index = 1;
-                            root.set_cookies_browser(1);
-                        }
-                    }
-                    IconChip {
-                        text: "Firefox";
-                        selected: root.selected_cookies_browser_index == 2;
-                        clicked => {
-                            root.selected_cookies_browser_index = 2;
-                            root.set_cookies_browser(2);
-                        }
-                    }
-                    IconChip {
-                        text: "Safari";
-                        selected: root.selected_cookies_browser_index == 3;
-                        clicked => {
-                            root.selected_cookies_browser_index = 3;
-                            root.set_cookies_browser(3);
-                        }
-                    }
-                    IconChip {
-                        text: "Brave";
-                        selected: root.selected_cookies_browser_index == 4;
-                        clicked => {
-                            root.selected_cookies_browser_index = 4;
-                            root.set_cookies_browser(4);
-                        }
-                    }
-                    IconChip {
-                        text: "Edge";
-                        selected: root.selected_cookies_browser_index == 5;
-                        clicked => {
-                            root.selected_cookies_browser_index = 5;
-                            root.set_cookies_browser(5);
+                    Dropdown {
+                        width: 220px;
+                        options: ["Guest (Off)", "Chrome", "Firefox", "Safari", "Brave", "Edge"];
+                        current_index <=> root.selected_cookies_browser_index;
+                        selected(idx) => {
+                            root.set_cookies_browser(idx);
                         }
                     }
                 }
@@ -1724,47 +1618,22 @@ export component SettingsTab inherits ScrollView {
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
                         alignment: start;
 
-                        IconChip {
-                            text: "MP3 (Universal)";
-                            selected: root.default_audio_format_index == 0;
-                            clicked => {
-                                root.default_audio_format_index = 0;
-                                root.set_default_audio_format(0);
-                            }
-                        }
-                        IconChip {
-                            text: "M4A (AAC / Apple)";
-                            selected: root.default_audio_format_index == 1;
-                            clicked => {
-                                root.default_audio_format_index = 1;
-                                root.set_default_audio_format(1);
-                            }
-                        }
-                        IconChip {
-                            text: "FLAC (Lossless)";
-                            selected: root.default_audio_format_index == 2;
-                            clicked => {
-                                root.default_audio_format_index = 2;
-                                root.set_default_audio_format(2);
-                            }
-                        }
-                        IconChip {
-                            text: "WAV";
-                            selected: root.default_audio_format_index == 3;
-                            clicked => {
-                                root.default_audio_format_index = 3;
-                                root.set_default_audio_format(3);
-                            }
-                        }
-                        IconChip {
-                            text: "OPUS";
-                            selected: root.default_audio_format_index == 4;
-                            clicked => {
-                                root.default_audio_format_index = 4;
-                                root.set_default_audio_format(4);
+                        Dropdown {
+                            width: 240px;
+                            icon: @image-url("../icons/music.svg");
+                            has_icon: true;
+                            options: [
+                                "MP3 (Universal)",
+                                "M4A (AAC / Apple)",
+                                "FLAC (Lossless)",
+                                "WAV",
+                                "OPUS",
+                            ];
+                            current_index <=> root.default_audio_format_index;
+                            selected(idx) => {
+                                root.set_default_audio_format(idx);
                             }
                         }
                     }
@@ -1782,39 +1651,19 @@ export component SettingsTab inherits ScrollView {
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
                         alignment: start;
 
-                        IconChip {
-                            text: "320 kbps (Extreme Quality)";
-                            selected: root.default_audio_bitrate_index == 0;
-                            clicked => {
-                                root.default_audio_bitrate_index = 0;
-                                root.set_default_audio_bitrate(0);
-                            }
-                        }
-                        IconChip {
-                            text: "256 kbps (High Quality)";
-                            selected: root.default_audio_bitrate_index == 1;
-                            clicked => {
-                                root.default_audio_bitrate_index = 1;
-                                root.set_default_audio_bitrate(1);
-                            }
-                        }
-                        IconChip {
-                            text: "192 kbps (Standard)";
-                            selected: root.default_audio_bitrate_index == 2;
-                            clicked => {
-                                root.default_audio_bitrate_index = 2;
-                                root.set_default_audio_bitrate(2);
-                            }
-                        }
-                        IconChip {
-                            text: "128 kbps (Compact)";
-                            selected: root.default_audio_bitrate_index == 3;
-                            clicked => {
-                                root.default_audio_bitrate_index = 3;
-                                root.set_default_audio_bitrate(3);
+                        Dropdown {
+                            width: 240px;
+                            options: [
+                                "320 kbps (Extreme Quality)",
+                                "256 kbps (High Quality)",
+                                "192 kbps (Standard)",
+                                "128 kbps (Compact)",
+                            ];
+                            current_index <=> root.default_audio_bitrate_index;
+                            selected(idx) => {
+                                root.set_default_audio_bitrate(idx);
                             }
                         }
                     }
