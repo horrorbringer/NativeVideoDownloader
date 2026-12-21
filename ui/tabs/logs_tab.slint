@@ -1,4 +1,4 @@
-import { LineEdit, ScrollView } from "std-widgets.slint";
+import { ScrollView } from "std-widgets.slint";
 import { ActionButton } from "../components/action_button.slint";
 import { IconChip } from "../components/icon_chip.slint";
 import { SearchField } from "../components/search_field.slint";
@@ -24,11 +24,11 @@ export component LogsTab inherits VerticalLayout {
     // Toolbar
     HorizontalLayout {
         alignment: space-between;
-        spacing: 12px;
+        spacing: 10px;
 
-        // Filter chips: All, Info, Warn, Errors
+        // Filter Chips
         HorizontalLayout {
-            spacing: 8px;
+            spacing: 6px;
             alignment: start;
 
             IconChip {
@@ -50,7 +50,7 @@ export component LogsTab inherits VerticalLayout {
                 }
             }
             IconChip {
-                text: "Warnings (" + root.log_warn_count + ")";
+                text: "Warn (" + root.log_warn_count + ")";
                 icon: @image-url("../icons/alert.svg");
                 has_icon: true;
                 selected: root.log_filter_index == 2;
@@ -60,7 +60,7 @@ export component LogsTab inherits VerticalLayout {
                 }
             }
             IconChip {
-                text: "Errors (" + root.log_error_count + ")";
+                text: "Error (" + root.log_error_count + ")";
                 icon: @image-url("../icons/x.svg");
                 has_icon: true;
                 selected: root.log_filter_index == 3;
@@ -71,29 +71,25 @@ export component LogsTab inherits VerticalLayout {
             }
         }
 
-        // Search & Action Buttons
+        // Search & Actions
         HorizontalLayout {
-            spacing: 8px;
+            spacing: 6px;
             alignment: end;
 
             SearchField {
-                width: 190px;
-                height: 32px;
+                width: 196px;
+                height: 30px;
                 placeholder_text: "Filter logs...";
                 text <=> root.log_search_query;
-                edited(query) => {
-                    root.search_logs(query);
-                }
-                cleared => {
-                    root.search_logs("");
-                }
+                edited(query) => { root.search_logs(query); }
+                cleared => { root.search_logs(""); }
             }
 
             ActionButton {
                 text: "Copy";
                 icon: @image-url("../icons/clipboard.svg");
                 has_icon: true;
-                height: 32px;
+                height: 30px;
                 enabled: root.log_total_count > 0;
                 clicked => { root.copy_logs(); }
             }
@@ -102,14 +98,14 @@ export component LogsTab inherits VerticalLayout {
                 text: "Clear";
                 icon: @image-url("../icons/trash.svg");
                 has_icon: true;
-                height: 32px;
+                height: 30px;
                 enabled: root.log_total_count > 0;
                 clicked => { root.clear_logs(); }
             }
         }
     }
 
-    // If no logs match filter/query
+    // Empty State
     if root.log_entries.length == 0: Rectangle {
         background: Theme.card_bg;
         border-radius: 12px;
@@ -119,17 +115,17 @@ export component LogsTab inherits VerticalLayout {
 
         VerticalLayout {
             alignment: center;
-            spacing: 14px;
+            spacing: 12px;
 
             HorizontalLayout {
                 alignment: center;
                 Rectangle {
-                    width: 48px;
-                    height: 48px;
-                    border-radius: 24px;
-                    background: Theme.sidebar_brand_bg;
+                    width: 46px;
+                    height: 46px;
+                    border-radius: 12px;
+                    background: Theme.accent_soft_bg;
                     border-width: 1px;
-                    border-color: Theme.sidebar_brand_border;
+                    border-color: Theme.accent_soft_border;
 
                     Image {
                         source: (root.log_filter_index != 0 || root.log_search_query != "") ? @image-url("../icons/search.svg") : @image-url("../icons/logs.svg");
@@ -143,74 +139,62 @@ export component LogsTab inherits VerticalLayout {
             }
 
             VerticalLayout {
-                spacing: 5px;
+                spacing: 4px;
                 Text {
-                    text: (root.log_filter_index != 0 || root.log_search_query != "") ? "No matching logs found" : "No logs recorded yet";
+                    text: (root.log_filter_index != 0 || root.log_search_query != "") ? "No matching logs" : "No logs recorded yet";
                     color: Theme.text_primary;
-                    font-size: 15px;
+                    font-size: 14.5px;
                     font-weight: 700;
                     horizontal-alignment: center;
                 }
                 Text {
-                    text: (root.log_filter_index != 0 || root.log_search_query != "") ? "Try selecting 'All' or clearing your search filter above." : "Engine operations, inspections, stream events, and diagnostics will stream here live.";
-                    color: Theme.text_secondary;
-                    font-size: 13px;
+                    text: (root.log_filter_index != 0 || root.log_search_query != "") ? "Try selecting 'All' or clearing the search filter." : "Engine operations, inspections, and stream events will appear here live.";
+                    color: Theme.text_muted;
+                    font-size: 12.5px;
                     horizontal-alignment: center;
                 }
             }
         }
     }
 
-    // Unified Developer Terminal Log Console Card
+    // Clean Console Card
     if root.log_entries.length > 0: Rectangle {
-        background: Theme.is_dark ? #0b0e17 : #ffffff;
-        border-radius: 10px;
+        background: Theme.is_dark ? #0d1017 : #ffffff;
+        border-radius: 12px;
         border-width: 1px;
         border-color: Theme.card_border;
         vertical-stretch: 1;
         clip: true;
 
         VerticalLayout {
-            // Console Title Bar
+            // Minimal Console Header
             Rectangle {
-                background: Theme.sidebar_status_bg;
-                height: 32px;
+                background: Theme.card_alt_bg;
+                height: 36px;
 
                 HorizontalLayout {
-                    padding-left: 12px;
-                    padding-right: 12px;
+                    padding-left: 14px;
+                    padding-right: 14px;
                     alignment: space-between;
 
-                    // macOS Terminal Dots
                     HorizontalLayout {
-                        spacing: 6px;
-                        alignment: center;
+                        spacing: 8px;
+                        alignment: start;
 
-                        Rectangle {
-                            width: 9px;
-                            height: 9px;
-                            border-radius: 5px;
-                            background: #ef4444;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 7px;
+                                height: 7px;
+                                border-radius: 3.5px;
+                                background: #10b981;
+                            }
                         }
-                        Rectangle {
-                            width: 9px;
-                            height: 9px;
-                            border-radius: 5px;
-                            background: #f59e0b;
-                        }
-                        Rectangle {
-                            width: 9px;
-                            height: 9px;
-                            border-radius: 5px;
-                            background: #10b981;
-                        }
-
-                        Rectangle { width: 4px; }
 
                         Text {
-                            text: "Console Stream • Real-time Engine Diagnostics";
+                            text: "Live Activity Stream";
                             color: Theme.text_secondary;
-                            font-size: 11px;
+                            font-size: 12px;
                             font-weight: 600;
                             vertical-alignment: center;
                         }
@@ -228,10 +212,10 @@ export component LogsTab inherits VerticalLayout {
 
             Rectangle {
                 height: 1px;
-                background: Theme.sidebar_status_border;
+                background: Theme.divider;
             }
 
-            // Console Stream Area
+            // Stream Area
             ScrollView {
                 vertical-stretch: 1;
 
@@ -241,51 +225,51 @@ export component LogsTab inherits VerticalLayout {
 
                     for entry in root.log_entries: Rectangle {
                         background: touch.has-hover ? Theme.inner_bg : (
-                            entry.level == "ERROR" ? (Theme.is_dark ? #221217 : #fef2f2) :
-                            entry.level == "WARN" ? (Theme.is_dark ? #211a10 : #fffbeb) :
+                            entry.level == "ERROR" ? Theme.error_bg :
+                            entry.level == "WARN" ? Theme.warning_bg :
                             transparent
                         );
-                        border-radius: 4px;
+                        border-radius: 6px;
                         animate background { duration: 100ms; }
 
                         touch := TouchArea { }
 
                         HorizontalLayout {
-                            padding-top: 5px;
-                            padding-bottom: 5px;
-                            padding-left: 8px;
-                            padding-right: 8px;
+                            padding-top: 6px;
+                            padding-bottom: 6px;
+                            padding-left: 10px;
+                            padding-right: 10px;
                             spacing: 10px;
                             alignment: start;
 
-                            // Fixed-width timestamp
+                            // Timestamp
                             Text {
                                 text: entry.timestamp;
                                 color: Theme.text_muted;
                                 font-size: 11px;
-                                width: 72px;
+                                width: 70px;
                                 vertical-alignment: top;
                             }
 
-                            // Level badge (pill style)
+                            // Level Pill
                             Rectangle {
                                 width: 48px;
                                 height: 18px;
-                                border-radius: 3px;
+                                border-radius: 4px;
                                 border-width: 1px;
-                                background: entry.level == "ERROR" ? (Theme.is_dark ? #371216 : #fee2e2) :
-                                            entry.level == "WARN" ? (Theme.is_dark ? #351e08 : #fef3c7) :
-                                            (Theme.is_dark ? #172554 : #dbeafe);
-                                border-color: entry.level == "ERROR" ? (Theme.is_dark ? #b91c1c : #fca5a5) :
-                                              entry.level == "WARN" ? (Theme.is_dark ? #b45309 : #fcd34d) :
-                                              (Theme.is_dark ? #1d4ed8 : #93c5fd);
+                                background: entry.level == "ERROR" ? Theme.error_bg :
+                                            entry.level == "WARN" ? Theme.warning_bg :
+                                            Theme.info_bg;
+                                border-color: entry.level == "ERROR" ? Theme.error_border :
+                                              entry.level == "WARN" ? Theme.warning_border :
+                                              Theme.info_border;
 
                                 Text {
                                     text: entry.level;
-                                    color: entry.level == "ERROR" ? (Theme.is_dark ? #fca5a5 : #b91c1c) :
-                                           entry.level == "WARN" ? (Theme.is_dark ? #fcd34d : #b45309) :
-                                           (Theme.is_dark ? #93c5fd : #1d4ed8);
-                                    font-size: 10px;
+                                    color: entry.level == "ERROR" ? Theme.error_text :
+                                           entry.level == "WARN" ? Theme.warning_text :
+                                           Theme.info_text;
+                                    font-size: 9.5px;
                                     font-weight: 700;
                                     horizontal-alignment: center;
                                     vertical-alignment: center;
@@ -295,8 +279,8 @@ export component LogsTab inherits VerticalLayout {
                             // Message
                             Text {
                                 text: entry.message;
-                                color: entry.level == "ERROR" ? (Theme.is_dark ? #fca5a5 : #b91c1c) :
-                                       entry.level == "WARN" ? (Theme.is_dark ? #fde68a : #92400e) :
+                                color: entry.level == "ERROR" ? Theme.error_text :
+                                       entry.level == "WARN" ? Theme.warning_text :
                                        Theme.text_primary;
                                 font-size: 12px;
                                 horizontal-stretch: 1;

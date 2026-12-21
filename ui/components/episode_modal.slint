@@ -206,7 +206,7 @@ export component EpisodeModal inherits Rectangle {
                         VerticalLayout {
                             alignment: center;
                             ActionButton {
-                                text: "First 5 Free ✨";
+                                text: "First 5";
                                 height: 28px;
                                 clicked => { root.select_first_n(5); }
                             }
@@ -283,6 +283,7 @@ export component EpisodeModal inherits Rectangle {
                             animate border-color { duration: 100ms; }
 
                             item_touch := TouchArea {
+                                mouse-cursor: pointer;
                                 clicked => { root.toggle_episode(ep.index); }
                             }
 

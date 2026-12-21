@@ -11,14 +11,14 @@ export component Dropdown inherits Rectangle {
     in property <length> min_menu_width: 180px;
     callback selected(int);
 
-    height: 30px;
-    border-radius: 6px;
+    height: 32px;
+    border-radius: 7px;
     border-width: 1px;
     background: !root.enabled ? Theme.btn_disabled_bg :
                 (touch.pressed ? Theme.btn_secondary_pressed :
-                 touch.has-hover ? Theme.btn_secondary_hover : Theme.btn_secondary_bg);
+                 touch.has-hover ? Theme.btn_secondary_hover : Theme.input_bg);
     border-color: !root.enabled ? Theme.btn_disabled_border :
-                  (touch.has-hover ? Theme.input_border_hover : Theme.btn_secondary_border);
+                  (touch.has-hover ? Theme.input_border_hover : Theme.input_border);
     animate background { duration: 120ms; }
     animate border-color { duration: 120ms; }
 
@@ -39,7 +39,7 @@ export component Dropdown inherits Rectangle {
                     width: 13px;
                     height: 13px;
                     colorize: !root.enabled ? Theme.btn_disabled_text :
-                              (touch.has-hover ? Theme.brand_purple : Theme.text_secondary);
+                              (touch.has-hover ? Theme.brand_purple : Theme.text_muted);
                 }
             }
 
@@ -57,7 +57,7 @@ export component Dropdown inherits Rectangle {
 
         Text {
             text: "▾";
-            color: !root.enabled ? Theme.btn_disabled_text : Theme.text_secondary;
+            color: !root.enabled ? Theme.btn_disabled_text : Theme.text_muted;
             font-size: 11px;
             vertical-alignment: center;
         }
@@ -75,18 +75,18 @@ export component Dropdown inherits Rectangle {
         x: 0px;
         y: root.height + 4px;
         width: max(root.width, root.min_menu_width);
-        height: min(root.options.length * 30px + 10px, 240px);
+        height: min(root.options.length * 32px + 10px, 240px);
 
         Rectangle {
             width: 100%;
             height: 100%;
             background: Theme.card_bg;
-            border-radius: 8px;
+            border-radius: 9px;
             border-width: 1px;
-            border-color: Theme.input_border_hover;
-            drop-shadow-blur: 14px;
-            drop-shadow-offset-y: 4px;
-            drop-shadow-color: #00000045;
+            border-color: Theme.card_border;
+            drop-shadow-blur: 16px;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-color: Theme.is_dark ? #00000066 : #00000018;
 
             ScrollView {
                 width: 100%;
@@ -98,15 +98,15 @@ export component Dropdown inherits Rectangle {
                     alignment: start;
 
                     for opt[idx] in root.options: Rectangle {
-                        height: 28px;
-                        border-radius: 5px;
+                        height: 30px;
+                        border-radius: 6px;
                         background: idx == root.current_index
                             ? Theme.nav_active_bg
                             : (item_touch.has-hover ? Theme.card_hover : transparent);
 
                         HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 8px;
+                            padding-left: 9px;
+                            padding-right: 9px;
                             spacing: 6px;
                             alignment: space-between;
 
@@ -119,12 +119,12 @@ export component Dropdown inherits Rectangle {
                                 overflow: elide;
                             }
 
-                            if idx == root.current_index: Text {
-                                text: "✓";
-                                color: Theme.brand_purple;
-                                font-size: 11px;
-                                font-weight: 700;
-                                vertical-alignment: center;
+                            if idx == root.current_index: Image {
+                                source: @image-url("../icons/check.svg");
+                                width: 12px;
+                                height: 12px;
+                                colorize: Theme.brand_purple;
+                                y: (parent.height - self.height) / 2;
                             }
                         }
 

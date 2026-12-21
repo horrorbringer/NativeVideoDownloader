@@ -70,11 +70,11 @@ export component StreamSelectorModal inherits Rectangle {
                     // Glow icon badge
                     Rectangle {
                         width: 36px;
-                        height: 30px;
+                        height: 36px;
                         border-radius: 8px;
-                        background: Theme.is_dark ? #6366f12a : #6366f118;
+                        background: Theme.accent_soft_bg;
                         border-width: 1px;
-                        border-color: Theme.primary_accent;
+                        border-color: Theme.accent_soft_border;
 
                         Image {
                             source: @image-url("../icons/sparkles.svg");
@@ -153,6 +153,7 @@ export component StreamSelectorModal inherits Rectangle {
                         }
 
                         close_touch := TouchArea {
+                            mouse-cursor: pointer;
                             clicked => { root.close(); }
                         }
                     }
@@ -186,7 +187,7 @@ export component StreamSelectorModal inherits Rectangle {
                             spacing: 8px;
 
                             IconChip {
-                                text: "⭐ Best Quality";
+                                text: "Best Quality";
                                 icon: @image-url("../icons/sparkles.svg");
                                 has_icon: true;
                                 selected: root.selected_index == 0;
@@ -211,7 +212,7 @@ export component StreamSelectorModal inherits Rectangle {
                                 clicked => { root.apply_preset(3); }
                             }
                             IconChip {
-                                text: "🎵 Audio Only";
+                                text: "Audio Only";
                                 icon: @image-url("../icons/music.svg");
                                 has_icon: true;
                                 clicked => { root.apply_preset(4); }
@@ -264,7 +265,7 @@ export component StreamSelectorModal inherits Rectangle {
 
                         HorizontalLayout {
                             Text {
-                                text: "AVAILABLE STREAM STREAMS";
+                                text: "AVAILABLE STREAMS";
                                 font-size: 11px;
                                 font-weight: 700;
                                 color: Theme.text_secondary;
@@ -471,6 +472,7 @@ export component StreamSelectorModal inherits Rectangle {
                                 }
 
                                 item_touch := TouchArea {
+                                    mouse-cursor: pointer;
                                     clicked => {
                                         root.select_stream(idx);
                                     }

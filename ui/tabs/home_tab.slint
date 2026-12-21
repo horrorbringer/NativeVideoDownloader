@@ -1,8 +1,9 @@
-import { LineEdit, ProgressIndicator, ScrollView, TextEdit } from "std-widgets.slint";
+import { ProgressIndicator, ScrollView, TextEdit } from "std-widgets.slint";
 import { ActionButton } from "../components/action_button.slint";
 import { Dropdown } from "../components/dropdown.slint";
 import { IconChip } from "../components/icon_chip.slint";
 import { StyledInput } from "../components/styled_input.slint";
+import { ToggleSwitch } from "../components/toggle_switch.slint";
 import { EpisodeItemData, BatchItemData } from "../models.slint";
 import { Theme } from "../theme.slint";
 
@@ -104,10 +105,11 @@ export component HomeTab inherits ScrollView {
 
     VerticalLayout {
         alignment: start;
-        spacing: 12px;
-        padding-bottom: 12px;
+        spacing: 14px;
+        padding-bottom: 16px;
+        padding-right: 4px;
 
-        // Error / Alert Banner
+        // Error Alert Banner
         if root.has_error: Rectangle {
             background: Theme.error_bg;
             border-radius: 10px;
@@ -121,15 +123,15 @@ export component HomeTab inherits ScrollView {
 
                 HorizontalLayout {
                     horizontal-stretch: 1;
-                    spacing: 12px;
+                    spacing: 10px;
 
                     VerticalLayout {
                         alignment: center;
                         Image {
                             source: @image-url("../icons/alert.svg");
-                            width: 20px;
-                            height: 20px;
-                            colorize: #ef4444;
+                            width: 18px;
+                            height: 18px;
+                            colorize: Theme.error_text;
                         }
                     }
 
@@ -139,22 +141,22 @@ export component HomeTab inherits ScrollView {
                         alignment: center;
 
                         Text {
-                            text: "Analysis / Download Alert";
+                            text: "Download Error";
                             color: Theme.error_text;
-                            font-size: 13px;
+                            font-size: 12.5px;
                             font-weight: 700;
                         }
                         Text {
                             text: root.error_message;
                             color: Theme.error_text;
-                            font-size: 12px;
+                            font-size: 11.5px;
                             wrap: word-wrap;
                         }
                     }
                 }
 
                 HorizontalLayout {
-                    spacing: 8px;
+                    spacing: 6px;
                     alignment: end;
 
                     ActionButton {
@@ -166,9 +168,9 @@ export component HomeTab inherits ScrollView {
                     }
 
                     ActionButton {
-                        text: "Dismiss";
                         icon: @image-url("../icons/x.svg");
                         has_icon: true;
+                        subtle: true;
                         height: 28px;
                         clicked => { root.dismiss_error(); }
                     }
@@ -176,34 +178,101 @@ export component HomeTab inherits ScrollView {
             }
         }
 
-
-        // Mode switcher: Single URL vs Batch URLs & Quick Import
+        // Mode Switcher (Segmented Control) + Import File
         HorizontalLayout {
             alignment: space-between;
 
-            HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
+            Rectangle {
+                background: Theme.inner_bg;
+                border-radius: 9px;
+                border-width: 1px;
+                border-color: Theme.inner_border;
+                height: 34px;
 
-                IconChip {
-                    text: "Single URL";
-                    icon: @image-url("../icons/link.svg");
-                    has_icon: true;
-                    selected: !root.batch_mode;
-                    clicked => { root.batch_mode = false; }
-                }
+                HorizontalLayout {
+                    padding: 3px;
+                    spacing: 3px;
 
-                IconChip {
-                    text: "Batch URLs (Bulk)";
-                    icon: @image-url("../icons/layers.svg");
-                    has_icon: true;
-                    selected: root.batch_mode;
-                    clicked => { root.batch_mode = true; }
+                    // Single URL Segment
+                    Rectangle {
+                        border-radius: 6px;
+                        background: !root.batch_mode ? Theme.card_bg : (single_touch.has-hover ? Theme.card_hover : transparent);
+                        border-width: !root.batch_mode ? 1px : 0px;
+                        border-color: Theme.card_border;
+                        animate background { duration: 120ms; }
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 6px;
+                            alignment: center;
+
+                            VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    source: @image-url("../icons/link.svg");
+                                    width: 13px;
+                                    height: 13px;
+                                    colorize: !root.batch_mode ? Theme.brand_purple : Theme.icon_default;
+                                }
+                            }
+                            Text {
+                                text: "Single URL";
+                                color: !root.batch_mode ? Theme.text_primary : Theme.text_secondary;
+                                font-size: 12px;
+                                font-weight: !root.batch_mode ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        single_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.batch_mode = false; }
+                        }
+                    }
+
+                    // Batch URLs Segment
+                    Rectangle {
+                        border-radius: 6px;
+                        background: root.batch_mode ? Theme.card_bg : (batch_touch.has-hover ? Theme.card_hover : transparent);
+                        border-width: root.batch_mode ? 1px : 0px;
+                        border-color: Theme.card_border;
+                        animate background { duration: 120ms; }
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 6px;
+                            alignment: center;
+
+                            VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    source: @image-url("../icons/layers.svg");
+                                    width: 13px;
+                                    height: 13px;
+                                    colorize: root.batch_mode ? Theme.brand_purple : Theme.icon_default;
+                                }
+                            }
+                            Text {
+                                text: "Batch URLs";
+                                color: root.batch_mode ? Theme.text_primary : Theme.text_secondary;
+                                font-size: 12px;
+                                font-weight: root.batch_mode ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        batch_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.batch_mode = true; }
+                        }
+                    }
                 }
             }
 
             ActionButton {
-                text: "Import File (.txt / .m3u)";
+                text: "Import File";
                 icon: @image-url("../icons/folder.svg");
                 has_icon: true;
                 height: 32px;
@@ -213,1341 +282,1012 @@ export component HomeTab inherits ScrollView {
 
         // --- SINGLE URL MODE ---
         if !root.batch_mode: VerticalLayout {
-        alignment: start;
-        spacing: 12px;
+            alignment: start;
+            spacing: 14px;
 
-        // URL Input Card
-        Rectangle {
-            background: Theme.card_bg;
-            border-radius: 12px;
-            border-width: 1px;
-            border-color: Theme.card_border;
-            height: root.is_analyzing ? 112px : 92px;
+            // URL Input Card
+            Rectangle {
+                background: Theme.card_bg;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.card_border;
 
-            VerticalLayout {
-                padding: 12px;
-                spacing: 8px;
-                alignment: start;
-
-                HorizontalLayout {
-                    alignment: space-between;
-
-                    HorizontalLayout {
-                        spacing: 10px;
-                        alignment: start;
-
-                        Text {
-                            text: "Source Media URL";
-                            color: Theme.text_primary;
-                            font-size: 13px;
-                            font-weight: 600;
-                            vertical-alignment: center;
-                        }
-
-                        // Compact Quick Cookie Switcher Pill
-                        Rectangle {
-                            background: root.selected_cookies_browser_index > 0 ? #1e293b : #181c27;
-                            border-radius: 11px;
-                            border-width: 1px;
-                            border-color: root.selected_cookies_browser_index > 0 ? #38bdf860 : #334155;
-                            height: 22px;
-
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                spacing: 4px;
-                                alignment: center;
-
-                                Text {
-                                    text: root.selected_cookies_browser_index == 0 ? "👤 Account Login: Off" :
-                                          root.selected_cookies_browser_index == 1 ? "👤 Chrome Account" :
-                                          root.selected_cookies_browser_index == 2 ? "👤 Firefox Account" :
-                                          root.selected_cookies_browser_index == 3 ? "👤 Safari Account" :
-                                          root.selected_cookies_browser_index == 4 ? "👤 Brave Account" : "👤 Edge Account";
-                                    color: root.selected_cookies_browser_index > 0 ? #38bdf8 : #94a3b8;
-                                    font-size: 11px;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
-
-                            TouchArea {
-                                mouse-cursor: pointer;
-                                clicked => {
-                                    // Quick toggle between Off and Chrome (or toggle off)
-                                    if root.selected_cookies_browser_index == 0 {
-                                        root.selected_cookies_browser_index = 1;
-                                        root.set_cookies_browser(1);
-                                    } else {
-                                        root.selected_cookies_browser_index = 0;
-                                        root.set_cookies_browser(0);
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Text {
-                        text: "YouTube • Bilibili • Dailymotion • Vimeo • Direct HLS";
-                        color: #64748b;
-                        font-size: 11px;
-                        vertical-alignment: center;
-                    }
-                }
-
-                HorizontalLayout {
-                    spacing: 8px;
-
-                    url_input := StyledInput {
-                        horizontal-stretch: 1;
-                        text <=> root.input_url_text;
-                        placeholder_text: "Paste video or audio stream URL here...";
-                        has_icon: true;
-                        icon: @image-url("../icons/link.svg");
-                        font_size: 13px;
-                        height: 32px;
-                        accepted => {
-                            root.analyze_url(self.text);
-                        }
-                    }
-
-                    if root.input_url_text != "": ActionButton {
-                        text: "Clear";
-                        icon: @image-url("../icons/x.svg");
-                        has_icon: true;
-                        height: 32px;
-                        clicked => {
-                            root.input_url_text = "";
-                            root.clear_analysis();
-                        }
-                    }
-
-                    ActionButton {
-                        text: "Paste";
-                        icon: @image-url("../icons/clipboard.svg");
-                        has_icon: true;
-                        height: 32px;
-                        clicked => {
-                            root.paste_from_clipboard();
-                        }
-                    }
-
-                    ActionButton {
-                        text: root.is_analyzing ? "Analyzing..." : "Analyze";
-                        icon: @image-url("../icons/search.svg");
-                        has_icon: true;
-                        primary: true;
-                        loading: root.is_analyzing;
-                        enabled: !root.is_analyzing && root.input_url_text != "";
-                        height: 32px;
-                        clicked => {
-                            root.analyze_url(root.input_url_text);
-                        }
-                    }
-                }
-
-                if root.is_analyzing: HorizontalLayout {
-                    ProgressIndicator {
-                        indeterminate: true;
-                        height: 6px;
-                    }
-                }
-            }
-        }
-
-        // Video Analysis Result Card (shown when metadata is found)
-        if root.has_metadata: Rectangle {
-            background: Theme.card_bg;
-            border-radius: 12px;
-            border-width: 1px;
-            border-color: Theme.card_border;
-
-            VerticalLayout {
-                padding: 14px;
-                spacing: 12px;
-
-                HorizontalLayout {
-                    alignment: space-between;
-
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-
-                        VerticalLayout {
-                            alignment: center;
-                            Image {
-                                source: @image-url("../icons/check.svg");
-                                width: 16px;
-                                height: 16px;
-                                colorize: #4ade80;
-                            }
-                        }
-
-                        Text {
-                            text: "Media Stream Detected";
-                            color: Theme.brand_purple;
-                            font-size: 14px;
-                            font-weight: 700;
-                            vertical-alignment: center;
-                        }
-                    }
-
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: end;
-
-                        Rectangle {
-                            background: Theme.success_bg;
-                            border-radius: 4px;
-                            border-width: 1px;
-                            border-color: Theme.success_border;
-                            height: 24px;
-
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                alignment: center;
-                                Text {
-                                    text: "Ready to Download";
-                                    color: Theme.success_text;
-                                    font-size: 11px;
-                                    font-weight: 700;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-
-                        ActionButton {
-                            text: "Preview Stream";
-                            icon: @image-url("../icons/play.svg");
-                            has_icon: true;
-                            primary: true;
-                            height: 24px;
-                            clicked => {
-                                root.preview_current_stream();
-                            }
-                        }
-
-                        ActionButton {
-                            text: "Dismiss";
-                            icon: @image-url("../icons/x.svg");
-                            has_icon: true;
-                            height: 24px;
-                            clicked => {
-                                root.clear_analysis();
-                            }
-                        }
-                    }
-                }
-
-                HorizontalLayout {
-                    spacing: 16px;
-
-                    // Video preview icon/box
-                    Rectangle {
-                        width: 154px;
-                        height: 96px;
-                        background: Theme.inner_bg;
-                        border-radius: 9px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        clip: true;
-
-                        if root.has_thumbnail: Image {
-                            source: root.thumbnail_image;
-                            width: 100%;
-                            height: 100%;
-                            image-fit: cover;
-                        }
-
-                        if !root.has_thumbnail: VerticalLayout {
-                            alignment: center;
-                            spacing: 6px;
-
-                            HorizontalLayout {
-                                alignment: center;
-                                Image {
-                                    source: root.is_playlist ? @image-url("../icons/tv.svg") :
-                                            root.selected_format_index == 4 ? @image-url("../icons/music.svg") : @image-url("../icons/video.svg");
-                                    width: 26px;
-                                    height: 26px;
-                                    colorize: Theme.brand_purple;
-                                }
-                            }
-
-                            Text {
-                                text: root.is_playlist ? "Series" :
-                                      root.selected_format_index == 4 ? "Audio" : "Video";
-                                color: Theme.text_secondary;
-                                font-size: 11px;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                            }
-                        }
-
-                        thumb_touch := TouchArea {
-                            clicked => { root.preview_current_stream(); }
-                        }
-
-                        if thumb_touch.has-hover: Rectangle {
-                            background: #00000088;
-                            width: 100%;
-                            height: 100%;
-                            HorizontalLayout {
-                                alignment: center;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Image {
-                                        source: @image-url("../icons/play.svg");
-                                        width: 28px;
-                                        height: 28px;
-                                        colorize: #ffffff;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    VerticalLayout {
-                        spacing: 8px;
-                        alignment: center;
-                        horizontal-stretch: 1;
-
-                        Text {
-                            text: root.video_title != "" ? root.video_title : "Title unknown";
-                            color: Theme.text_primary;
-                            font-size: 14px;
-                            font-weight: 600;
-                            overflow: elide;
-                        }
-
-                        HorizontalLayout {
-                            spacing: 8px;
-                            alignment: start;
-
-                            if root.is_playlist: Rectangle {
-                                background: Theme.chip_bg;
-                                border-radius: 4px;
-                                border-width: 1px;
-                                border-color: Theme.chip_border;
-                                height: 22px;
-
-                                HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    alignment: center;
-                                    Text {
-                                        text: "Series • " + root.playlist_count + " Episodes Available";
-                                        color: Theme.chip_text;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-
-                            if !root.is_playlist && root.video_size_text != "": Rectangle {
-                                background: Theme.chip_bg;
-                                border-radius: 4px;
-                                border-width: 1px;
-                                border-color: Theme.chip_border;
-                                height: 22px;
-
-                                HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    spacing: 4px;
-                                    alignment: center;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        width: 12px;
-                                        Image {
-                                            source: @image-url("../icons/download.svg");
-                                            width: 12px;
-                                            height: 12px;
-                                            colorize: Theme.text_muted;
-                                        }
-                                    }
-
-                                    Text {
-                                        text: root.video_size_text;
-                                        color: Theme.chip_text;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-
-                            if !root.is_playlist && root.video_resolution != "": Rectangle {
-                                background: Theme.chip_bg;
-                                border-radius: 4px;
-                                border-width: 1px;
-                                border-color: Theme.chip_border;
-                                height: 22px;
-
-                                HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    spacing: 4px;
-                                    alignment: center;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        width: 12px;
-                                        Image {
-                                            source: @image-url("../icons/monitor.svg");
-                                            width: 12px;
-                                            height: 12px;
-                                            colorize: Theme.text_muted;
-                                        }
-                                    }
-
-                                    Text {
-                                        text: root.video_resolution;
-                                        color: Theme.chip_text;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-
-                            if !root.is_playlist && root.video_fps_text != "": Rectangle {
-                                background: Theme.chip_bg;
-                                border-radius: 4px;
-                                border-width: 1px;
-                                border-color: Theme.chip_border;
-                                height: 22px;
-
-                                HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    spacing: 4px;
-                                    alignment: center;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        width: 12px;
-                                        Image {
-                                            source: @image-url("../icons/bolt.svg");
-                                            width: 12px;
-                                            height: 12px;
-                                            colorize: Theme.text_muted;
-                                        }
-                                    }
-
-                                    Text {
-                                        text: root.video_fps_text;
-                                        color: Theme.chip_text;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-
-                            if !root.is_playlist && root.video_codecs_text != "": Rectangle {
-                                background: Theme.chip_bg;
-                                border-radius: 4px;
-                                border-width: 1px;
-                                border-color: Theme.chip_border;
-                                height: 22px;
-
-                                HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    spacing: 4px;
-                                    alignment: center;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        width: 12px;
-                                        Image {
-                                            source: @image-url("../icons/video.svg");
-                                            width: 12px;
-                                            height: 12px;
-                                            colorize: Theme.text_muted;
-                                        }
-                                    }
-
-                                    Text {
-                                        text: root.video_codecs_text;
-                                        color: Theme.chip_text;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-
-                            if !root.is_playlist && root.video_duration != "": Rectangle {
-                                background: Theme.chip_bg;
-                                border-radius: 4px;
-                                border-width: 1px;
-                                border-color: Theme.chip_border;
-                                height: 22px;
-
-                                HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    spacing: 4px;
-                                    alignment: center;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        width: 12px;
-                                        Image {
-                                            source: @image-url("../icons/history.svg");
-                                            width: 12px;
-                                            height: 12px;
-                                            colorize: Theme.text_muted;
-                                        }
-                                    }
-
-                                    Text {
-                                        text: root.video_duration;
-                                        color: Theme.chip_text;
-                                        font-size: 11px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Episode Selection Toolbar & List for Playlists/Series
-                if root.is_playlist && root.playlist_episodes.length > 0: VerticalLayout {
-                    spacing: 8px;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+                    alignment: start;
 
                     HorizontalLayout {
                         alignment: space-between;
 
                         HorizontalLayout {
-                            spacing: 8px;
+                            spacing: 10px;
                             alignment: start;
 
                             Text {
-                                text: "Select Episodes to Download:";
+                                text: "Media URL";
                                 color: Theme.text_primary;
                                 font-size: 13px;
                                 font-weight: 600;
                                 vertical-alignment: center;
                             }
 
+                            // Theme-aware Quick Cookie Switcher Pill
                             Rectangle {
-                                background: root.selected_episodes_count > 0 ? (Theme.is_dark ? #172554 : #dbeafe) : Theme.error_bg;
-                                border-radius: 4px;
+                                background: root.selected_cookies_browser_index > 0 ? Theme.info_bg : Theme.inner_bg;
+                                border-radius: 11px;
                                 border-width: 1px;
-                                border-color: root.selected_episodes_count > 0 ? (Theme.is_dark ? #2563eb : #93c5fd) : Theme.error_border;
+                                border-color: root.selected_cookies_browser_index > 0 ? Theme.info_border : Theme.inner_border;
                                 height: 22px;
 
                                 HorizontalLayout {
                                     padding-left: 8px;
-                                    padding-right: 8px;
+                                    padding-right: 9px;
+                                    spacing: 5px;
                                     alignment: center;
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 6px;
+                                            height: 6px;
+                                            border-radius: 3px;
+                                            background: root.selected_cookies_browser_index > 0 ? Theme.info_text : Theme.text_dimmed;
+                                        }
+                                    }
+
                                     Text {
-                                        text: root.selected_episodes_count + " of " + root.playlist_episodes.length + " selected";
-                                        color: root.selected_episodes_count > 0 ? (Theme.is_dark ? #60a5fa : #1d4ed8) : Theme.error_text;
+                                        text: root.selected_cookies_browser_index == 0 ? "Cookies: Off" :
+                                              root.selected_cookies_browser_index == 1 ? "Cookies: Chrome" :
+                                              root.selected_cookies_browser_index == 2 ? "Cookies: Firefox" :
+                                              root.selected_cookies_browser_index == 3 ? "Cookies: Safari" :
+                                              root.selected_cookies_browser_index == 4 ? "Cookies: Brave" : "Cookies: Edge";
+                                        color: root.selected_cookies_browser_index > 0 ? Theme.info_text : Theme.text_muted;
                                         font-size: 11px;
-                                        font-weight: 700;
+                                        font-weight: 600;
                                         vertical-alignment: center;
                                     }
                                 }
-                            }
-                        }
 
-                        // Min/Max controls & Range selection toolbar
-                        HorizontalLayout {
-                            spacing: 6px;
-                            alignment: end;
-
-                            ActionButton {
-                                text: "Grid Picker";
-                                icon: @image-url("../icons/layers.svg");
-                                has_icon: true;
-                                primary: true;
-                                height: 26px;
-                                clicked => { root.open_episode_modal(); }
-                            }
-
-                            ActionButton {
-                                text: "All";
-                                height: 26px;
-                                clicked => { root.select_all_episodes(true); }
-                            }
-
-                            ActionButton {
-                                text: "None";
-                                height: 26px;
-                                clicked => { root.select_all_episodes(false); }
-                            }
-
-                            range_box := StyledInput {
-                                width: 85px;
-                                height: 26px;
-                                font_size: 11px;
-                                custom_radius: 6px;
-                                placeholder_text: "1-10, 15";
-                                text <=> root.episode_range_input;
-                                accepted => { root.apply_episode_range(self.text); }
-                            }
-
-                            ActionButton {
-                                text: "Apply";
-                                height: 26px;
-                                clicked => { root.apply_episode_range(range_box.text); }
-                            }
-
-                            // Min / Max View Button for episode list
-                            ActionButton {
-                                text: root.episodes_expanded ? "Min View" : "Max View";
-                                icon: root.episodes_expanded ? @image-url("../icons/minimize.svg") : @image-url("../icons/maximize.svg");
-                                has_icon: true;
-                                height: 26px;
-                                clicked => { root.episodes_expanded = !root.episodes_expanded; }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        height: root.episodes_expanded ? 280px : 140px;
-                        animate height { duration: 150ms; }
-                        clip: true;
-
-                        ScrollView {
-                            VerticalLayout {
-                                padding: 6px;
-                                spacing: 4px;
-
-                                for ep in root.playlist_episodes: Rectangle {
-                                    background: ep.selected ? (touch.has-hover ? Theme.nav_active_bg : Theme.chip_bg) :
-                                                (touch.has-hover ? Theme.inner_alt : transparent);
-                                    border-radius: 6px;
-                                    border-width: 1px;
-                                    border-color: ep.selected ? Theme.nav_active_border : transparent;
-                                    height: 32px;
-                                    animate background { duration: 100ms; }
-
-                                    touch := TouchArea {
-                                        clicked => { root.toggle_episode(ep.index); }
-                                    }
-
-                                    HorizontalLayout {
-                                        padding-left: 10px;
-                                        padding-right: 10px;
-                                        spacing: 10px;
-                                        alignment: space-between;
-
-                                        HorizontalLayout {
-                                            spacing: 8px;
-                                            alignment: start;
-
-                                            // Checkbox box
-                                            Rectangle {
-                                                width: 16px;
-                                                height: 16px;
-                                                border-radius: 4px;
-                                                border-width: 1px;
-                                                background: ep.selected ? Theme.primary_accent : Theme.card_bg;
-                                                border-color: ep.selected ? Theme.primary_border : Theme.card_border;
-                                                y: (parent.height - self.height) / 2;
-
-                                                if ep.selected: Image {
-                                                    source: @image-url("../icons/check.svg");
-                                                    width: 10px;
-                                                    height: 10px;
-                                                    colorize: #ffffff;
-                                                    x: (parent.width - self.width) / 2;
-                                                    y: (parent.height - self.height) / 2;
-                                                }
-                                            }
-
-                                            // Episode Index Pill
-                                            Rectangle {
-                                                height: 20px;
-                                                border-radius: 3px;
-                                                background: Theme.sidebar_status_bg;
-                                                border-width: 1px;
-                                                border-color: Theme.sidebar_status_border;
-                                                y: (parent.height - self.height) / 2;
-
-                                                HorizontalLayout {
-                                                    padding-left: 6px;
-                                                    padding-right: 6px;
-                                                    alignment: center;
-                                                    Text {
-                                                        text: "#" + (ep.index + 1);
-                                                        color: Theme.text_secondary;
-                                                        font-size: 10px;
-                                                        font-weight: 700;
-                                                        vertical-alignment: center;
-                                                    }
-                                                }
-                                            }
-
-                                            // Episode Title
-                                            Text {
-                                                text: ep.title;
-                                                color: ep.selected ? Theme.text_primary : Theme.text_secondary;
-                                                font-size: 12px;
-                                                font-weight: ep.selected ? 600 : 500;
-                                                vertical-alignment: center;
-                                            }
-                                        }
-
-                                        HorizontalLayout {
-                                            spacing: 8px;
-                                            alignment: end;
-
-                                            Text {
-                                                text: ep.selected ? "Included" : "Skipped";
-                                                color: ep.selected ? Theme.success_text : Theme.text_dimmed;
-                                                font-size: 11px;
-                                                font-weight: 500;
-                                                vertical-alignment: center;
-                                            }
-
-                                            ActionButton {
-                                                text: "Play";
-                                                icon: @image-url("../icons/play.svg");
-                                                has_icon: true;
-                                                height: 22px;
-                                                clicked => {
-                                                    root.preview_episode_stream(ep.index);
-                                                }
-                                            }
+                                TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        if root.selected_cookies_browser_index == 0 {
+                                            root.selected_cookies_browser_index = 1;
+                                            root.set_cookies_browser(1);
+                                        } else {
+                                            root.selected_cookies_browser_index = 0;
+                                            root.set_cookies_browser(0);
                                         }
                                     }
                                 }
                             }
                         }
+
+                        Text {
+                            text: "YouTube · Bilibili · TikTok · Vimeo · HLS";
+                            color: Theme.text_muted;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        url_input := StyledInput {
+                            horizontal-stretch: 1;
+                            text <=> root.input_url_text;
+                            placeholder_text: "Paste a video, audio, or playlist URL...";
+                            has_icon: true;
+                            clearable: true;
+                            icon: @image-url("../icons/link.svg");
+                            font_size: 13px;
+                            height: 36px;
+                            accepted => {
+                                root.analyze_url(self.text);
+                            }
+                            cleared => {
+                                root.clear_analysis();
+                            }
+                        }
+
+                        ActionButton {
+                            text: "Paste";
+                            icon: @image-url("../icons/clipboard.svg");
+                            has_icon: true;
+                            height: 36px;
+                            clicked => {
+                                root.paste_from_clipboard();
+                            }
+                        }
+
+                        ActionButton {
+                            text: root.is_analyzing ? "Analyzing..." : "Analyze";
+                            icon: @image-url("../icons/search.svg");
+                            has_icon: true;
+                            primary: true;
+                            loading: root.is_analyzing;
+                            enabled: !root.is_analyzing && root.input_url_text != "";
+                            height: 36px;
+                            clicked => {
+                                root.analyze_url(root.input_url_text);
+                            }
+                        }
+                    }
+
+                    if root.is_analyzing: HorizontalLayout {
+                        padding-top: 2px;
+                        ProgressIndicator {
+                            indeterminate: true;
+                            height: 5px;
+                        }
                     }
                 }
+            }
 
-                HorizontalLayout {
-                    alignment: space-between;
-                    Text {
-                        text: root.is_playlist ? "Select Quality for All Episodes:" : "Select Format & Quality:";
-                        color: Theme.text_primary;
-                        font-size: 12px;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-                    if !root.is_playlist: Rectangle {
-                        height: 22px;
-                        border-radius: 6px;
-                        background: inspect_touch.has_hover ? Theme.btn_secondary_hover : (Theme.is_dark ? #6366f120 : #6366f114);
-                        border-width: 1px;
-                        border-color: Theme.primary_accent;
-                        animate background { duration: 100ms; }
+            // Video Analysis Result Card
+            if root.has_metadata: Rectangle {
+                background: Theme.card_bg;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.card_border;
 
-                        HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 8px;
-                            spacing: 4px;
-                            alignment: center;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 14px;
 
-                            Image {
-                                source: @image-url("../icons/sparkles.svg");
-                                width: 12px;
-                                height: 12px;
-                                colorize: Theme.primary_accent;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: "Inspect Streams & Codecs";
-                                font-size: 11px;
-                                font-weight: 600;
-                                color: Theme.primary_accent;
-                                vertical-alignment: center;
-                            }
-                        }
+                    // Media Preview & Metadata Header
+                    HorizontalLayout {
+                        spacing: 16px;
 
-                        inspect_touch := TouchArea {
-                            clicked => { root.open_stream_selector(); }
-                        }
-                    }
-                }
-
-                HorizontalLayout {
-                    spacing: 8px;
-
-                    IconChip {
-                        text: root.format_best_label;
-                        icon: @image-url("../icons/video.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 0;
-                        clicked => { root.selected_format_index = 0; }
-                    }
-                    if root.has_format_1080: IconChip {
-                        text: root.format_1080_label;
-                        icon: @image-url("../icons/video.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 1;
-                        clicked => { root.selected_format_index = 1; }
-                    }
-                    if root.has_format_720: IconChip {
-                        text: root.format_720_label;
-                        icon: @image-url("../icons/video.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 2;
-                        clicked => { root.selected_format_index = 2; }
-                    }
-                    if root.has_format_480: IconChip {
-                        text: root.format_480_label;
-                        icon: @image-url("../icons/video.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 3;
-                        clicked => { root.selected_format_index = 3; }
-                    }
-                    IconChip {
-                        text: root.format_audio_label;
-                        icon: @image-url("../icons/music.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 4;
-                        clicked => { root.selected_format_index = 4; }
-                    }
-                }
-
-                // Dedicated Audio Extraction Panel (active when Extract Audio is selected)
-                if root.selected_format_index == 4: Rectangle {
-                    background: Theme.inner_bg;
-                    border-radius: 10px;
-                    border-width: 1px;
-                    border-color: Theme.inner_border;
-
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 10px;
-
-                        // Audio Format Choice
-                        HorizontalLayout {
-                            alignment: space-between;
-                            Text {
-                                text: "Audio Container:";
-                                color: Theme.text_secondary;
-                                font-size: 12px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                            Dropdown {
-                                width: 220px;
-                                icon: @image-url("../icons/music.svg");
-                                has_icon: true;
-                                options: ["MP3", "M4A (AAC)", "FLAC (Lossless)", "WAV", "OPUS"];
-                                current_index <=> root.selected_audio_format_index;
-                            }
-                        }
-
-                        // Bitrate Selection (for MP3, M4A, OPUS)
-                        if root.selected_audio_format_index != 2 && root.selected_audio_format_index != 3: HorizontalLayout {
-                            alignment: space-between;
-                            Text {
-                                text: "Audio Bitrate:";
-                                color: Theme.text_secondary;
-                                font-size: 12px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
-                            Dropdown {
-                                width: 220px;
-                                options: [
-                                    "320 kbps (Extreme)",
-                                    "256 kbps (High)",
-                                    "192 kbps (Standard)",
-                                    "128 kbps (Compact)",
-                                ];
-                                current_index <=> root.selected_audio_bitrate_index;
-                            }
-                        }
-
-                        // Embed Artwork & Tags
+                        // 16:9 Thumbnail Box
                         Rectangle {
-                            background: root.embed_audio_metadata ? (Theme.is_dark ? #121c32 : #eff6ff) : Theme.inner_bg;
-                            border-radius: 6px;
+                            width: 168px;
+                            height: 96px;
+                            background: Theme.inner_bg;
+                            border-radius: 8px;
                             border-width: 1px;
-                            border-color: root.embed_audio_metadata ? (Theme.is_dark ? #2563eb : #93c5fd) : Theme.inner_border;
-                            height: 32px;
+                            border-color: Theme.inner_border;
+                            clip: true;
 
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                spacing: 8px;
-                                alignment: start;
+                            if root.has_thumbnail: Image {
+                                source: root.thumbnail_image;
+                                width: 100%;
+                                height: 100%;
+                                image-fit: cover;
+                            }
 
-                                VerticalLayout {
+                            if !root.has_thumbnail: VerticalLayout {
+                                alignment: center;
+                                spacing: 6px;
+
+                                HorizontalLayout {
                                     alignment: center;
                                     Image {
-                                        source: @image-url("../icons/sparkles.svg");
-                                        width: 14px;
-                                        height: 14px;
-                                        colorize: root.embed_audio_metadata ? (Theme.is_dark ? #60a5fa : #2563eb) : Theme.icon_default;
+                                        source: root.is_playlist ? @image-url("../icons/tv.svg") :
+                                                root.selected_format_index == 4 ? @image-url("../icons/music.svg") : @image-url("../icons/video.svg");
+                                        width: 24px;
+                                        height: 24px;
+                                        colorize: Theme.brand_purple;
                                     }
                                 }
 
                                 Text {
-                                    text: root.embed_audio_metadata
-                                        ? "Embed Album Cover Art & ID3 Metadata: Enabled"
-                                        : "Embed Album Cover Art & ID3 Metadata: Disabled";
-                                    color: root.embed_audio_metadata ? (Theme.is_dark ? #60a5fa : #2563eb) : Theme.text_secondary;
+                                    text: root.is_playlist ? "Series" :
+                                          root.selected_format_index == 4 ? "Audio" : "Video";
+                                    color: Theme.text_muted;
                                     font-size: 11px;
+                                    font-weight: 500;
+                                    horizontal-alignment: center;
+                                }
+                            }
+
+                            thumb_touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.preview_current_stream(); }
+                            }
+
+                            if thumb_touch.has-hover: Rectangle {
+                                background: #00000080;
+                                width: 100%;
+                                height: 100%;
+                                HorizontalLayout {
+                                    alignment: center;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Image {
+                                            source: @image-url("../icons/play.svg");
+                                            width: 26px;
+                                            height: 26px;
+                                            colorize: #ffffff;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Title, Tags & Quick Actions
+                        VerticalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            horizontal-stretch: 1;
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                spacing: 8px;
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 3px;
+                                    alignment: center;
+
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        alignment: start;
+
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Rectangle {
+                                                width: 7px;
+                                                height: 7px;
+                                                border-radius: 3.5px;
+                                                background: Theme.success_text;
+                                            }
+                                        }
+                                        Text {
+                                            text: root.is_playlist ? ("Series • " + root.playlist_count + " episodes") : "Ready to download";
+                                            color: Theme.success_text;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    Text {
+                                        text: root.video_title != "" ? root.video_title : "Untitled media";
+                                        color: Theme.text_primary;
+                                        font-size: 15px;
+                                        font-weight: 700;
+                                        overflow: elide;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    alignment: end;
+
+                                    ActionButton {
+                                        text: "Preview";
+                                        icon: @image-url("../icons/play.svg");
+                                        has_icon: true;
+                                        height: 28px;
+                                        clicked => { root.preview_current_stream(); }
+                                    }
+
+                                    ActionButton {
+                                        icon: @image-url("../icons/x.svg");
+                                        has_icon: true;
+                                        subtle: true;
+                                        height: 28px;
+                                        clicked => { root.clear_analysis(); }
+                                    }
+                                }
+                            }
+
+                            // Clean Metadata Pills
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+
+                                if !root.is_playlist && root.video_resolution != "": Rectangle {
+                                    background: Theme.inner_bg;
+                                    border-radius: 5px;
+                                    border-width: 1px;
+                                    border-color: Theme.inner_border;
+                                    height: 22px;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        alignment: center;
+                                        Text {
+                                            text: root.video_resolution;
+                                            color: Theme.text_secondary;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                if !root.is_playlist && root.video_fps_text != "": Rectangle {
+                                    background: Theme.inner_bg;
+                                    border-radius: 5px;
+                                    border-width: 1px;
+                                    border-color: Theme.inner_border;
+                                    height: 22px;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        alignment: center;
+                                        Text {
+                                            text: root.video_fps_text;
+                                            color: Theme.text_secondary;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                if !root.is_playlist && root.video_size_text != "": Rectangle {
+                                    background: Theme.inner_bg;
+                                    border-radius: 5px;
+                                    border-width: 1px;
+                                    border-color: Theme.inner_border;
+                                    height: 22px;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        alignment: center;
+                                        Text {
+                                            text: root.video_size_text;
+                                            color: Theme.text_secondary;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                if !root.is_playlist && root.video_duration != "": Rectangle {
+                                    background: Theme.inner_bg;
+                                    border-radius: 5px;
+                                    border-width: 1px;
+                                    border-color: Theme.inner_border;
+                                    height: 22px;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        alignment: center;
+                                        Text {
+                                            text: root.video_duration;
+                                            color: Theme.text_secondary;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                if !root.is_playlist && root.video_codecs_text != "": Rectangle {
+                                    background: Theme.inner_bg;
+                                    border-radius: 5px;
+                                    border-width: 1px;
+                                    border-color: Theme.inner_border;
+                                    height: 22px;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        alignment: center;
+                                        Text {
+                                            text: root.video_codecs_text;
+                                            color: Theme.text_muted;
+                                            font-size: 11px;
+                                            font-weight: 500;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Divider
+                    Rectangle { height: 1px; background: Theme.divider; }
+
+                    // Episode Selection Toolbar & List (Playlists/Series)
+                    if root.is_playlist && root.playlist_episodes.length > 0: VerticalLayout {
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: start;
+
+                                Text {
+                                    text: "Episodes";
+                                    color: Theme.text_primary;
+                                    font-size: 12.5px;
                                     font-weight: 600;
                                     vertical-alignment: center;
                                 }
-                            }
 
-                            TouchArea {
-                                clicked => { root.embed_audio_metadata = !root.embed_audio_metadata; }
-                            }
-                        }
-                    }
-                }
+                                Rectangle {
+                                    background: root.selected_episodes_count > 0 ? Theme.info_bg : Theme.error_bg;
+                                    border-radius: 5px;
+                                    border-width: 1px;
+                                    border-color: root.selected_episodes_count > 0 ? Theme.info_border : Theme.error_border;
+                                    height: 22px;
 
-                // Subtitle extraction & embedding option
-                // Subtitle & Thumbnail extraction options
-                HorizontalLayout {
-                    spacing: 10px;
-                    alignment: start;
-
-                    Rectangle {
-                        background: root.download_subtitles ? (Theme.is_dark ? #121c32 : #eff6ff) : Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: root.download_subtitles ? (Theme.is_dark ? #2563eb : #93c5fd) : Theme.inner_border;
-                        height: 32px;
-
-                        HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 10px;
-                            spacing: 6px;
-                            alignment: center;
-
-                            VerticalLayout {
-                                alignment: center;
-                                width: 14px;
-                                Image {
-                                    source: @image-url("../icons/subtitles.svg");
-                                    width: 14px;
-                                    height: 14px;
-                                    colorize: root.download_subtitles ? (Theme.is_dark ? #60a5fa : #2563eb) : Theme.icon_default;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        alignment: center;
+                                        Text {
+                                            text: root.selected_episodes_count + " / " + root.playlist_episodes.length + " selected";
+                                            color: root.selected_episodes_count > 0 ? Theme.info_text : Theme.error_text;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
                                 }
                             }
 
-                            Text {
-                                text: root.download_subtitles ? "Subtitles: Enabled (.srt/embed)" : "Subtitles: Disabled";
-                                color: root.download_subtitles ? (Theme.is_dark ? #60a5fa : #2563eb) : Theme.text_secondary;
-                                font-size: 12px;
-                                font-weight: 600;
-                                vertical-alignment: center;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: end;
+
+                                ActionButton {
+                                    text: "Grid Picker";
+                                    icon: @image-url("../icons/layers.svg");
+                                    has_icon: true;
+                                    height: 26px;
+                                    clicked => { root.open_episode_modal(); }
+                                }
+
+                                ActionButton {
+                                    text: "All";
+                                    height: 26px;
+                                    clicked => { root.select_all_episodes(true); }
+                                }
+
+                                ActionButton {
+                                    text: "None";
+                                    height: 26px;
+                                    clicked => { root.select_all_episodes(false); }
+                                }
+
+                                range_box := StyledInput {
+                                    width: 84px;
+                                    height: 26px;
+                                    font_size: 11px;
+                                    custom_radius: 6px;
+                                    placeholder_text: "1-10, 15";
+                                    text <=> root.episode_range_input;
+                                    accepted => { root.apply_episode_range(self.text); }
+                                }
+
+                                ActionButton {
+                                    text: "Apply";
+                                    height: 26px;
+                                    clicked => { root.apply_episode_range(range_box.text); }
+                                }
+
+                                ActionButton {
+                                    icon: root.episodes_expanded ? @image-url("../icons/minimize.svg") : @image-url("../icons/maximize.svg");
+                                    has_icon: true;
+                                    height: 26px;
+                                    clicked => { root.episodes_expanded = !root.episodes_expanded; }
+                                }
                             }
                         }
 
-                        TouchArea {
-                            clicked => { root.download_subtitles = !root.download_subtitles; }
+                        Rectangle {
+                            background: Theme.inner_bg;
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: Theme.inner_border;
+                            height: root.episodes_expanded ? 260px : 140px;
+                            animate height { duration: 150ms; }
+                            clip: true;
+
+                            ScrollView {
+                                VerticalLayout {
+                                    padding: 6px;
+                                    spacing: 3px;
+
+                                    for ep in root.playlist_episodes: Rectangle {
+                                        background: ep.selected ? (touch.has-hover ? Theme.nav_active_bg : Theme.accent_soft_bg) :
+                                                    (touch.has-hover ? Theme.card_hover : transparent);
+                                        border-radius: 6px;
+                                        border-width: 1px;
+                                        border-color: ep.selected ? Theme.accent_soft_border : transparent;
+                                        height: 32px;
+                                        animate background { duration: 100ms; }
+
+                                        touch := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.toggle_episode(ep.index); }
+                                        }
+
+                                        HorizontalLayout {
+                                            padding-left: 10px;
+                                            padding-right: 8px;
+                                            spacing: 10px;
+                                            alignment: space-between;
+
+                                            HorizontalLayout {
+                                                spacing: 8px;
+                                                alignment: start;
+
+                                                Rectangle {
+                                                    width: 16px;
+                                                    height: 16px;
+                                                    border-radius: 4px;
+                                                    border-width: 1px;
+                                                    background: ep.selected ? Theme.primary_accent : Theme.card_bg;
+                                                    border-color: ep.selected ? Theme.primary_border : Theme.input_border;
+                                                    y: (parent.height - self.height) / 2;
+
+                                                    if ep.selected: Image {
+                                                        source: @image-url("../icons/check.svg");
+                                                        width: 10px;
+                                                        height: 10px;
+                                                        colorize: #ffffff;
+                                                        x: (parent.width - self.width) / 2;
+                                                        y: (parent.height - self.height) / 2;
+                                                    }
+                                                }
+
+                                                Text {
+                                                    text: "#" + (ep.index + 1);
+                                                    color: Theme.text_muted;
+                                                    font-size: 11px;
+                                                    font-weight: 600;
+                                                    width: 28px;
+                                                    vertical-alignment: center;
+                                                }
+
+                                                Text {
+                                                    text: ep.title;
+                                                    color: ep.selected ? Theme.text_primary : Theme.text_secondary;
+                                                    font-size: 12px;
+                                                    font-weight: ep.selected ? 600 : 400;
+                                                    vertical-alignment: center;
+                                                    overflow: elide;
+                                                }
+                                            }
+
+                                            HorizontalLayout {
+                                                spacing: 8px;
+                                                alignment: end;
+
+                                                ActionButton {
+                                                    text: "Play";
+                                                    icon: @image-url("../icons/play.svg");
+                                                    has_icon: true;
+                                                    subtle: true;
+                                                    height: 22px;
+                                                    clicked => {
+                                                        root.preview_episode_stream(ep.index);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.divider; }
+                    }
+
+                    // Format & Quality Selection
+                    VerticalLayout {
+                        spacing: 8px;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+
+                            Text {
+                                text: root.is_playlist ? "Quality for Selected Episodes" : "Format & Quality";
+                                color: Theme.text_primary;
+                                font-size: 12.5px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+
+                            if !root.is_playlist: ActionButton {
+                                text: "Stream Inspector";
+                                icon: @image-url("../icons/sparkles.svg");
+                                has_icon: true;
+                                height: 26px;
+                                clicked => { root.open_stream_selector(); }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+
+                            IconChip {
+                                text: root.format_best_label;
+                                icon: @image-url("../icons/video.svg");
+                                has_icon: true;
+                                selected: root.selected_format_index == 0;
+                                clicked => { root.selected_format_index = 0; }
+                            }
+                            if root.has_format_1080: IconChip {
+                                text: root.format_1080_label;
+                                icon: @image-url("../icons/video.svg");
+                                has_icon: true;
+                                selected: root.selected_format_index == 1;
+                                clicked => { root.selected_format_index = 1; }
+                            }
+                            if root.has_format_720: IconChip {
+                                text: root.format_720_label;
+                                icon: @image-url("../icons/video.svg");
+                                has_icon: true;
+                                selected: root.selected_format_index == 2;
+                                clicked => { root.selected_format_index = 2; }
+                            }
+                            if root.has_format_480: IconChip {
+                                text: root.format_480_label;
+                                icon: @image-url("../icons/video.svg");
+                                has_icon: true;
+                                selected: root.selected_format_index == 3;
+                                clicked => { root.selected_format_index = 3; }
+                            }
+                            IconChip {
+                                text: root.format_audio_label;
+                                icon: @image-url("../icons/music.svg");
+                                has_icon: true;
+                                selected: root.selected_format_index == 4;
+                                clicked => { root.selected_format_index = 4; }
+                            }
                         }
                     }
 
-                    Rectangle {
-                        background: root.download_thumbnail ? (Theme.is_dark ? #121c32 : #eff6ff) : Theme.inner_bg;
-                        border-radius: 8px;
+                    // Audio Extraction Options (when Extract Audio is active)
+                    if root.selected_format_index == 4: Rectangle {
+                        background: Theme.inner_bg;
+                        border-radius: 9px;
                         border-width: 1px;
-                        border-color: root.download_thumbnail ? (Theme.is_dark ? #2563eb : #93c5fd) : Theme.inner_border;
-                        height: 32px;
+                        border-color: Theme.inner_border;
 
-                        HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 10px;
-                            spacing: 6px;
-                            alignment: center;
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 10px;
 
-                            VerticalLayout {
-                                alignment: center;
-                                width: 14px;
-                                Image {
-                                    source: @image-url("../icons/sparkles.svg");
-                                    width: 14px;
-                                    height: 14px;
-                                    colorize: root.download_thumbnail ? (Theme.is_dark ? #60a5fa : #2563eb) : Theme.icon_default;
+                            HorizontalLayout {
+                                spacing: 14px;
+
+                                VerticalLayout {
+                                    spacing: 5px;
+                                    horizontal-stretch: 1;
+                                    Text {
+                                        text: "Audio Format";
+                                        color: Theme.text_secondary;
+                                        font-size: 11.5px;
+                                        font-weight: 600;
+                                    }
+                                    Dropdown {
+                                        icon: @image-url("../icons/music.svg");
+                                        has_icon: true;
+                                        options: ["MP3", "M4A (AAC)", "FLAC (Lossless)", "WAV", "OPUS"];
+                                        current_index <=> root.selected_audio_format_index;
+                                    }
+                                }
+
+                                if root.selected_audio_format_index != 2 && root.selected_audio_format_index != 3: VerticalLayout {
+                                    spacing: 5px;
+                                    horizontal-stretch: 1;
+                                    Text {
+                                        text: "Bitrate";
+                                        color: Theme.text_secondary;
+                                        font-size: 11.5px;
+                                        font-weight: 600;
+                                    }
+                                    Dropdown {
+                                        options: [
+                                            "320 kbps (Extreme)",
+                                            "256 kbps (High)",
+                                            "192 kbps (Standard)",
+                                            "128 kbps (Compact)",
+                                        ];
+                                        current_index <=> root.selected_audio_bitrate_index;
+                                    }
                                 }
                             }
 
-                            Text {
-                                text: root.download_thumbnail ? "Cover Art / Thumbnail: Enabled" : "Cover Art / Thumbnail: Disabled";
-                                color: root.download_thumbnail ? (Theme.is_dark ? #60a5fa : #2563eb) : Theme.text_secondary;
-                                font-size: 12px;
-                                font-weight: 600;
-                                vertical-alignment: center;
+                            HorizontalLayout {
+                                alignment: space-between;
+                                padding-top: 2px;
+
+                                Text {
+                                    text: "Embed album cover art & ID3 metadata";
+                                    color: Theme.text_secondary;
+                                    font-size: 12px;
+                                    vertical-alignment: center;
+                                }
+
+                                ToggleSwitch {
+                                    checked <=> root.embed_audio_metadata;
+                                }
                             }
                         }
-
-                        TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.download_thumbnail = !root.download_thumbnail; }
-                        }
                     }
 
-                    if root.has_subtitles: VerticalLayout {
-                        alignment: center;
-                        Text {
-                            text: "Detected: " + root.subtitles_summary;
-                            color: #64748b;
-                            font-size: 11px;
-                            overflow: elide;
-                        }
-                    }
-                }
-
-                // Subtitle Language Selection
-                if root.download_subtitles: VerticalLayout {
-                    spacing: 6px;
-
+                    // Extras Row: Subtitles & Cover Art Toggles
                     HorizontalLayout {
-                        alignment: space-between;
+                        spacing: 18px;
+                        alignment: start;
+
                         HorizontalLayout {
                             spacing: 8px;
                             alignment: start;
 
-                            Text {
-                                text: "Select Subtitle Languages:";
-                                color: Theme.text_primary;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
+                            ToggleSwitch {
+                                checked <=> root.download_subtitles;
                             }
-
-                            if root.has_subtitles: Text {
-                                text: "(" + root.subtitles_summary + ")";
-                                color: #64748b;
-                                font-size: 10px;
+                            Text {
+                                text: "Subtitles";
+                                color: Theme.text_primary;
+                                font-size: 12px;
+                                font-weight: 500;
                                 vertical-alignment: center;
-                                overflow: elide;
                             }
                         }
 
-                        Text {
-                            text: root.selected_sub_langs_summary;
-                            color: Theme.primary_accent;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+
+                            ToggleSwitch {
+                                checked <=> root.download_thumbnail;
+                            }
+                            Text {
+                                text: "Cover art";
+                                color: Theme.text_primary;
+                                font-size: 12px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.has_subtitles: Text {
+                            text: "Available: " + root.subtitles_summary;
+                            color: Theme.text_muted;
                             font-size: 11px;
-                            font-weight: 600;
                             vertical-alignment: center;
                             overflow: elide;
                         }
                     }
 
-                    VerticalLayout {
-                        spacing: 6px;
+                    // Compact Subtitle Language Selection
+                    if root.download_subtitles: Rectangle {
+                        background: Theme.inner_bg;
+                        border-radius: 9px;
+                        border-width: 1px;
+                        border-color: Theme.inner_border;
 
-                        HorizontalLayout {
-                            spacing: 6px;
-                            alignment: start;
+                        VerticalLayout {
+                            padding: 10px;
+                            spacing: 8px;
 
-                            IconChip {
-                                text: "All Languages";
-                                selected: root.sub_lang_all;
-                                clicked => { root.toggle_sub_lang(0); }
-                            }
-                            IconChip {
-                                text: "English (en)";
-                                selected: root.sub_lang_en;
-                                clicked => { root.toggle_sub_lang(1); }
-                            }
-                            IconChip {
-                                text: "Khmer (km)";
-                                selected: root.sub_lang_km;
-                                clicked => { root.toggle_sub_lang(2); }
-                            }
-                            IconChip {
-                                text: "Thai (th)";
-                                selected: root.sub_lang_th;
-                                clicked => { root.toggle_sub_lang(3); }
-                            }
-                            IconChip {
-                                text: "Vietnamese (vi)";
-                                selected: root.sub_lang_vi;
-                                clicked => { root.toggle_sub_lang(4); }
-                            }
-                            IconChip {
-                                text: "Indonesian (id)";
-                                selected: root.sub_lang_id;
-                                clicked => { root.toggle_sub_lang(5); }
-                            }
-                            IconChip {
-                                text: "Burmese (my)";
-                                selected: root.sub_lang_my;
-                                clicked => { root.toggle_sub_lang(6); }
-                            }
-                            IconChip {
-                                text: "Chinese (zh)";
-                                selected: root.sub_lang_zh;
-                                clicked => { root.toggle_sub_lang(7); }
-                            }
-                        }
+                            HorizontalLayout {
+                                alignment: space-between;
 
-                        HorizontalLayout {
-                            spacing: 6px;
-                            alignment: start;
+                                Text {
+                                    text: "Subtitle Languages";
+                                    color: Theme.text_secondary;
+                                    font-size: 11.5px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
 
-                            IconChip {
-                                text: "Japanese (ja)";
-                                selected: root.sub_lang_ja;
-                                clicked => { root.toggle_sub_lang(8); }
+                                Text {
+                                    text: root.selected_sub_langs_summary;
+                                    color: Theme.brand_purple;
+                                    font-size: 11px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
                             }
-                            IconChip {
-                                text: "Korean (ko)";
-                                selected: root.sub_lang_ko;
-                                clicked => { root.toggle_sub_lang(9); }
+
+                            HorizontalLayout {
+                                spacing: 5px;
+                                alignment: start;
+
+                                IconChip { text: "All"; selected: root.sub_lang_all; height: 25px; clicked => { root.toggle_sub_lang(0); } }
+                                IconChip { text: "English"; selected: root.sub_lang_en; height: 25px; clicked => { root.toggle_sub_lang(1); } }
+                                IconChip { text: "Khmer"; selected: root.sub_lang_km; height: 25px; clicked => { root.toggle_sub_lang(2); } }
+                                IconChip { text: "Thai"; selected: root.sub_lang_th; height: 25px; clicked => { root.toggle_sub_lang(3); } }
+                                IconChip { text: "Vietnamese"; selected: root.sub_lang_vi; height: 25px; clicked => { root.toggle_sub_lang(4); } }
+                                IconChip { text: "Indonesian"; selected: root.sub_lang_id; height: 25px; clicked => { root.toggle_sub_lang(5); } }
+                                IconChip { text: "Burmese"; selected: root.sub_lang_my; height: 25px; clicked => { root.toggle_sub_lang(6); } }
+                                IconChip { text: "Chinese"; selected: root.sub_lang_zh; height: 25px; clicked => { root.toggle_sub_lang(7); } }
                             }
-                            IconChip {
-                                text: "Spanish (es)";
-                                selected: root.sub_lang_es;
-                                clicked => { root.toggle_sub_lang(10); }
-                            }
-                            IconChip {
-                                text: "French (fr)";
-                                selected: root.sub_lang_fr;
-                                clicked => { root.toggle_sub_lang(11); }
-                            }
-                            IconChip {
-                                text: "German (de)";
-                                selected: root.sub_lang_de;
-                                clicked => { root.toggle_sub_lang(12); }
-                            }
-                            IconChip {
-                                text: "Russian (ru)";
-                                selected: root.sub_lang_ru;
-                                clicked => { root.toggle_sub_lang(13); }
-                            }
-                            IconChip {
-                                text: "Portuguese (pt)";
-                                selected: root.sub_lang_pt;
-                                clicked => { root.toggle_sub_lang(14); }
-                            }
-                            IconChip {
-                                text: "Arabic (ar)";
-                                selected: root.sub_lang_ar;
-                                clicked => { root.toggle_sub_lang(15); }
+
+                            HorizontalLayout {
+                                spacing: 5px;
+                                alignment: start;
+
+                                IconChip { text: "Japanese"; selected: root.sub_lang_ja; height: 25px; clicked => { root.toggle_sub_lang(8); } }
+                                IconChip { text: "Korean"; selected: root.sub_lang_ko; height: 25px; clicked => { root.toggle_sub_lang(9); } }
+                                IconChip { text: "Spanish"; selected: root.sub_lang_es; height: 25px; clicked => { root.toggle_sub_lang(10); } }
+                                IconChip { text: "French"; selected: root.sub_lang_fr; height: 25px; clicked => { root.toggle_sub_lang(11); } }
+                                IconChip { text: "German"; selected: root.sub_lang_de; height: 25px; clicked => { root.toggle_sub_lang(12); } }
+                                IconChip { text: "Russian"; selected: root.sub_lang_ru; height: 25px; clicked => { root.toggle_sub_lang(13); } }
+                                IconChip { text: "Portuguese"; selected: root.sub_lang_pt; height: 25px; clicked => { root.toggle_sub_lang(14); } }
+                                IconChip { text: "Arabic"; selected: root.sub_lang_ar; height: 25px; clicked => { root.toggle_sub_lang(15); } }
                             }
                         }
                     }
-                }
 
-                HorizontalLayout {
-                    alignment: end;
-                    spacing: 10px;
+                    // Footer Divider & Actions
+                    Rectangle { height: 1px; background: Theme.divider; }
 
-                    ActionButton {
-                        text: "Cancel";
-                        icon: @image-url("../icons/x.svg");
-                        has_icon: true;
-                        height: 32px;
-                        clicked => {
-                            root.clear_analysis();
+                    HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+
+                        ActionButton {
+                            text: "Cancel";
+                            subtle: true;
+                            height: 34px;
+                            clicked => { root.clear_analysis(); }
                         }
-                    }
 
-                    if !root.is_playlist: ActionButton {
-                        text: "Quality & Stream Inspector";
-                        icon: @image-url("../icons/sparkles.svg");
-                        has_icon: true;
-                        height: 32px;
-                        clicked => {
-                            root.open_stream_selector();
-                        }
-                    }
-
-                    ActionButton {
-                        text: !root.is_playlist ? "Start Download" :
-                              root.selected_episodes_count == 0 ? "Select At Least 1 Episode" :
-                              root.selected_episodes_count == root.playlist_episodes.length ? ("Download All " + root.playlist_count + " Episodes") :
-                              ("Download " + root.selected_episodes_count + " Selected Episodes");
-                        icon: @image-url("../icons/download.svg");
-                        has_icon: true;
-                        primary: true;
-                        enabled: !root.is_playlist || root.selected_episodes_count > 0;
-                        height: 32px;
-                        clicked => {
-                            root.start_download(
-                                root.selected_format_index,
-                                root.download_subtitles,
-                                root.download_thumbnail,
-                                root.selected_audio_format_index,
-                                root.selected_audio_bitrate_index,
-                                root.embed_audio_metadata,
-                                root.selected_sub_lang_index,
-                            );
+                        ActionButton {
+                            text: !root.is_playlist ? "Start Download" :
+                                  root.selected_episodes_count == 0 ? "Select an Episode" :
+                                  root.selected_episodes_count == root.playlist_episodes.length ? ("Download All " + root.playlist_count + " Episodes") :
+                                  ("Download " + root.selected_episodes_count + " Episodes");
+                            icon: @image-url("../icons/download.svg");
+                            has_icon: true;
+                            primary: true;
+                            enabled: !root.is_playlist || root.selected_episodes_count > 0;
+                            height: 34px;
+                            clicked => {
+                                root.start_download(
+                                    root.selected_format_index,
+                                    root.download_subtitles,
+                                    root.download_thumbnail,
+                                    root.selected_audio_format_index,
+                                    root.selected_audio_bitrate_index,
+                                    root.embed_audio_metadata,
+                                    root.selected_sub_lang_index,
+                                );
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Empty / Placeholder state when no video analyzed
-        if !root.has_metadata && !root.is_analyzing: Rectangle {
-            background: Theme.card_bg;
-            border-radius: 12px;
-            border-width: 1px;
-            border-color: Theme.card_border;
-            height: 175px;
-
-            VerticalLayout {
-                alignment: center;
-                spacing: 10px;
-
-                HorizontalLayout {
-                    alignment: center;
-                    Rectangle {
-                        width: 44px;
-                        height: 44px;
-                        border-radius: 22px;
-                        background: Theme.sidebar_brand_bg;
-                        border-width: 1px;
-                        border-color: Theme.sidebar_brand_border;
-
-                        Image {
-                            source: @image-url("../icons/sparkles.svg");
-                            width: 22px;
-                            height: 22px;
-                            colorize: Theme.brand_purple;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                        }
-                    }
-                }
+            // Clean, Airy Empty State
+            if !root.has_metadata && !root.is_analyzing: Rectangle {
+                background: Theme.card_bg;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.card_border;
+                height: 220px;
 
                 VerticalLayout {
-                    spacing: 4px;
-                    Text {
-                        text: "Ready to Analyze & Download Media";
-                        color: Theme.text_primary;
-                        font-size: 15px;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                    }
-                    Text {
-                        text: "Paste any video/audio stream link above or import a .txt / .m3u links file";
-                        color: Theme.text_secondary;
-                        font-size: 13px;
-                        horizontal-alignment: center;
-                    }
-                }
-
-                HorizontalLayout {
                     alignment: center;
-                    ActionButton {
-                        text: "Import Links File (.txt / .m3u)...";
-                        icon: @image-url("../icons/folder.svg");
-                        has_icon: true;
-                        primary: true;
-                        height: 32px;
-                        clicked => {
-                            root.import_links_file();
-                        }
-                    }
-                }
+                    spacing: 14px;
 
-                HorizontalLayout {
-                    spacing: 8px;
-                    alignment: center;
+                    HorizontalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 46px;
+                            height: 46px;
+                            border-radius: 12px;
+                            background: Theme.accent_soft_bg;
+                            border-width: 1px;
+                            border-color: Theme.accent_soft_border;
 
-                    Rectangle {
-                        background: Theme.chip_bg;
-                        border-radius: 4px;
-                        border-width: 1px;
-                        border-color: Theme.chip_border;
-                        height: 22px;
-                        HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 8px;
-                            alignment: center;
-                            Text {
-                                text: "Up to 4K Lossless";
-                                color: Theme.chip_text;
-                                font-size: 11px;
-                                font-weight: 500;
-                                vertical-alignment: center;
+                            Image {
+                                source: @image-url("../icons/sparkles.svg");
+                                width: 22px;
+                                height: 22px;
+                                colorize: Theme.brand_purple;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
                             }
                         }
                     }
 
-                    Rectangle {
-                        background: Theme.chip_bg;
-                        border-radius: 4px;
-                        border-width: 1px;
-                        border-color: Theme.chip_border;
-                        height: 22px;
-                        HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 8px;
-                            alignment: center;
-                            Text {
-                                text: "Fast Resumption";
-                                color: Theme.chip_text;
-                                font-size: 11px;
-                                font-weight: 500;
-                                vertical-alignment: center;
-                            }
+                    VerticalLayout {
+                        spacing: 4px;
+                        Text {
+                            text: "Ready to download";
+                            color: Theme.text_primary;
+                            font-size: 15px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                        }
+                        Text {
+                            text: "Paste a link above to inspect formats, or switch to Batch URLs for bulk queues.";
+                            color: Theme.text_muted;
+                            font-size: 12.5px;
+                            horizontal-alignment: center;
                         }
                     }
 
-                    Rectangle {
-                        background: Theme.chip_bg;
-                        border-radius: 4px;
-                        border-width: 1px;
-                        border-color: Theme.chip_border;
-                        height: 22px;
-                        HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 8px;
-                            alignment: center;
-                            Text {
-                                text: "Subtitles & Audio MP3";
-                                color: Theme.chip_text;
-                                font-size: 11px;
-                                font-weight: 500;
-                                vertical-alignment: center;
-                            }
+                    HorizontalLayout {
+                        spacing: 14px;
+                        alignment: center;
+
+                        Text {
+                            text: "Up to 4K";
+                            color: Theme.text_muted;
+                            font-size: 11.5px;
+                            font-weight: 500;
+                        }
+                        Text { text: "•"; color: Theme.text_dimmed; font-size: 11.5px; }
+                        Text {
+                            text: "Fast Resumption";
+                            color: Theme.text_muted;
+                            font-size: 11.5px;
+                            font-weight: 500;
+                        }
+                        Text { text: "•"; color: Theme.text_dimmed; font-size: 11.5px; }
+                        Text {
+                            text: "Subtitles & MP3/FLAC";
+                            color: Theme.text_muted;
+                            font-size: 11.5px;
+                            font-weight: 500;
                         }
                     }
                 }
             }
         }
-    }
 
-    // --- BATCH URLS MODE ---
-    if root.batch_mode: VerticalLayout {
-        spacing: 16px;
-
-        Rectangle {
+        // --- BATCH URLS MODE ---
+        if root.batch_mode: Rectangle {
             background: Theme.card_bg;
             border-radius: 12px;
             border-width: 1px;
             border-color: Theme.card_border;
 
             VerticalLayout {
-                padding: 14px;
+                padding: 16px;
                 spacing: 14px;
 
                 HorizontalLayout {
                     alignment: space-between;
-                    Text {
-                        text: "Batch Download Queue (one link per line)";
-                        color: Theme.text_primary;
-                        font-size: 14px;
-                        font-weight: 600;
-                        vertical-alignment: center;
+
+                    VerticalLayout {
+                        spacing: 2px;
+                        Text {
+                            text: "Batch Download Queue";
+                            color: Theme.text_primary;
+                            font-size: 14px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Paste one URL per line, or import a .txt, .m3u, or .csv file";
+                            color: Theme.text_muted;
+                            font-size: 11.5px;
+                        }
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: 6px;
                         alignment: end;
+
+                        ActionButton {
+                            text: "Paste";
+                            icon: @image-url("../icons/clipboard.svg");
+                            has_icon: true;
+                            height: 30px;
+                            clicked => { root.paste_batch_from_clipboard(); }
+                        }
+
+                        ActionButton {
+                            text: "Verify";
+                            icon: @image-url("../icons/refresh.svg");
+                            has_icon: true;
+                            height: 30px;
+                            enabled: root.batch_urls_text != "";
+                            clicked => { root.parse_batch_urls(root.batch_urls_text); }
+                        }
 
                         if root.batch_urls_text != "": ActionButton {
                             text: "Clear";
@@ -1555,56 +1295,34 @@ export component HomeTab inherits ScrollView {
                             has_icon: true;
                             danger: true;
                             height: 30px;
-                            clicked => {
-                                root.batch_urls_text = "";
-                            }
-                        }
-
-                        ActionButton {
-                            text: "Verify & Preview";
-                            icon: @image-url("../icons/refresh.svg");
-                            has_icon: true;
-                            height: 30px;
-                            enabled: root.batch_urls_text != "";
-                            clicked => {
-                                root.parse_batch_urls(root.batch_urls_text);
-                            }
-                        }
-
-                        ActionButton {
-                            text: "Import File (.txt)";
-                            icon: @image-url("../icons/folder.svg");
-                            has_icon: true;
-                            height: 30px;
-                            clicked => {
-                                root.import_links_file();
-                            }
-                        }
-
-                        ActionButton {
-                            text: "Paste Clipboard";
-                            icon: @image-url("../icons/clipboard.svg");
-                            has_icon: true;
-                            height: 30px;
-                            clicked => {
-                                root.paste_batch_from_clipboard();
-                            }
+                            clicked => { root.batch_urls_text = ""; }
                         }
                     }
                 }
 
-                batch_input := TextEdit {
-                    text <=> root.batch_urls_text;
-                    font_size: 13px;
-                    height: 120px;
-                }
-
-                // Batch Validation & Link Breakdown Banner
-                if root.batch_detected_count > 0: Rectangle {
-                    background: Theme.is_dark ? #131d2e : #eff6ff;
+                // Styled container around TextEdit
+                Rectangle {
+                    background: Theme.input_bg;
                     border-radius: 8px;
                     border-width: 1px;
-                    border-color: Theme.is_dark ? #1e3a8a : #bfdbfe;
+                    border-color: Theme.input_border;
+                    height: 126px;
+                    clip: true;
+
+                    batch_input := TextEdit {
+                        width: 100%;
+                        height: 100%;
+                        text <=> root.batch_urls_text;
+                        font-size: 12.5px;
+                    }
+                }
+
+                // Detected links summary bar
+                if root.batch_detected_count > 0: Rectangle {
+                    background: Theme.info_bg;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.info_border;
 
                     HorizontalLayout {
                         padding-left: 12px;
@@ -1614,61 +1332,62 @@ export component HomeTab inherits ScrollView {
                         alignment: space-between;
 
                         HorizontalLayout {
-                            spacing: 8px;
+                            spacing: 7px;
                             alignment: start;
 
                             VerticalLayout {
                                 alignment: center;
                                 Image {
                                     source: @image-url("../icons/check.svg");
-                                    width: 14px;
-                                    height: 14px;
-                                    colorize: Theme.is_dark ? #34d399 : #059669;
+                                    width: 13px;
+                                    height: 13px;
+                                    colorize: Theme.success_text;
                                 }
                             }
 
                             Text {
-                                text: root.batch_detected_count + " links ready to download";
-                                color: Theme.is_dark ? #34d399 : #059669;
+                                text: root.batch_detected_count + " links ready";
+                                color: Theme.text_primary;
                                 font-size: 12px;
-                                font-weight: 700;
+                                font-weight: 600;
                                 vertical-alignment: center;
                             }
                         }
 
                         Text {
                             text: root.batch_platforms_summary;
-                            color: Theme.brand_purple;
-                            font-size: 12px;
+                            color: Theme.info_text;
+                            font-size: 11.5px;
                             font-weight: 600;
                             vertical-alignment: center;
                         }
                     }
                 }
 
-                // Scrollable Live Batch Items Table
+                // Scrollable Batch Items Preview
                 if root.batch_items.length > 0: Rectangle {
                     background: Theme.inner_bg;
                     border-radius: 8px;
                     border-width: 1px;
                     border-color: Theme.inner_border;
-                    height: 130px;
+                    height: 136px;
+                    clip: true;
 
                     ScrollView {
                         VerticalLayout {
                             padding: 6px;
-                            spacing: 6px;
+                            spacing: 4px;
 
                             for item in root.batch_items: Rectangle {
                                 background: Theme.card_bg;
                                 border-radius: 6px;
                                 border-width: 1px;
                                 border-color: Theme.card_border;
-                                height: 36px;
+                                height: 34px;
 
                                 HorizontalLayout {
                                     padding-left: 10px;
-                                    padding-right: 8px;
+                                    padding-right: 6px;
                                     spacing: 8px;
                                     alignment: space-between;
 
@@ -1681,38 +1400,25 @@ export component HomeTab inherits ScrollView {
                                             text: "#" + item.index;
                                             color: Theme.text_muted;
                                             font-size: 11px;
-                                            font-weight: 700;
+                                            font-weight: 600;
                                             vertical-alignment: center;
                                         }
 
-                                        // Domain chip
                                         Rectangle {
                                             height: 20px;
                                             border-radius: 4px;
-                                            background: Theme.is_dark ? #1e1b4b : #eef2ff;
+                                            background: Theme.accent_soft_bg;
                                             border-width: 1px;
-                                            border-color: Theme.is_dark ? #3730a3 : #c7d2fe;
+                                            border-color: Theme.accent_soft_border;
 
                                             HorizontalLayout {
                                                 padding-left: 6px;
                                                 padding-right: 6px;
-                                                spacing: 4px;
                                                 alignment: center;
-
-                                                VerticalLayout {
-                                                    alignment: center;
-                                                    Image {
-                                                        source: @image-url("../icons/link.svg");
-                                                        width: 10px;
-                                                        height: 10px;
-                                                        colorize: Theme.is_dark ? #a5b4fc : #4f46e5;
-                                                    }
-                                                }
-
                                                 Text {
                                                     text: item.domain;
-                                                    color: Theme.is_dark ? #a5b4fc : #4f46e5;
-                                                    font-size: 10px;
+                                                    color: Theme.chip_text;
+                                                    font-size: 10.5px;
                                                     font-weight: 600;
                                                     vertical-alignment: center;
                                                 }
@@ -1723,7 +1429,7 @@ export component HomeTab inherits ScrollView {
                                             text: item.title;
                                             color: Theme.text_primary;
                                             font-size: 12px;
-                                            font-weight: 600;
+                                            font-weight: 500;
                                             overflow: elide;
                                             horizontal-stretch: 1;
                                             vertical-alignment: center;
@@ -1733,7 +1439,7 @@ export component HomeTab inherits ScrollView {
                                     ActionButton {
                                         icon: @image-url("../icons/x.svg");
                                         has_icon: true;
-                                        danger: true;
+                                        subtle: true;
                                         height: 24px;
                                         clicked => {
                                             root.remove_batch_item(item.index);
@@ -1745,60 +1451,46 @@ export component HomeTab inherits ScrollView {
                     }
                 }
 
+                Rectangle { height: 1px; background: Theme.divider; }
+
+                // Default Batch Format + Queue CTA on one clean row
                 HorizontalLayout {
                     alignment: space-between;
-                    Text {
-                        text: "Supports multi-line URLs, copied messages, .txt, .m3u, and .csv files";
-                        color: Theme.text_muted;
-                        font-size: 11px;
-                        vertical-alignment: center;
-                    }
-                }
 
-                Text {
-                    text: "Select Default Format for Batch:";
-                    color: Theme.text_primary;
-                    font-size: 12px;
-                    font-weight: 600;
-                }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
 
-                HorizontalLayout {
-                    spacing: 8px;
-
-                    IconChip {
-                        text: root.format_best_label;
-                        icon: @image-url("../icons/video.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 0;
-                        clicked => { root.selected_format_index = 0; }
+                        IconChip {
+                            text: root.format_best_label;
+                            icon: @image-url("../icons/video.svg");
+                            has_icon: true;
+                            selected: root.selected_format_index == 0;
+                            clicked => { root.selected_format_index = 0; }
+                        }
+                        IconChip {
+                            text: root.format_720_label;
+                            icon: @image-url("../icons/video.svg");
+                            has_icon: true;
+                            selected: root.selected_format_index == 2;
+                            clicked => { root.selected_format_index = 2; }
+                        }
+                        IconChip {
+                            text: root.format_audio_label;
+                            icon: @image-url("../icons/music.svg");
+                            has_icon: true;
+                            selected: root.selected_format_index == 4;
+                            clicked => { root.selected_format_index = 4; }
+                        }
                     }
-                    IconChip {
-                        text: root.format_720_label;
-                        icon: @image-url("../icons/video.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 2;
-                        clicked => { root.selected_format_index = 2; }
-                    }
-                    IconChip {
-                        text: root.format_audio_label;
-                        icon: @image-url("../icons/music.svg");
-                        has_icon: true;
-                        selected: root.selected_format_index == 4;
-                        clicked => { root.selected_format_index = 4; }
-                    }
-                }
-
-                HorizontalLayout {
-                    alignment: end;
-                    spacing: 10px;
 
                     ActionButton {
-                        text: "Queue All in Batch";
+                        text: "Queue All";
                         icon: @image-url("../icons/download.svg");
                         has_icon: true;
                         primary: true;
                         enabled: root.batch_urls_text != "";
-                        height: 32px;
+                        height: 34px;
                         clicked => {
                             root.start_batch_download(
                                 root.batch_urls_text,
@@ -1815,5 +1507,4 @@ export component HomeTab inherits ScrollView {
             }
         }
     }
-}
 }

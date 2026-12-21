@@ -3,12 +3,12 @@ import { Theme } from "../theme.slint";
 export component StyledInput inherits Rectangle {
     in-out property <string> text <=> input.text;
     in property <string> placeholder_text: "";
-    in property <length> font_size: 12px;
+    in property <length> font_size: 12.5px;
     in property <bool> enabled: true;
     in property <bool> has_icon: false;
     in property <image> icon: @image-url("../icons/link.svg");
     in property <bool> clearable: false;
-    in property <length> custom_radius: 6px;
+    in property <length> custom_radius: 7px;
     out property <bool> has_focus: input.has-focus;
 
     callback edited(string);
@@ -18,24 +18,21 @@ export component StyledInput inherits Rectangle {
     forward-focus: input;
 
     min-width: 60px;
-    height: 32px;
+    height: 34px;
     border-radius: root.custom_radius;
-    background: input.has-focus ? Theme.input_bg_focus : (hover_area.has-hover ? (Theme.is_dark ? #181c30 : #f1f5f9) : Theme.input_bg);
-    border-width: 1.5px;
+    background: input.has-focus ? Theme.input_bg_focus : (hover_area.has-hover ? Theme.input_bg_hover : Theme.input_bg);
+    border-width: input.has-focus ? 1.5px : 1px;
     border-color: input.has-focus ? Theme.input_border_focus : (hover_area.has-hover ? Theme.input_border_hover : Theme.input_border);
-    drop-shadow-blur: Theme.is_dark ? 0px : 3px;
-    drop-shadow-color: Theme.is_dark ? #00000000 : #0000000d;
-    drop-shadow-offset-y: 1px;
 
-    animate border-color { duration: 150ms; }
-    animate background { duration: 150ms; }
+    animate border-color { duration: 140ms; }
+    animate background { duration: 140ms; }
 
     hover_area := TouchArea {
         clicked => { input.focus(); }
     }
 
     HorizontalLayout {
-        padding-left: 12px;
+        padding-left: 11px;
         padding-right: 10px;
         spacing: 8px;
 
@@ -43,10 +40,10 @@ export component StyledInput inherits Rectangle {
             alignment: center;
             Image {
                 source: root.icon;
-                width: 15px;
-                height: 15px;
-                colorize: input.has-focus ? Theme.primary_accent : Theme.text_muted;
-                animate colorize { duration: 150ms; }
+                width: 14px;
+                height: 14px;
+                colorize: input.has-focus ? Theme.brand_purple : Theme.text_muted;
+                animate colorize { duration: 140ms; }
             }
         }
 
@@ -88,9 +85,10 @@ export component StyledInput inherits Rectangle {
                 width: 20px;
                 height: 20px;
                 border-radius: 10px;
-                background: clear_btn.has-hover ? (Theme.is_dark ? #28334e : #e2e8f0) : #00000000;
+                background: clear_btn.has-hover ? Theme.btn_secondary_hover : transparent;
 
                 clear_btn := TouchArea {
+                    mouse-cursor: pointer;
                     clicked => {
                         root.text = "";
                         root.edited("");

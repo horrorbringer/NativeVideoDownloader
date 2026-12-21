@@ -369,73 +369,84 @@ export component AppWindow inherits Window {
     HorizontalLayout {
         // Sidebar Navigation
         Rectangle {
-            width: 176px;
+            width: 186px;
             background: Theme.sidebar_bg;
-            border-width: 1px;
-            border-color: Theme.sidebar_border;
             animate background { duration: 150ms; }
 
-            VerticalLayout {
-                padding: 8px;
-                spacing: 3px;
+            // Right hairline divider
+            Rectangle {
+                x: parent.width - 1px;
+                y: 0;
+                width: 1px;
+                height: parent.height;
+                background: Theme.sidebar_border;
+            }
 
-                // App Title & Brand + Quick Theme Toggle
+            VerticalLayout {
+                padding-left: 10px;
+                padding-right: 11px;
+                padding-top: 14px;
+                padding-bottom: 12px;
+                spacing: 4px;
+
+                // App Brand + Theme Toggle
                 HorizontalLayout {
                     alignment: space-between;
-                    padding-bottom: 8px;
-                    padding-left: 2px;
+                    padding-bottom: 14px;
+                    padding-left: 4px;
                     padding-right: 2px;
-                    padding-top: 2px;
 
                     HorizontalLayout {
-                        spacing: 7px;
-                        Rectangle {
-                            width: 26px;
-                            height: 26px;
-                            border-radius: 7px;
-                            background: Theme.sidebar_brand_bg;
-                            border-width: 1px;
-                            border-color: Theme.sidebar_brand_border;
+                        spacing: 9px;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 28px;
+                                height: 28px;
+                                border-radius: 8px;
+                                background: Theme.sidebar_brand_bg;
+                                border-width: 1px;
+                                border-color: Theme.sidebar_brand_border;
 
-                            Image {
-                                source: @image-url("icons/bolt.svg");
-                                width: 14px;
-                                height: 14px;
-                                colorize: Theme.brand_purple;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
+                                Image {
+                                    source: @image-url("icons/bolt.svg");
+                                    width: 14px;
+                                    height: 14px;
+                                    colorize: Theme.brand_purple;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                }
                             }
                         }
 
                         VerticalLayout {
                             alignment: center;
-                            spacing: 0px;
+                            spacing: 1px;
                             Text {
                                 text: "Media Stream";
                                 color: Theme.text_primary;
-                                font-size: 12px;
+                                font-size: 13px;
                                 font-weight: 700;
                             }
                             Text {
-                                text: "Native Pro Downloader";
-                                color: Theme.brand_purple;
+                                text: "Native Downloader";
+                                color: Theme.text_muted;
                                 font-size: 10px;
-                                font-weight: 600;
+                                font-weight: 500;
                             }
                         }
                     }
 
-                    // Theme toggle button (vertically centered)
+                    // Theme toggle button
                     VerticalLayout {
                         alignment: center;
 
                         theme_btn := Rectangle {
                             width: 28px;
                             height: 28px;
-                            border-radius: 6px;
+                            border-radius: 7px;
                             background: theme_touch.has-hover ? Theme.nav_hover_bg : transparent;
-                            border-width: 1px;
-                            border-color: theme_touch.has-hover ? Theme.nav_hover_border : transparent;
+                            animate background { duration: 120ms; }
 
                             Image {
                                 source: root.theme_mode == 2 ? @image-url("icons/monitor.svg") : (Theme.is_dark ? @image-url("icons/moon.svg") : @image-url("icons/sun.svg"));
@@ -447,6 +458,7 @@ export component AppWindow inherits Window {
                             }
 
                             theme_touch := TouchArea {
+                                mouse-cursor: pointer;
                                 clicked => {
                                     if root.theme_mode == 2 {
                                         root.set_theme_mode(1);
@@ -461,7 +473,7 @@ export component AppWindow inherits Window {
                     }
                 }
 
-                // Nav Items
+                // Primary Nav Items
                 NavButton {
                     text: "Home";
                     icon: @image-url("icons/home.svg");
@@ -494,6 +506,19 @@ export component AppWindow inherits Window {
                     clicked => { root.active_tab = 3; }
                 }
 
+                // Subtle Section Divider
+                Rectangle {
+                    height: 12px;
+                    Rectangle {
+                        y: 6px;
+                        x: 6px;
+                        width: parent.width - 12px;
+                        height: 1px;
+                        background: Theme.divider;
+                    }
+                }
+
+                // Secondary Nav Items
                 NavButton {
                     text: "Settings";
                     icon: @image-url("icons/settings.svg");
@@ -509,21 +534,20 @@ export component AppWindow inherits Window {
                 }
 
                 // Spacer
-                Rectangle { }
+                Rectangle { vertical-stretch: 1; }
 
-                // Sidebar System Status Widget
+                // Sidebar Engine Status Pill
                 Rectangle {
                     background: Theme.sidebar_status_bg;
                     border-radius: 8px;
                     border-width: 1px;
                     border-color: Theme.sidebar_status_border;
-                    height: 52px;
+                    height: 50px;
 
                     VerticalLayout {
-                        padding: 8px;
-                        padding-left: 10px;
-                        padding-right: 10px;
-                        spacing: 4px;
+                        padding-left: 11px;
+                        padding-right: 11px;
+                        spacing: 3px;
                         alignment: center;
 
                         HorizontalLayout {
@@ -533,17 +557,17 @@ export component AppWindow inherits Window {
                             VerticalLayout {
                                 alignment: center;
                                 Rectangle {
-                                    width: 6px;
-                                    height: 6px;
-                                    border-radius: 3px;
-                                    background: root.active_downloads_count > 0 ? #f59e0b : #4ade80;
+                                    width: 7px;
+                                    height: 7px;
+                                    border-radius: 3.5px;
+                                    background: root.active_downloads_count > 0 ? #f59e0b : #10b981;
                                 }
                             }
 
                             Text {
-                                text: root.active_downloads_count > 0 ? "Active Tasks" : "Engine Ready";
+                                text: root.active_downloads_count > 0 ? "Downloading" : "Engine Ready";
                                 color: Theme.text_primary;
-                                font-size: 11px;
+                                font-size: 11.5px;
                                 font-weight: 600;
                                 vertical-alignment: center;
                             }
@@ -551,90 +575,109 @@ export component AppWindow inherits Window {
 
                         Text {
                             text: root.active_downloads_count > 0 ?
-                                  (root.active_downloads_count + " downloading • " + root.selected_concurrency + " workers") :
-                                  ("Workers: " + root.selected_concurrency + " • SQLite OK");
-                            color: Theme.text_secondary;
-                            font-size: 10px;
+                                  (root.active_downloads_count + " active • " + root.current_total_speed_text) :
+                                  (root.selected_concurrency + " workers • Idle");
+                            color: Theme.text_muted;
+                            font-size: 10.5px;
+                            overflow: elide;
                         }
                     }
                 }
             }
         }
 
-        // Main Content Area
+        // Main Content Column (Content + Bottom Status Bar)
         VerticalLayout {
-            padding: 12px;
-            spacing: 10px;
+            horizontal-stretch: 1;
+            spacing: 0px;
 
-            // Header Bar
-            HorizontalLayout {
-                alignment: space-between;
+            // Padded Tab Content Area
+            VerticalLayout {
+                vertical-stretch: 1;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 16px;
+                padding-bottom: 12px;
+                spacing: 14px;
 
-                VerticalLayout {
-                    spacing: 1px;
-                    Text {
-                        text: root.active_tab == 0 ? "Download Media" :
-                              root.active_tab == 1 ? "Active Downloads" :
-                              root.active_tab == 2 ? "Download History" :
-                              root.active_tab == 3 ? "Engine & Activity Logs" :
-                              root.active_tab == 4 ? "Application Settings" : "About This Tool";
-                        color: Theme.text_primary;
-                        font-size: 16px;
-                        font-weight: 700;
+                // Clean Page Header Bar
+                HorizontalLayout {
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        spacing: 2px;
+                        Text {
+                            text: root.active_tab == 0 ? "Download Media" :
+                                  root.active_tab == 1 ? "Downloads" :
+                                  root.active_tab == 2 ? "History" :
+                                  root.active_tab == 3 ? "Activity Logs" :
+                                  root.active_tab == 4 ? "Settings" : "About";
+                            color: Theme.text_primary;
+                            font-size: 18px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: root.active_tab == 0 ? "Paste a video, audio, or playlist URL to inspect and download" :
+                                  root.active_tab == 1 ? "Monitor active transfers, bandwidth speed, and queue priority" :
+                                  root.active_tab == 2 ? "Browse completed downloads, export records, or convert files" :
+                                  root.active_tab == 3 ? "Real-time engine events, extractor output, and diagnostics" :
+                                  root.active_tab == 4 ? "Customize appearance, storage, network, and automation" : "App version, core engine status, and runtime diagnostics";
+                            color: Theme.text_muted;
+                            font-size: 12px;
+                        }
                     }
-                    Text {
-                        text: root.active_tab == 0 ? "Enter any video or playlist URL to inspect and download" :
-                              root.active_tab == 1 ? "Monitor ongoing queues, speeds and progress" :
-                              root.active_tab == 2 ? "Past completed and archived downloads" :
-                              root.active_tab == 3 ? "Real-time engine operations, streaming events, and diagnostics" :
-                              root.active_tab == 4 ? "Configure directories, concurrency, and defaults" : "System architecture, core engine diagnostics & supported extractors";
-                        color: Theme.text_secondary;
-                        font-size: 11px;
-                    }
-                }
 
-                // Live status badge
-                VerticalLayout {
-                    alignment: center;
-                    Rectangle {
-                        background: Theme.sidebar_status_bg;
-                        border-radius: 14px;
-                        border-width: 1px;
-                        border-color: Theme.sidebar_status_border;
-                        height: 28px;
+                    // Minimal Live Status Pill
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            background: root.has_error ? Theme.error_bg :
+                                        root.is_analyzing ? Theme.info_bg :
+                                        root.active_downloads_count > 0 ? Theme.warning_bg :
+                                        Theme.card_bg;
+                            border-radius: 14px;
+                            border-width: 1px;
+                            border-color: root.has_error ? Theme.error_border :
+                                          root.is_analyzing ? Theme.info_border :
+                                          root.active_downloads_count > 0 ? Theme.warning_border :
+                                          Theme.card_border;
+                            height: 28px;
 
-                        HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 12px;
-                            spacing: 6px;
-                            alignment: center;
-
-                            VerticalLayout {
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 12px;
+                                spacing: 6px;
                                 alignment: center;
-                                Rectangle {
-                                    width: 6px;
-                                    height: 6px;
-                                    border-radius: 3px;
-                                    background: root.has_error ? #ef4444 :
-                                                root.is_analyzing ? #60a5fa :
-                                                root.active_downloads_count > 0 ? #f59e0b : #4ade80;
-                                }
-                            }
 
-                            Text {
-                                text: root.has_error ? "Alert" :
-                                      root.is_analyzing ? "Analyzing stream..." :
-                                      root.active_downloads_count > 0 ? (root.active_downloads_count + " active tasks") :
-                                      "Ready";
-                                color: Theme.text_secondary;
-                                font-size: 11px;
-                                font-weight: 500;
-                                vertical-alignment: center;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 6px;
+                                        height: 6px;
+                                        border-radius: 3px;
+                                        background: root.has_error ? #ef4444 :
+                                                    root.is_analyzing ? #3b82f6 :
+                                                    root.active_downloads_count > 0 ? #f59e0b : #10b981;
+                                    }
+                                }
+
+                                Text {
+                                    text: root.has_error ? "Error" :
+                                          root.is_analyzing ? "Analyzing..." :
+                                          root.active_downloads_count > 0 ? (root.active_downloads_count + " active") :
+                                          "Ready";
+                                    color: root.has_error ? Theme.error_text :
+                                           root.is_analyzing ? Theme.info_text :
+                                           root.active_downloads_count > 0 ? Theme.warning_text :
+                                           Theme.text_secondary;
+                                    font-size: 11.5px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
                             }
                         }
                     }
                 }
-            }
 
             // Tab Content Router
             if root.active_tab == 0: HomeTab {
@@ -943,17 +986,24 @@ export component AppWindow inherits Window {
                 check_app_updates => { root.check_app_updates(); }
             }
 
-            // Status bar at bottom
+            }
+
+            // Sleek Bottom Status Bar
             Rectangle {
-                background: Theme.sidebar_status_bg;
-                border-radius: 6px;
-                border-width: 1px;
-                border-color: Theme.sidebar_status_border;
-                height: 28px;
+                background: Theme.sidebar_bg;
+                height: 30px;
+
+                Rectangle {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: 1px;
+                    background: Theme.sidebar_border;
+                }
 
                 HorizontalLayout {
-                    padding-left: 12px;
-                    padding-right: 12px;
+                    padding-left: 16px;
+                    padding-right: 16px;
                     alignment: space-between;
 
                     HorizontalLayout {
@@ -963,8 +1013,8 @@ export component AppWindow inherits Window {
 
                         Text {
                             text: root.status_message;
-                            color: root.has_error ? Theme.error_text : Theme.text_secondary;
-                            font-size: 12px;
+                            color: root.has_error ? Theme.error_text : Theme.text_muted;
+                            font-size: 11.5px;
                             vertical-alignment: center;
                             overflow: elide;
                             horizontal-stretch: 1;
@@ -972,22 +1022,19 @@ export component AppWindow inherits Window {
                     }
 
                     HorizontalLayout {
-                        spacing: 8px;
+                        spacing: 10px;
                         alignment: end;
 
                         // Quick Speed Throttle Pill
                         Rectangle {
-                            height: 22px;
-                            border-radius: 11px;
-                            background: speed_touch.has-hover ? (Theme.is_dark ? #283354 : #e2e8f0) : (Theme.is_dark ? #1e2436 : #f1f5f9);
-                            border-width: 1px;
-                            border-color: root.selected_speed_limit_index > 0 ? Theme.brand_purple : (Theme.is_dark ? #323d5c : #cbd5e1);
+                            height: 20px;
+                            border-radius: 5px;
+                            background: speed_touch.has-hover ? Theme.btn_secondary_hover : transparent;
                             animate background { duration: 100ms; }
-                            animate border-color { duration: 100ms; }
 
                             HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
+                                padding-left: 6px;
+                                padding-right: 6px;
                                 spacing: 4px;
                                 alignment: center;
 
@@ -995,26 +1042,27 @@ export component AppWindow inherits Window {
                                     alignment: center;
                                     Image {
                                         source: @image-url("icons/bolt.svg");
-                                        width: 10px;
-                                        height: 10px;
-                                        colorize: root.selected_speed_limit_index > 0 ? (Theme.is_dark ? #fbbf24 : #d97706) : Theme.brand_purple;
+                                        width: 11px;
+                                        height: 11px;
+                                        colorize: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
                                     }
                                 }
 
                                 Text {
                                     text: root.selected_speed_limit_index == 0 ? "Unlimited" :
-                                          root.selected_speed_limit_index == 1 ? "1 MB/s" :
-                                          root.selected_speed_limit_index == 2 ? "2 MB/s" :
-                                          root.selected_speed_limit_index == 3 ? "5 MB/s" :
-                                          root.selected_speed_limit_index == 4 ? "10 MB/s" : "Throttled";
-                                    color: root.selected_speed_limit_index > 0 ? (Theme.is_dark ? #fbbf24 : #d97706) : Theme.text_secondary;
+                                          root.selected_speed_limit_index == 1 ? "2 MB/s" :
+                                          root.selected_speed_limit_index == 2 ? "5 MB/s" :
+                                          root.selected_speed_limit_index == 3 ? "10 MB/s" :
+                                          root.selected_speed_limit_index == 4 ? "20 MB/s" : "Throttled";
+                                    color: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
                                     font-size: 11px;
-                                    font-weight: 600;
+                                    font-weight: 500;
                                     vertical-alignment: center;
                                 }
                             }
 
                             speed_touch := TouchArea {
+                                mouse-cursor: pointer;
                                 clicked => {
                                     let next_idx = root.selected_speed_limit_index >= 4 ? 0 : (root.selected_speed_limit_index + 1);
                                     root.set_speed_limit(next_idx);
@@ -1022,42 +1070,30 @@ export component AppWindow inherits Window {
                             }
                         }
 
-                        // Workers chip
-                        Rectangle {
-                            height: 22px;
-                            border-radius: 11px;
-                            background: Theme.is_dark ? #1e2436 : #f1f5f9;
-                            border-width: 1px;
-                            border-color: Theme.is_dark ? #323d5c : #cbd5e1;
-
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                padding-right: 8px;
-                                spacing: 4px;
-                                alignment: center;
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    Image {
-                                        source: @image-url("icons/cpu.svg");
-                                        width: 10px;
-                                        height: 10px;
-                                        colorize: Theme.text_muted;
-                                    }
-                                }
-
-                                Text {
-                                    text: root.selected_concurrency + " Workers";
-                                    color: Theme.text_muted;
-                                    font-size: 11px;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
+                        // Subtle divider dot
+                        Text {
+                            text: "•";
+                            color: Theme.text_dimmed;
+                            font-size: 11px;
+                            vertical-alignment: center;
                         }
 
                         Text {
-                            text: root.app_version + " • Native Engine";
+                            text: root.selected_concurrency + " workers";
+                            color: Theme.text_muted;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+
+                        Text {
+                            text: "•";
+                            color: Theme.text_dimmed;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+
+                        Text {
+                            text: root.app_version;
                             color: Theme.text_dimmed;
                             font-size: 11px;
                             vertical-alignment: center;
@@ -1108,34 +1144,23 @@ export component AppWindow inherits Window {
 
     // Floating Live Clipboard Stream Sniffer Toast
     if root.clipboard_detected_url_visible: Rectangle {
-        x: parent.width - self.width - 24px;
-        y: parent.height - self.height - 48px;
-        width: min(520px, parent.width - 48px);
-        height: 68px;
+        x: parent.width - self.width - 20px;
+        y: parent.height - self.height - 44px;
+        width: min(500px, parent.width - 40px);
+        height: 62px;
         z: 80;
-        background: Theme.is_dark ? #0f172aee : #fffffffa;
-        border-radius: 12px;
-        border-width: 1.5px;
-        border-color: Theme.is_dark ? #3b82f6 : #2563eb;
-        drop-shadow-blur: 20px;
-        drop-shadow-color: Theme.is_dark ? #000000cc : #00000030;
+        background: Theme.card_bg;
+        border-radius: 10px;
+        border-width: 1px;
+        border-color: Theme.primary_border;
+        drop-shadow-blur: 18px;
+        drop-shadow-color: Theme.is_dark ? #00000099 : #00000022;
         drop-shadow-offset-y: 6px;
         clip: true;
-
-        // Top accent indicator bar
-        Rectangle {
-            x: 0;
-            y: 0;
-            width: 100%;
-            height: 3px;
-            background: #3b82f6;
-        }
 
         HorizontalLayout {
             padding-left: 14px;
             padding-right: 12px;
-            padding-top: 8px;
-            padding-bottom: 6px;
             spacing: 12px;
             alignment: space-between;
 
@@ -1148,16 +1173,16 @@ export component AppWindow inherits Window {
                     Rectangle {
                         width: 32px;
                         height: 32px;
-                        border-radius: 16px;
-                        background: Theme.is_dark ? #1e293b : #eff6ff;
+                        border-radius: 8px;
+                        background: Theme.accent_soft_bg;
                         border-width: 1px;
-                        border-color: #3b82f6;
+                        border-color: Theme.accent_soft_border;
 
                         Image {
                             source: @image-url("icons/clipboard.svg");
                             width: 15px;
                             height: 15px;
-                            colorize: #3b82f6;
+                            colorize: Theme.brand_purple;
                             x: (parent.width - self.width) / 2;
                             y: (parent.height - self.height) / 2;
                         }
@@ -1169,43 +1194,19 @@ export component AppWindow inherits Window {
                     spacing: 2px;
                     alignment: center;
 
-                    HorizontalLayout {
-                        spacing: 6px;
-                        Text {
-                            text: "Media Link Copied";
-                            color: Theme.is_dark ? #60a5fa : #1d4ed8;
-                            font-size: 13px;
-                            font-weight: 700;
-                            vertical-alignment: center;
-                        }
-
-                        Rectangle {
-                            height: 16px;
-                            background: Theme.chip_bg;
-                            border-radius: 3px;
-                            border-width: 1px;
-                            border-color: Theme.chip_border;
-                            HorizontalLayout {
-                                padding-left: 5px;
-                                padding-right: 5px;
-                                alignment: center;
-                                Text {
-                                    text: "Sniffed";
-                                    color: Theme.text_muted;
-                                    font-size: 9px;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
+                    Text {
+                        text: "Link detected in clipboard";
+                        color: Theme.text_primary;
+                        font-size: 12.5px;
+                        font-weight: 600;
                     }
 
                     Text {
                         text: root.clipboard_detected_url;
-                        color: Theme.text_secondary;
+                        color: Theme.text_muted;
                         font-size: 11px;
                         overflow: elide;
-                        max-width: 210px;
+                        max-width: 220px;
                     }
                 }
             }
@@ -1228,7 +1229,7 @@ export component AppWindow inherits Window {
                 }
 
                 ActionButton {
-                    text: "Quick Download";
+                    text: "Download";
                     icon: @image-url("icons/download.svg");
                     has_icon: true;
                     height: 28px;
@@ -1240,6 +1241,7 @@ export component AppWindow inherits Window {
                 ActionButton {
                     icon: @image-url("icons/x.svg");
                     has_icon: true;
+                    subtle: true;
                     height: 28px;
                     clicked => {
                         root.dismiss_clipboard_detected();

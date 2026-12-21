@@ -1,0 +1,37 @@
+import { Theme } from "../theme.slint";
+
+export component ToggleSwitch inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    width: 38px;
+    height: 22px;
+    border-radius: 11px;
+    background: !root.enabled ? Theme.btn_disabled_bg :
+                root.checked ? (touch.has-hover ? Theme.primary_hover : Theme.primary_accent) :
+                (touch.has-hover ? Theme.input_border_hover : Theme.input_border);
+    animate background { duration: 150ms; }
+
+    Rectangle {
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        y: (parent.height - self.height) / 2;
+        x: root.checked ? (parent.width - self.width - 3px) : 3px;
+        background: #ffffff;
+        drop-shadow-blur: 3px;
+        drop-shadow-color: #00000033;
+        drop-shadow-offset-y: 1px;
+        animate x { duration: 150ms; easing: ease-out; }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}

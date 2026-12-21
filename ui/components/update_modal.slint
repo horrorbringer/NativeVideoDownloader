@@ -146,6 +146,7 @@ export component UpdateModal inherits Rectangle {
                         background: close_hover.has-hover ? (Theme.is_dark ? #283049 : #e2e8f0) : #00000000;
 
                         close_hover := TouchArea {
+                            mouse-cursor: pointer;
                             clicked => { root.close(); }
                         }
 
