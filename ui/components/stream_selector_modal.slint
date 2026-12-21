@@ -41,12 +41,12 @@ export component StreamSelectorModal inherits Rectangle {
         width: min(740px, parent.width - 48px);
         height: min(620px, parent.height - 48px);
         background: Theme.card_bg;
-        border-radius: 14px;
+        border-radius: 6px;
         border-width: 1px;
         border-color: Theme.card_border;
         clip: true;
         drop-shadow-blur: 24px;
-        drop-shadow-color: #00000077;
+        drop-shadow-color: #00000088;
         drop-shadow-offset-y: 8px;
 
         // Prevent clicking inside card from closing modal
@@ -58,8 +58,8 @@ export component StreamSelectorModal inherits Rectangle {
 
             // Modal Header
             Rectangle {
-                height: 64px;
-                background: Theme.inner_bg;
+                height: 58px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding_left: 20px;
@@ -284,15 +284,15 @@ export component StreamSelectorModal inherits Rectangle {
                             spacing: 6px;
 
                             for item[idx] in root.stream_items: stream_card := Rectangle {
-                                height: 56px;
-                                border-radius: 10px;
+                                height: 54px;
+                                border-radius: 5px;
                                 background: idx == root.selected_index
-                                    ? (Theme.is_dark ? #6366f120 : #6366f112)
-                                    : (item_touch.has_hover ? Theme.inner_bg : Theme.card_bg);
+                                    ? Theme.accent_soft_bg
+                                    : (item_touch.has_hover ? Theme.card_hover : Theme.inner_bg);
                                 border-width: 1px;
                                 border-color: idx == root.selected_index
                                     ? Theme.primary_accent
-                                    : (item_touch.has_hover ? Theme.card_border : Theme.inner_border);
+                                    : (item_touch.has_hover ? Theme.input_border : Theme.inner_border);
                                 animate background { duration: 120ms; }
                                 animate border-color { duration: 120ms; }
 
@@ -488,8 +488,8 @@ export component StreamSelectorModal inherits Rectangle {
 
             // Modal Footer
             Rectangle {
-                height: 60px;
-                background: Theme.inner_bg;
+                height: 54px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding_left: 20px;

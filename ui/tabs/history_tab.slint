@@ -10,8 +10,8 @@ export component HistoryTab inherits VerticalLayout {
     in property <string> file_manager_label: "Finder";
     in-out property <[HistoryItemData]> history_items: [];
     in-out property <string> history_search_query: "";
-    in-out property <int> history_status_filter: 0; // 0 = All, 1 = Completed, 2 = Failed
-    in-out property <int> history_domain_filter: 0; // 0 = All, 1 = YouTube, 2 = KissKH, 3 = TikTok, 4 = Douyin, 5 = Facebook, 6 = Pinterest, 7 = Other
+    in-out property <int> history_status_filter: 0;
+    in-out property <int> history_domain_filter: 0;
     in-out property <int> history_selected_count: 0;
     in-out property <int> history_total_count: 0;
     in-out property <int> history_completed_count: 0;
@@ -35,23 +35,21 @@ export component HistoryTab inherits VerticalLayout {
     callback copy_file_path(string);
     callback open_converter(string, string);
 
-    spacing: 12px;
+    spacing: 10px;
 
-    // 1. Clean 4-Column Statistics Strip
+    // 1. Compact Studio Summary Metrics Bar
     Rectangle {
         background: Theme.card_bg;
-        border-radius: 12px;
+        border-radius: 6px;
         border-width: 1px;
         border-color: Theme.card_border;
-        height: 64px;
+        height: 54px;
 
         HorizontalLayout {
-            padding-left: 16px;
-            padding-right: 16px;
+            padding-left: 14px;
+            padding-right: 14px;
             spacing: 14px;
-            alignment: space-between;
 
-            // Stat 1: Total Records
             HorizontalLayout {
                 horizontal-stretch: 1;
                 spacing: 10px;
@@ -60,17 +58,311 @@ export component HistoryTab inherits VerticalLayout {
                 VerticalLayout {
                     alignment: center;
                     Rectangle {
-                        width: 34px;
-                        height: 34px;
-                        border-radius: 9px;
+                        width: 28px;
+                        height: 28px;
+                        border-radius: 4px;
                         background: Theme.accent_soft_bg;
                         border-width: 1px;
                         border-color: Theme.accent_soft_border;
+                        Image { source: @image-url("../icons/history.svg"); width: 14px; height: 14px; colorize: Theme.brand_purple; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 1px;
+                    Text { text: "TOTAL JOBS"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                    Text { text: root.history_total_count; color: Theme.text_primary; font-size: 14px; font-weight: 700; }
+                }
+            }
 
+            Rectangle { width: 1px; background: Theme.divider; }
+
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                spacing: 10px;
+                alignment: start;
+
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 28px;
+                        height: 28px;
+                        border-radius: 4px;
+                        background: Theme.success_bg;
+                        border-width: 1px;
+                        border-color: Theme.success_border;
+                        Image { source: @image-url("../icons/check.svg"); width: 14px; height: 14px; colorize: Theme.success_text; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 1px;
+                    Text { text: "COMPLETED"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                    Text { text: root.history_completed_count + " (" + root.history_success_rate_text + ")"; color: Theme.text_primary; font-size: 14px; font-weight: 700; }
+                }
+            }
+
+            Rectangle { width: 1px; background: Theme.divider; }
+
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                spacing: 10px;
+                alignment: start;
+
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 28px;
+                        height: 28px;
+                        border-radius: 4px;
+                        background: Theme.info_bg;
+                        border-width: 1px;
+                        border-color: Theme.info_border;
+                        Image { source: @image-url("../icons/bolt.svg"); width: 14px; height: 14px; colorize: Theme.info_text; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 1px;
+                    Text { text: "TRANSFERRED"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                    Text { text: root.history_total_bytes_text; color: Theme.text_primary; font-size: 14px; font-weight: 700; }
+                }
+            }
+
+            Rectangle { width: 1px; background: Theme.divider; }
+
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                spacing: 10px;
+                alignment: start;
+
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 28px;
+                        height: 28px;
+                        border-radius: 4px;
+                        background: root.history_failed_count > 0 ? Theme.error_bg : Theme.inner_bg;
+                        border-width: 1px;
+                        border-color: root.history_failed_count > 0 ? Theme.error_border : Theme.inner_border;
                         Image {
-                            source: @image-url("../icons/history.svg");
-                            width: 16px;
-                            height: 16px;
+                            source: root.history_failed_count > 0 ? @image-url("../icons/alert.svg") : @image-url("../icons/check.svg");
+                            width: 14px;
+                            height: 14px;
+                            colorize: root.history_failed_count > 0 ? Theme.error_text : Theme.text_muted;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                        }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 1px;
+                    Text { text: "FAILED"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                    Text { text: root.history_failed_count; color: root.history_failed_count > 0 ? Theme.error_text : Theme.text_primary; font-size: 14px; font-weight: 700; }
+                }
+            }
+        }
+    }
+
+    // 2. Main Docked Archive Panel
+    Rectangle {
+        background: Theme.card_bg;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Theme.card_border;
+        vertical-stretch: 1;
+        clip: true;
+
+        VerticalLayout {
+            spacing: 0px;
+
+            // Panel Header
+            Rectangle {
+                height: 34px;
+                background: Theme.panel_header_bg;
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 8px;
+                    alignment: space-between;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text {
+                            text: "DOWNLOAD ARCHIVE";
+                            color: Theme.text_secondary;
+                            font-size: 10.5px;
+                            font-weight: 700;
+                            letter-spacing: 0.4px;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: root.history_items.length + " / " + root.history_total_count + " shown";
+                            color: Theme.text_muted;
+                            font-size: 10.5px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: end;
+
+                        VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: "Export CSV";
+                                icon: @image-url("../icons/download.svg");
+                                has_icon: true;
+                                height: 24px;
+                                enabled: root.history_items.length > 0;
+                                clicked => { root.export_history(); }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: "Clear All";
+                                icon: @image-url("../icons/trash.svg");
+                                has_icon: true;
+                                danger: true;
+                                height: 24px;
+                                enabled: root.history_items.length > 0;
+                                clicked => { root.clear_all_history(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle { height: 1px; background: Theme.divider; }
+
+            // Filter Sub-Toolbar
+            Rectangle {
+                background: Theme.card_alt_bg;
+
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 7px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        search_box := SearchField {
+                            horizontal-stretch: 1;
+                            min-width: 200px;
+                            placeholder_text: "Search archive by title, URL, or file path...";
+                            text <=> root.history_search_query;
+                            edited(q) => { root.search_history(q); }
+                            cleared => { root.search_history(""); }
+                        }
+
+                        Dropdown {
+                            width: 140px;
+                            icon: @image-url("../icons/link.svg");
+                            has_icon: true;
+                            options: ["All Sites", "YouTube", "KissKH", "TikTok", "Douyin", "Facebook", "Pinterest", "Other"];
+                            current_index <=> root.history_domain_filter;
+                            selected(idx) => { root.set_history_domain_filter(idx); }
+                        }
+
+                        ActionButton {
+                            text: root.history_selected_count > 0 && root.history_selected_count == root.history_items.length ? "Deselect" : "Select All";
+                            icon: @image-url("../icons/check.svg");
+                            has_icon: true;
+                            height: 28px;
+                            enabled: root.history_items.length > 0;
+                            clicked => {
+                                if (root.history_selected_count > 0 && root.history_selected_count == root.history_items.length) {
+                                    root.select_all_history(false);
+                                } else {
+                                    root.select_all_history(true);
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 5px;
+                        alignment: start;
+
+                        IconChip {
+                            text: "All (" + root.history_total_count + ")";
+                            height: 24px;
+                            selected: root.history_status_filter == 0;
+                            clicked => { root.history_status_filter = 0; root.set_history_status_filter(0); }
+                        }
+                        IconChip {
+                            text: "Completed (" + root.history_completed_count + ")";
+                            icon: @image-url("../icons/check.svg");
+                            has_icon: true;
+                            height: 24px;
+                            selected: root.history_status_filter == 1;
+                            clicked => { root.history_status_filter = 1; root.set_history_status_filter(1); }
+                        }
+                        IconChip {
+                            text: "Failed (" + root.history_failed_count + ")";
+                            icon: @image-url("../icons/x.svg");
+                            has_icon: true;
+                            height: 24px;
+                            selected: root.history_status_filter == 2;
+                            clicked => { root.history_status_filter = 2; root.set_history_status_filter(2); }
+                        }
+                    }
+                }
+            }
+
+            Rectangle { height: 1px; background: Theme.divider; }
+
+            // Batch Selection Bar
+            if root.history_selected_count > 0: Rectangle {
+                background: Theme.accent_soft_bg;
+                height: 36px;
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 10px;
+                    alignment: space-between;
+
+                    Text {
+                        text: root.history_selected_count + " item" + (root.history_selected_count > 1 ? "s" : "") + " selected";
+                        color: Theme.brand_purple;
+                        font-size: 11.5px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 5px;
+                        VerticalLayout { alignment: center; ActionButton { text: "Redownload (" + root.history_selected_count + ")"; icon: @image-url("../icons/refresh.svg"); has_icon: true; primary: true; height: 24px; clicked => { root.redownload_selected_history(); } } }
+                        VerticalLayout { alignment: center; ActionButton { text: "Delete (" + root.history_selected_count + ")"; icon: @image-url("../icons/trash.svg"); has_icon: true; danger: true; height: 24px; clicked => { root.delete_selected_history(); } } }
+                        VerticalLayout { alignment: center; ActionButton { text: "Clear"; subtle: true; height: 24px; clicked => { root.select_all_history(false); } } }
+                    }
+                }
+            }
+
+            if root.history_selected_count > 0: Rectangle { height: 1px; background: Theme.accent_soft_border; }
+
+            // Empty State
+            if root.history_items.length == 0: VerticalLayout {
+                vertical-stretch: 1;
+                alignment: center;
+                spacing: 10px;
+
+                HorizontalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 42px;
+                        height: 42px;
+                        border-radius: 6px;
+                        background: Theme.inner_bg;
+                        border-width: 1px;
+                        border-color: Theme.inner_border;
+                        Image {
+                            source: root.history_search_query != "" ? @image-url("../icons/search.svg") : @image-url("../icons/history.svg");
+                            width: 18px;
+                            height: 18px;
                             colorize: Theme.brand_purple;
                             x: (parent.width - self.width) / 2;
                             y: (parent.height - self.height) / 2;
@@ -79,712 +371,264 @@ export component HistoryTab inherits VerticalLayout {
                 }
 
                 VerticalLayout {
-                    alignment: center;
-                    spacing: 1px;
-
+                    spacing: 3px;
                     Text {
-                        text: root.history_total_count;
+                        text: root.history_total_count == 0 ? "No Download History" : "No Matching Records";
                         color: Theme.text_primary;
-                        font-size: 15px;
+                        font-size: 13px;
                         font-weight: 700;
+                        horizontal-alignment: center;
                     }
                     Text {
-                        text: "Total Downloads";
+                        text: root.history_total_count == 0 ? "Completed downloads are recorded automatically here." : "Try resetting filters or changing your search query.";
                         color: Theme.text_muted;
-                        font-size: 11px;
+                        font-size: 11.5px;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                if root.history_total_count > 0: HorizontalLayout {
+                    alignment: center;
+                    ActionButton {
+                        text: "Reset Filters";
+                        icon: @image-url("../icons/refresh.svg");
+                        has_icon: true;
+                        height: 26px;
+                        clicked => {
+                            root.history_status_filter = 0;
+                            root.history_domain_filter = 0;
+                            root.set_history_status_filter(0);
+                            root.set_history_domain_filter(0);
+                            root.search_history("");
+                        }
                     }
                 }
             }
 
-            Rectangle { width: 1px; background: Theme.divider; }
-
-            // Stat 2: Completed
-            HorizontalLayout {
-                horizontal-stretch: 1;
-                spacing: 10px;
-                alignment: start;
+            // Archive Rows
+            if root.history_items.length > 0: ScrollView {
+                vertical-stretch: 1;
 
                 VerticalLayout {
-                    alignment: center;
-                    Rectangle {
-                        width: 34px;
-                        height: 34px;
-                        border-radius: 9px;
-                        background: Theme.success_bg;
-                        border-width: 1px;
-                        border-color: Theme.success_border;
+                    spacing: 0px;
 
-                        Image {
-                            source: @image-url("../icons/check.svg");
-                            width: 16px;
-                            height: 16px;
-                            colorize: Theme.success_text;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                        }
-                    }
-                }
+                    for item in root.history_items: Rectangle {
+                        background: item.selected ? Theme.accent_soft_bg : (touch.has-hover ? Theme.card_hover : transparent);
+                        animate background { duration: 100ms; }
 
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 1px;
+                        touch := TouchArea { }
 
-                    Text {
-                        text: root.history_completed_count + " (" + root.history_success_rate_text + ")";
-                        color: Theme.text_primary;
-                        font-size: 15px;
-                        font-weight: 700;
-                    }
-                    Text {
-                        text: "Completed";
-                        color: Theme.text_muted;
-                        font-size: 11px;
-                    }
-                }
-            }
-
-            Rectangle { width: 1px; background: Theme.divider; }
-
-            // Stat 3: Total Size
-            HorizontalLayout {
-                horizontal-stretch: 1;
-                spacing: 10px;
-                alignment: start;
-
-                VerticalLayout {
-                    alignment: center;
-                    Rectangle {
-                        width: 34px;
-                        height: 34px;
-                        border-radius: 9px;
-                        background: Theme.info_bg;
-                        border-width: 1px;
-                        border-color: Theme.info_border;
-
-                        Image {
-                            source: @image-url("../icons/bolt.svg");
-                            width: 16px;
-                            height: 16px;
-                            colorize: Theme.info_text;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                        }
-                    }
-                }
-
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 1px;
-
-                    Text {
-                        text: root.history_total_bytes_text;
-                        color: Theme.text_primary;
-                        font-size: 15px;
-                        font-weight: 700;
-                    }
-                    Text {
-                        text: "Total Downloaded";
-                        color: Theme.text_muted;
-                        font-size: 11px;
-                    }
-                }
-            }
-
-            Rectangle { width: 1px; background: Theme.divider; }
-
-            // Stat 4: Failed
-            HorizontalLayout {
-                horizontal-stretch: 1;
-                spacing: 10px;
-                alignment: start;
-
-                VerticalLayout {
-                    alignment: center;
-                    Rectangle {
-                        width: 34px;
-                        height: 34px;
-                        border-radius: 9px;
-                        background: root.history_failed_count > 0 ? Theme.error_bg : Theme.inner_bg;
-                        border-width: 1px;
-                        border-color: root.history_failed_count > 0 ? Theme.error_border : Theme.inner_border;
-
-                        Image {
-                            source: root.history_failed_count > 0 ? @image-url("../icons/alert.svg") : @image-url("../icons/check.svg");
-                            width: 16px;
-                            height: 16px;
-                            colorize: root.history_failed_count > 0 ? Theme.error_text : Theme.text_muted;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                        }
-                    }
-                }
-
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 1px;
-
-                    Text {
-                        text: root.history_failed_count;
-                        color: root.history_failed_count > 0 ? Theme.error_text : Theme.text_primary;
-                        font-size: 15px;
-                        font-weight: 700;
-                    }
-                    Text {
-                        text: "Failed";
-                        color: Theme.text_muted;
-                        font-size: 11px;
-                    }
-                }
-            }
-        }
-    }
-
-    // 2. Consolidated Search, Platform & Action Toolbar
-    VerticalLayout {
-        spacing: 8px;
-
-        // Row A: Search + Platform Dropdown + Export + Clear All
-        HorizontalLayout {
-            spacing: 8px;
-
-            search_box := SearchField {
-                horizontal-stretch: 1;
-                min-width: 220px;
-                placeholder_text: "Search history by title, URL, or path...";
-                text <=> root.history_search_query;
-                edited(q) => { root.search_history(q); }
-                cleared => { root.search_history(""); }
-            }
-
-            Dropdown {
-                width: 146px;
-                icon: @image-url("../icons/link.svg");
-                has_icon: true;
-                options: ["All Sites", "YouTube", "KissKH", "TikTok", "Douyin", "Facebook", "Pinterest", "Other"];
-                current_index <=> root.history_domain_filter;
-                selected(idx) => {
-                    root.set_history_domain_filter(idx);
-                }
-            }
-
-            ActionButton {
-                text: "Export CSV";
-                icon: @image-url("../icons/download.svg");
-                has_icon: true;
-                height: 32px;
-                enabled: root.history_items.length > 0;
-                clicked => { root.export_history(); }
-            }
-
-            ActionButton {
-                text: "Clear All";
-                icon: @image-url("../icons/trash.svg");
-                has_icon: true;
-                danger: true;
-                height: 32px;
-                enabled: root.history_items.length > 0;
-                clicked => { root.clear_all_history(); }
-            }
-        }
-
-        // Row B: Status Filters + Showing Counter + Select All
-        HorizontalLayout {
-            alignment: space-between;
-            spacing: 10px;
-
-            HorizontalLayout {
-                spacing: 6px;
-                alignment: start;
-
-                IconChip {
-                    text: "All (" + root.history_total_count + ")";
-                    selected: root.history_status_filter == 0;
-                    clicked => {
-                        root.history_status_filter = 0;
-                        root.set_history_status_filter(0);
-                    }
-                }
-                IconChip {
-                    text: "Completed (" + root.history_completed_count + ")";
-                    icon: @image-url("../icons/check.svg");
-                    has_icon: true;
-                    selected: root.history_status_filter == 1;
-                    clicked => {
-                        root.history_status_filter = 1;
-                        root.set_history_status_filter(1);
-                    }
-                }
-                IconChip {
-                    text: "Failed (" + root.history_failed_count + ")";
-                    icon: @image-url("../icons/x.svg");
-                    has_icon: true;
-                    selected: root.history_status_filter == 2;
-                    clicked => {
-                        root.history_status_filter = 2;
-                        root.set_history_status_filter(2);
-                    }
-                }
-            }
-
-            HorizontalLayout {
-                spacing: 10px;
-                alignment: end;
-
-                Text {
-                    text: root.history_items.length + " of " + root.history_total_count + " shown";
-                    color: Theme.text_muted;
-                    font-size: 11.5px;
-                    vertical-alignment: center;
-                }
-
-                ActionButton {
-                    text: root.history_selected_count > 0 && root.history_selected_count == root.history_items.length ? "Deselect All" : "Select All";
-                    icon: @image-url("../icons/check.svg");
-                    has_icon: true;
-                    height: 28px;
-                    enabled: root.history_items.length > 0;
-                    clicked => {
-                        if (root.history_selected_count > 0 && root.history_selected_count == root.history_items.length) {
-                            root.select_all_history(false);
-                        } else {
-                            root.select_all_history(true);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // 3. Batch Selection Toolbar
-    if root.history_selected_count > 0: Rectangle {
-        background: Theme.accent_soft_bg;
-        border-radius: 10px;
-        border-width: 1px;
-        border-color: Theme.primary_border;
-        height: 44px;
-
-        HorizontalLayout {
-            padding-left: 14px;
-            padding-right: 12px;
-            alignment: space-between;
-
-            HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
-
-                VerticalLayout {
-                    alignment: center;
-                    Image {
-                        source: @image-url("../icons/check.svg");
-                        width: 14px;
-                        height: 14px;
-                        colorize: Theme.brand_purple;
-                    }
-                }
-
-                Text {
-                    text: root.history_selected_count + " selected";
-                    color: Theme.text_primary;
-                    font-size: 12.5px;
-                    font-weight: 700;
-                    vertical-alignment: center;
-                }
-            }
-
-            HorizontalLayout {
-                spacing: 6px;
-                alignment: end;
-
-                ActionButton {
-                    text: "Redownload (" + root.history_selected_count + ")";
-                    icon: @image-url("../icons/refresh.svg");
-                    has_icon: true;
-                    primary: true;
-                    height: 28px;
-                    clicked => { root.redownload_selected_history(); }
-                }
-
-                ActionButton {
-                    text: "Delete (" + root.history_selected_count + ")";
-                    icon: @image-url("../icons/trash.svg");
-                    has_icon: true;
-                    danger: true;
-                    height: 28px;
-                    clicked => { root.delete_selected_history(); }
-                }
-
-                ActionButton {
-                    text: "Clear";
-                    subtle: true;
-                    height: 28px;
-                    clicked => { root.select_all_history(false); }
-                }
-            }
-        }
-    }
-
-    // 4. Empty State
-    if root.history_items.length == 0: Rectangle {
-        background: Theme.card_bg;
-        border-radius: 12px;
-        border-width: 1px;
-        border-color: Theme.card_border;
-        vertical-stretch: 1;
-
-        VerticalLayout {
-            alignment: center;
-            spacing: 12px;
-
-            HorizontalLayout {
-                alignment: center;
-                Rectangle {
-                    width: 46px;
-                    height: 46px;
-                    border-radius: 12px;
-                    background: Theme.accent_soft_bg;
-                    border-width: 1px;
-                    border-color: Theme.accent_soft_border;
-
-                    Image {
-                        source: root.history_search_query != "" ? @image-url("../icons/search.svg") : @image-url("../icons/history.svg");
-                        width: 22px;
-                        height: 22px;
-                        colorize: Theme.brand_purple;
-                        x: (parent.width - self.width) / 2;
-                        y: (parent.height - self.height) / 2;
-                    }
-                }
-            }
-
-            VerticalLayout {
-                spacing: 4px;
-                Text {
-                    text: root.history_total_count == 0 ? "No download history yet" : "No matching records";
-                    color: Theme.text_primary;
-                    font-size: 14.5px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                }
-                Text {
-                    text: root.history_total_count == 0 ? "Completed downloads will be automatically recorded here." : "Try resetting your filters or search query.";
-                    color: Theme.text_muted;
-                    font-size: 12.5px;
-                    horizontal-alignment: center;
-                }
-            }
-
-            if root.history_total_count > 0: HorizontalLayout {
-                alignment: center;
-                ActionButton {
-                    text: "Reset Filters";
-                    icon: @image-url("../icons/refresh.svg");
-                    has_icon: true;
-                    height: 30px;
-                    clicked => {
-                        root.history_status_filter = 0;
-                        root.history_domain_filter = 0;
-                        root.set_history_status_filter(0);
-                        root.set_history_domain_filter(0);
-                        root.search_history("");
-                    }
-                }
-            }
-        }
-    }
-
-    // 5. History Items List
-    if root.history_items.length > 0: ScrollView {
-        vertical-stretch: 1;
-
-        VerticalLayout {
-            spacing: 8px;
-            padding-bottom: 10px;
-            padding-right: 4px;
-
-            for item in root.history_items: Rectangle {
-                background: item.selected ? Theme.accent_soft_bg : (touch.has-hover ? Theme.card_hover : Theme.card_bg);
-                border-radius: 10px;
-                border-width: 1px;
-                border-color: item.selected ? Theme.primary_border : (touch.has-hover ? Theme.input_border_hover : Theme.card_border);
-                animate background { duration: 130ms; }
-                animate border-color { duration: 130ms; }
-
-                touch := TouchArea { }
-
-                HorizontalLayout {
-                    padding: 12px;
-                    spacing: 12px;
-
-                    // Checkbox
-                    VerticalLayout {
-                        alignment: center;
-
-                        Rectangle {
-                            width: 18px;
-                            height: 18px;
-                            border-radius: 5px;
-                            border-width: 1.5px;
-                            border-color: item.selected ? Theme.primary_accent : (cb_touch.has-hover ? Theme.brand_purple : Theme.input_border);
-                            background: item.selected ? Theme.primary_accent : Theme.inner_bg;
-                            animate background { duration: 120ms; }
-
-                            if item.selected: Image {
-                                source: @image-url("../icons/check.svg");
-                                width: 11px;
-                                height: 11px;
-                                colorize: #ffffff;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
-
-                            cb_touch := TouchArea {
-                                mouse-cursor: pointer;
-                                clicked => { root.toggle_history_item_selected(item.id); }
-                            }
-                        }
-                    }
-
-                    // 16:9 Thumbnail or Icon Tile
-                    VerticalLayout {
-                        alignment: center;
-
-                        if item.has_thumbnail: Rectangle {
-                            width: 88px;
-                            height: 50px;
-                            border-radius: 7px;
-                            clip: true;
-                            background: Theme.inner_bg;
-                            border-width: 1px;
-                            border-color: Theme.inner_border;
-
-                            Image {
-                                source: item.thumbnail_image;
-                                width: parent.width;
-                                height: parent.height;
-                                image-fit: cover;
-                            }
-
-                            Rectangle {
-                                x: parent.width - self.width - 4px;
-                                y: parent.height - self.height - 4px;
-                                width: 18px;
-                                height: 18px;
-                                border-radius: 5px;
-                                background: item.status == "Completed" ? Theme.success_bg : Theme.error_bg;
-                                border-width: 1px;
-                                border-color: item.status == "Completed" ? Theme.success_border : Theme.error_border;
-
-                                Image {
-                                    source: item.status == "Completed" ? @image-url("../icons/check.svg") : @image-url("../icons/x.svg");
-                                    width: 10px;
-                                    height: 10px;
-                                    colorize: item.status == "Completed" ? Theme.success_text : Theme.error_text;
-                                    x: (parent.width - self.width) / 2;
-                                    y: (parent.height - self.height) / 2;
-                                }
-                            }
-                        }
-
-                        if !item.has_thumbnail: Rectangle {
-                            width: 42px;
-                            height: 42px;
-                            border-radius: 9px;
-                            background: item.status == "Completed" ? Theme.success_bg : Theme.error_bg;
-                            border-width: 1px;
-                            border-color: item.status == "Completed" ? Theme.success_border : Theme.error_border;
-
-                            Image {
-                                source: item.status == "Completed" ? @image-url("../icons/check.svg") : @image-url("../icons/x.svg");
-                                width: 17px;
-                                height: 17px;
-                                colorize: item.status == "Completed" ? Theme.success_text : Theme.error_text;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
-                        }
-                    }
-
-                    // Item Content Column
-                    VerticalLayout {
-                        horizontal-stretch: 1;
-                        spacing: 7px;
-
-                        // Row 1: Title + Metadata | Actions
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                spacing: 4px;
-
-                                Text {
-                                    text: item.title;
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                    overflow: elide;
-                                }
-
-                                HorizontalLayout {
-                                    spacing: 6px;
-                                    alignment: start;
-
-                                    // Uniform 20px Status Pill
-                                    Rectangle {
-                                        height: 20px;
-                                        border-radius: 5px;
-                                        border-width: 1px;
-                                        background: item.status == "Completed" ? Theme.success_bg :
-                                                    (item.status == "Failed" ? Theme.error_bg : Theme.inner_bg);
-                                        border-color: item.status == "Completed" ? Theme.success_border :
-                                                      (item.status == "Failed" ? Theme.error_border : Theme.inner_border);
-
-                                        HorizontalLayout {
-                                            padding-left: 7px;
-                                            padding-right: 7px;
-                                            alignment: center;
-                                            Text {
-                                                text: item.status;
-                                                color: item.status == "Completed" ? Theme.success_text :
-                                                       (item.status == "Failed" ? Theme.error_text : Theme.text_secondary);
-                                                font-size: 10.5px;
-                                                font-weight: 600;
-                                                vertical-alignment: center;
-                                            }
-                                        }
-                                    }
-
-                                    // Uniform 20px Domain Tag
-                                    if item.domain != "": Rectangle {
-                                        height: 20px;
-                                        border-radius: 5px;
-                                        border-width: 1px;
-                                        background: Theme.inner_bg;
-                                        border-color: Theme.inner_border;
-
-                                        HorizontalLayout {
-                                            padding-left: 7px;
-                                            padding-right: 7px;
-                                            alignment: center;
-                                            Text {
-                                                text: item.domain;
-                                                color: Theme.text_secondary;
-                                                font-size: 10.5px;
-                                                font-weight: 500;
-                                                vertical-alignment: center;
-                                            }
-                                        }
-                                    }
-
-                                    Text {
-                                        text: item.date_text != "" ? (item.size_text + " · " + item.date_text) : item.size_text;
-                                        color: Theme.text_muted;
-                                        font-size: 11px;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-
-                            // Action Buttons
-                            HorizontalLayout {
-                                spacing: 5px;
-                                alignment: end;
-
-                                if item.status == "Completed": ActionButton {
-                                    text: "Play";
-                                    icon: @image-url("../icons/play.svg");
-                                    has_icon: true;
-                                    primary: true;
-                                    height: 28px;
-                                    clicked => { root.play_history_file(item.output_path); }
-                                }
-
-                                if item.status == "Completed": ActionButton {
-                                    text: "Audio";
-                                    icon: @image-url("../icons/music.svg");
-                                    has_icon: true;
-                                    height: 28px;
-                                    clicked => { root.open_converter(item.output_path, item.title); }
-                                }
-
-                                ActionButton {
-                                    text: root.file_manager_label;
-                                    icon: @image-url("../icons/folder.svg");
-                                    has_icon: true;
-                                    height: 28px;
-                                    clicked => { root.open_history_folder(item.output_path); }
-                                }
-
-                                ActionButton {
-                                    text: "Redownload";
-                                    icon: @image-url("../icons/refresh.svg");
-                                    has_icon: true;
-                                    height: 28px;
-                                    clicked => { root.redownload_history(item.url); }
-                                }
-
-                                ActionButton {
-                                    icon: @image-url("../icons/trash.svg");
-                                    has_icon: true;
-                                    danger: true;
-                                    height: 28px;
-                                    clicked => { root.delete_history_item(item.id); }
-                                }
-                            }
-                        }
-
-                        // Row 2: Subtle File Path Strip + Copy Action
-                        HorizontalLayout {
-                            spacing: 6px;
-                            alignment: space-between;
+                        VerticalLayout {
+                            spacing: 0px;
 
                             HorizontalLayout {
-                                spacing: 5px;
-                                horizontal-stretch: 1;
-                                alignment: start;
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                padding-top: 10px;
+                                padding-bottom: 10px;
+                                spacing: 11px;
 
+                                // Checkbox
                                 VerticalLayout {
                                     alignment: center;
-                                    Image {
-                                        source: @image-url("../icons/folder.svg");
-                                        width: 11px;
-                                        height: 11px;
-                                        colorize: Theme.text_dimmed;
+                                    Rectangle {
+                                        width: 16px;
+                                        height: 16px;
+                                        border-radius: 3px;
+                                        border-width: 1px;
+                                        border-color: item.selected ? Theme.primary_accent : (cb_touch.has-hover ? Theme.brand_purple : Theme.input_border);
+                                        background: item.selected ? Theme.primary_accent : Theme.input_bg;
+
+                                        if item.selected: Image {
+                                            source: @image-url("../icons/check.svg");
+                                            width: 10px;
+                                            height: 10px;
+                                            colorize: #ffffff;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                        }
+
+                                        cb_touch := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.toggle_history_item_selected(item.id); }
+                                        }
                                     }
                                 }
 
-                                Text {
-                                    text: item.output_path;
-                                    color: Theme.text_muted;
-                                    font-size: 11px;
-                                    overflow: elide;
+                                // 16:9 Cinema Frame or Tile
+                                VerticalLayout {
+                                    alignment: center;
+
+                                    if item.has_thumbnail: Rectangle {
+                                        width: 84px;
+                                        height: 48px;
+                                        border-radius: 4px;
+                                        clip: true;
+                                        background: #101010;
+                                        border-width: 1px;
+                                        border-color: Theme.inner_border;
+
+                                        Image { source: item.thumbnail_image; width: parent.width; height: parent.height; image-fit: cover; }
+
+                                        Rectangle {
+                                            x: parent.width - self.width - 3px;
+                                            y: parent.height - self.height - 3px;
+                                            width: 16px;
+                                            height: 16px;
+                                            border-radius: 3px;
+                                            background: item.status == "Completed" ? Theme.success_bg : Theme.error_bg;
+                                            border-width: 1px;
+                                            border-color: item.status == "Completed" ? Theme.success_border : Theme.error_border;
+
+                                            Image {
+                                                source: item.status == "Completed" ? @image-url("../icons/check.svg") : @image-url("../icons/x.svg");
+                                                width: 9px;
+                                                height: 9px;
+                                                colorize: item.status == "Completed" ? Theme.success_text : Theme.error_text;
+                                                x: (parent.width - self.width) / 2;
+                                                y: (parent.height - self.height) / 2;
+                                            }
+                                        }
+                                    }
+
+                                    if !item.has_thumbnail: Rectangle {
+                                        width: 38px;
+                                        height: 38px;
+                                        border-radius: 4px;
+                                        background: item.status == "Completed" ? Theme.success_bg : Theme.error_bg;
+                                        border-width: 1px;
+                                        border-color: item.status == "Completed" ? Theme.success_border : Theme.error_border;
+
+                                        Image {
+                                            source: item.status == "Completed" ? @image-url("../icons/check.svg") : @image-url("../icons/x.svg");
+                                            width: 16px;
+                                            height: 16px;
+                                            colorize: item.status == "Completed" ? Theme.success_text : Theme.error_text;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                        }
+                                    }
+                                }
+
+                                // Details & Actions
+                                VerticalLayout {
                                     horizontal-stretch: 1;
-                                    vertical-alignment: center;
+                                    spacing: 5px;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 10px;
+
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 3px;
+
+                                            Text {
+                                                text: item.title;
+                                                color: Theme.text_primary;
+                                                font-size: 12.5px;
+                                                font-weight: 600;
+                                                overflow: elide;
+                                            }
+
+                                            HorizontalLayout {
+                                                spacing: 6px;
+                                                alignment: start;
+
+                                                Rectangle {
+                                                    height: 18px;
+                                                    border-radius: 3px;
+                                                    border-width: 1px;
+                                                    background: item.status == "Completed" ? Theme.success_bg : (item.status == "Failed" ? Theme.error_bg : Theme.inner_bg);
+                                                    border-color: item.status == "Completed" ? Theme.success_border : (item.status == "Failed" ? Theme.error_border : Theme.inner_border);
+                                                    HorizontalLayout {
+                                                        padding-left: 6px; padding-right: 6px; alignment: center;
+                                                        Text {
+                                                            text: item.status;
+                                                            color: item.status == "Completed" ? Theme.success_text : (item.status == "Failed" ? Theme.error_text : Theme.text_secondary);
+                                                            font-size: 10px;
+                                                            font-weight: 700;
+                                                            vertical-alignment: center;
+                                                        }
+                                                    }
+                                                }
+
+                                                if item.domain != "": Text {
+                                                    text: item.domain;
+                                                    color: Theme.text_secondary;
+                                                    font-size: 10.5px;
+                                                    font-weight: 600;
+                                                    vertical-alignment: center;
+                                                }
+
+                                                Text {
+                                                    text: "· " + (item.date_text != "" ? (item.size_text + " · " + item.date_text) : item.size_text);
+                                                    color: Theme.text_muted;
+                                                    font-size: 10.5px;
+                                                    vertical-alignment: center;
+                                                }
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            spacing: 4px;
+                                            alignment: end;
+
+                                            if item.status == "Completed": ActionButton { text: "Play"; icon: @image-url("../icons/play.svg"); has_icon: true; primary: true; height: 26px; clicked => { root.play_history_file(item.output_path); } }
+                                            if item.status == "Completed": ActionButton { text: "Audio"; icon: @image-url("../icons/music.svg"); has_icon: true; height: 26px; clicked => { root.open_converter(item.output_path, item.title); } }
+                                            ActionButton { text: root.file_manager_label; icon: @image-url("../icons/folder.svg"); has_icon: true; height: 26px; clicked => { root.open_history_folder(item.output_path); } }
+                                            ActionButton { text: "Redownload"; icon: @image-url("../icons/refresh.svg"); has_icon: true; height: 26px; clicked => { root.redownload_history(item.url); } }
+                                            ActionButton { icon: @image-url("../icons/trash.svg"); has_icon: true; danger: true; height: 26px; clicked => { root.delete_history_item(item.id); } }
+                                        }
+                                    }
+
+                                    // Compact Path Line
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        alignment: space-between;
+
+                                        HorizontalLayout {
+                                            spacing: 5px;
+                                            horizontal-stretch: 1;
+                                            VerticalLayout {
+                                                alignment: center;
+                                                Image { source: @image-url("../icons/folder.svg"); width: 10px; height: 10px; colorize: Theme.text_dimmed; }
+                                            }
+                                            Text {
+                                                text: item.output_path;
+                                                color: Theme.text_muted;
+                                                font-size: 10.5px;
+                                                overflow: elide;
+                                                horizontal-stretch: 1;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            width: 20px;
+                                            height: 20px;
+                                            border-radius: 3px;
+                                            background: copy_touch.has-hover ? Theme.btn_secondary_hover : transparent;
+
+                                            Image {
+                                                source: @image-url("../icons/clipboard.svg");
+                                                width: 10px;
+                                                height: 10px;
+                                                colorize: copy_touch.has-hover ? Theme.brand_purple : Theme.text_muted;
+                                                x: (parent.width - self.width) / 2;
+                                                y: (parent.height - self.height) / 2;
+                                            }
+
+                                            copy_touch := TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.copy_file_path(item.output_path); }
+                                            }
+                                        }
+                                    }
                                 }
                             }
 
-                            Rectangle {
-                                width: 22px;
-                                height: 22px;
-                                border-radius: 5px;
-                                background: copy_touch.has-hover ? Theme.btn_secondary_hover : transparent;
-                                animate background { duration: 100ms; }
-
-                                Image {
-                                    source: @image-url("../icons/clipboard.svg");
-                                    width: 11px;
-                                    height: 11px;
-                                    colorize: copy_touch.has-hover ? Theme.brand_purple : Theme.text_muted;
-                                    x: (parent.width - self.width) / 2;
-                                    y: (parent.height - self.height) / 2;
-                                }
-
-                                copy_touch := TouchArea {
-                                    mouse-cursor: pointer;
-                                    clicked => { root.copy_file_path(item.output_path); }
-                                }
-                            }
+                            Rectangle { height: 1px; background: Theme.divider; }
                         }
                     }
                 }

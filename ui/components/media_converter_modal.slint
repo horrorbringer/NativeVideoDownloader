@@ -46,12 +46,12 @@ export component MediaConverterModal inherits Rectangle {
         width: min(660px, parent.width - 48px);
         height: min(600px, parent.height - 48px);
         background: Theme.card_bg;
-        border-radius: 14px;
+        border-radius: 6px;
         border-width: 1px;
         border-color: Theme.card_border;
         clip: true;
         drop-shadow-blur: 24px;
-        drop-shadow-color: #00000077;
+        drop-shadow-color: #00000088;
         drop-shadow-offset-y: 8px;
 
         // Prevent clicking inside card from closing modal
@@ -63,8 +63,8 @@ export component MediaConverterModal inherits Rectangle {
 
             // Modal Header
             Rectangle {
-                height: 64px;
-                background: Theme.is_dark ? #181c2d : #f8fafc;
+                height: 58px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding-left: 20px;
@@ -78,12 +78,12 @@ export component MediaConverterModal inherits Rectangle {
                         VerticalLayout {
                             alignment: center;
                             Rectangle {
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 8px;
-                                background: Theme.is_dark ? #2e1065 : #eef2ff;
+                                width: 34px;
+                                height: 34px;
+                                border-radius: 5px;
+                                background: Theme.accent_soft_bg;
                                 border-width: 1px;
-                                border-color: Theme.is_dark ? #4c1d95 : #c7d2fe;
+                                border-color: Theme.accent_soft_border;
 
                                 VerticalLayout {
                                     alignment: center;
@@ -398,8 +398,8 @@ export component MediaConverterModal inherits Rectangle {
 
             // Modal Footer
             Rectangle {
-                height: 60px;
-                background: Theme.is_dark ? #181c2d : #f8fafc;
+                height: 54px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding-left: 20px;

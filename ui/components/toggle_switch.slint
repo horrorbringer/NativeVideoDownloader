@@ -5,25 +5,23 @@ export component ToggleSwitch inherits Rectangle {
     in property <bool> enabled: true;
     callback toggled(bool);
 
-    width: 38px;
-    height: 22px;
-    border-radius: 11px;
+    // Adobe Spectrum compact pill switch
+    width: 34px;
+    height: 18px;
+    border-radius: 9px;
     background: !root.enabled ? Theme.btn_disabled_bg :
                 root.checked ? (touch.has-hover ? Theme.primary_hover : Theme.primary_accent) :
                 (touch.has-hover ? Theme.input_border_hover : Theme.input_border);
-    animate background { duration: 150ms; }
+    animate background { duration: 130ms; }
 
     Rectangle {
-        width: 16px;
-        height: 16px;
-        border-radius: 8px;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
         y: (parent.height - self.height) / 2;
         x: root.checked ? (parent.width - self.width - 3px) : 3px;
         background: #ffffff;
-        drop-shadow-blur: 3px;
-        drop-shadow-color: #00000033;
-        drop-shadow-offset-y: 1px;
-        animate x { duration: 150ms; easing: ease-out; }
+        animate x { duration: 130ms; easing: ease-out; }
     }
 
     touch := TouchArea {

@@ -1,110 +1,113 @@
 export global Theme {
     in-out property <bool> is_dark: true;
 
-    // Window & Canvas Background (Neutral Slate/Obsidian Dark, Clean Crisp Light)
-    out property <color> app_bg: is_dark ? #0b0d12 : #f6f7f9;
-    out property <color> content_bg: is_dark ? #0b0d12 : #f6f7f9;
+    // Adobe Creative Cloud / Spectrum Neutral Charcoal & Light Studio Palette
+    out property <color> app_bg: is_dark ? #161616 : #e6e6e6;
+    out property <color> content_bg: is_dark ? #161616 : #e6e6e6;
 
-    // Sidebar
-    out property <color> sidebar_bg: is_dark ? #10131a : #ffffff;
-    out property <color> sidebar_border: is_dark ? #1e2330 : #e5e7eb;
-    out property <color> sidebar_brand_bg: is_dark ? #1d2238 : #eef2ff;
-    out property <color> sidebar_brand_border: is_dark ? #313b63 : #c7d2fe;
-    out property <color> sidebar_status_bg: is_dark ? #151923 : #f3f4f6;
-    out property <color> sidebar_status_border: is_dark ? #222838 : #e5e7eb;
+    // Workspace Top Bar, Tool Rail & Panel Headers
+    out property <color> sidebar_bg: is_dark ? #1d1d1d : #f0f0f0;
+    out property <color> sidebar_border: is_dark ? #2e2e2e : #d0d0d0;
+    out property <color> rail_bg: is_dark ? #1a1a1a : #ececec;
+    out property <color> panel_header_bg: is_dark ? #262626 : #ebebeb;
+    out property <color> sidebar_brand_bg: is_dark ? #001e36 : #001e36;
+    out property <color> sidebar_brand_border: is_dark ? #31a8ff : #1473e6;
+    out property <color> monogram_text: #31a8ff;
+    out property <color> sidebar_status_bg: is_dark ? #191919 : #e8e8e8;
+    out property <color> sidebar_status_border: is_dark ? #2c2c2c : #d0d0d0;
 
-    // Surface Cards & Containers
-    out property <color> card_bg: is_dark ? #131720 : #ffffff;
-    out property <color> card_border: is_dark ? #202636 : #e5e7eb;
-    out property <color> card_alt_bg: is_dark ? #161b26 : #f9fafb;
-    out property <color> card_hover: is_dark ? #191f2d : #f8fafc;
-    out property <color> divider: is_dark ? #1e2433 : #edf0f4;
+    // Docked Studio Panels & Surfaces
+    out property <color> card_bg: is_dark ? #202020 : #f7f7f7;
+    out property <color> card_border: is_dark ? #323232 : #d4d4d4;
+    out property <color> card_alt_bg: is_dark ? #252525 : #efefef;
+    out property <color> card_hover: is_dark ? #292929 : #eeeeee;
+    out property <color> divider: is_dark ? #2d2d2d : #dcdcdc;
 
-    // Inner Wells & Panels (e.g. Logs Console, Quality Box, Episode Item)
-    out property <color> inner_bg: is_dark ? #0f121a : #f3f4f6;
-    out property <color> inner_border: is_dark ? #1e2433 : #e5e7eb;
-    out property <color> inner_alt: is_dark ? #131722 : #f9fafb;
+    // Recessed Wells & Scopes (Logs Console, Media Preview Bezel, Graph Well)
+    out property <color> inner_bg: is_dark ? #171717 : #ececec;
+    out property <color> inner_border: is_dark ? #2c2c2c : #d2d2d2;
+    out property <color> inner_alt: is_dark ? #1b1b1b : #f2f2f2;
 
-    // Text & Search Inputs
-    out property <color> input_bg: is_dark ? #0e1118 : #ffffff;
-    out property <color> input_bg_hover: is_dark ? #131722 : #f9fafb;
-    out property <color> input_bg_focus: is_dark ? #141925 : #ffffff;
-    out property <color> input_border: is_dark ? #252c3e : #d1d5db;
-    out property <color> input_border_hover: is_dark ? #36415c : #9ca3af;
-    out property <color> input_border_focus: is_dark ? #6366f1 : #4f46e5;
-    out property <color> input_placeholder: is_dark ? #5b667a : #9ca3af;
+    // Inputs & Fields (Crisp Adobe Spectrum Controls)
+    out property <color> input_bg: is_dark ? #171717 : #ffffff;
+    out property <color> input_bg_hover: is_dark ? #1b1b1b : #fafafa;
+    out property <color> input_bg_focus: is_dark ? #141414 : #ffffff;
+    out property <color> input_border: is_dark ? #3a3a3a : #c4c4c4;
+    out property <color> input_border_hover: is_dark ? #525252 : #9e9e9e;
+    out property <color> input_border_focus: is_dark ? #2680eb : #1473e6;
+    out property <color> input_placeholder: is_dark ? #6e6e6e : #8e8e8e;
 
-    // Typography
-    out property <color> text_primary: is_dark ? #f3f5f9 : #111827;
-    out property <color> text_secondary: is_dark ? #9aa4b8 : #4b5563;
-    out property <color> text_muted: is_dark ? #6b768c : #6b7280;
-    out property <color> text_dimmed: is_dark ? #4c566a : #9ca3af;
-    out property <color> icon_default: is_dark ? #8892a6 : #6b7280;
+    // Typography (High-clarity Adobe Clean / Neutral Gray Scale)
+    out property <color> text_primary: is_dark ? #ececec : #1e1e1e;
+    out property <color> text_secondary: is_dark ? #b3b3b3 : #4a4a4a;
+    out property <color> text_muted: is_dark ? #848484 : #6e6e6e;
+    out property <color> text_dimmed: is_dark ? #606060 : #949494;
+    out property <color> icon_default: is_dark ? #9c9c9c : #5c5c5c;
 
-    // Brand & Primary Accents
-    out property <color> primary_accent: is_dark ? #5b63d3 : #4f46e5;
-    out property <color> primary_hover: is_dark ? #6972e0 : #4338ca;
-    out property <color> primary_pressed: is_dark ? #4d55bd : #3730a3;
-    out property <color> primary_border: is_dark ? #747ef0 : #6366f1;
+    // Adobe Spectrum Blue Primary Accent
+    out property <color> primary_accent: is_dark ? #1473e6 : #1473e6;
+    out property <color> primary_hover: is_dark ? #2680eb : #0d66d0;
+    out property <color> primary_pressed: is_dark ? #0d66d0 : #095aba;
+    out property <color> primary_border: is_dark ? #378ef0 : #0d66d0;
     out property <color> primary_text: #ffffff;
-    out property <color> brand_purple: is_dark ? #818cf8 : #4f46e5;
-    out property <color> accent_soft_bg: is_dark ? #1a1f36 : #eef2ff;
-    out property <color> accent_soft_border: is_dark ? #2f3863 : #c7d2fe;
+    out property <color> brand_purple: is_dark ? #378ef0 : #1473e6;
+    out property <color> accent_soft_bg: is_dark ? #16263a : #e5f0fc;
+    out property <color> accent_soft_border: is_dark ? #244a75 : #a9cef6;
 
-    // Navigation Buttons
-    out property <color> nav_active_bg: is_dark ? #1b2133 : #eef2ff;
-    out property <color> nav_active_border: is_dark ? #2b3554 : #dbeafe;
-    out property <color> nav_hover_bg: is_dark ? #161b26 : #f3f4f6;
-    out property <color> nav_hover_border: is_dark ? #202636 : #e5e7eb;
-    out property <color> nav_active_text: is_dark ? #f8fafc : #3730a3;
-    out property <color> nav_inactive_text: is_dark ? #939eb3 : #4b5563;
+    // Workspace Navigation & Tool Rail States
+    out property <color> nav_active_bg: is_dark ? #2c2c2c : #dedede;
+    out property <color> nav_active_border: is_dark ? #424242 : #c4c4c4;
+    out property <color> nav_hover_bg: is_dark ? #272727 : #e4e4e4;
+    out property <color> nav_hover_border: is_dark ? #363636 : #d0d0d0;
+    out property <color> nav_active_text: is_dark ? #ffffff : #141414;
+    out property <color> nav_inactive_text: is_dark ? #a8a8a8 : #525252;
 
-    // Secondary Action Buttons
-    out property <color> btn_secondary_bg: is_dark ? #181d29 : #ffffff;
-    out property <color> btn_secondary_hover: is_dark ? #212838 : #f3f4f6;
-    out property <color> btn_secondary_pressed: is_dark ? #141822 : #e5e7eb;
-    out property <color> btn_secondary_border: is_dark ? #272f42 : #d1d5db;
-    out property <color> btn_secondary_text: is_dark ? #d6dce8 : #1f2937;
+    // Secondary Studio Buttons
+    out property <color> btn_secondary_bg: is_dark ? #2a2a2a : #ffffff;
+    out property <color> btn_secondary_hover: is_dark ? #343434 : #f2f2f2;
+    out property <color> btn_secondary_pressed: is_dark ? #222222 : #e4e4e4;
+    out property <color> btn_secondary_border: is_dark ? #404040 : #c6c6c6;
+    out property <color> btn_secondary_text: is_dark ? #e0e0e0 : #222222;
 
-    // Danger Buttons
-    out property <color> btn_danger_bg: is_dark ? #dc2626 : #dc2626;
-    out property <color> btn_danger_hover: is_dark ? #ef4444 : #b91c1c;
-    out property <color> btn_danger_pressed: is_dark ? #b91c1c : #991b1b;
-    out property <color> btn_danger_border: is_dark ? #ef4444 : #dc2626;
+    // Spectrum Negative / Danger Buttons
+    out property <color> btn_danger_bg: is_dark ? #c9252d : #d7373f;
+    out property <color> btn_danger_hover: is_dark ? #d7373f : #bb121a;
+    out property <color> btn_danger_pressed: is_dark ? #a81c23 : #9e1017;
+    out property <color> btn_danger_border: is_dark ? #e34850 : #c9252d;
     out property <color> btn_danger_text: #ffffff;
 
     // Disabled Buttons
-    out property <color> btn_disabled_bg: is_dark ? #13161f : #f3f4f6;
-    out property <color> btn_disabled_border: is_dark ? #1d2230 : #e5e7eb;
-    out property <color> btn_disabled_text: is_dark ? #4c5569 : #9ca3af;
+    out property <color> btn_disabled_bg: is_dark ? #212121 : #ececec;
+    out property <color> btn_disabled_border: is_dark ? #2d2d2d : #dadada;
+    out property <color> btn_disabled_text: is_dark ? #575757 : #a2a2a2;
 
-    // Chips & Badges
-    out property <color> chip_bg: is_dark ? #171d2e : #eef2ff;
-    out property <color> chip_border: is_dark ? #27314d : #c7d2fe;
-    out property <color> chip_text: is_dark ? #a5b4fc : #4338ca;
+    // Chips & Technical Tags
+    out property <color> chip_bg: is_dark ? #16263a : #e5f0fc;
+    out property <color> chip_border: is_dark ? #264c78 : #b3d4f8;
+    out property <color> chip_text: is_dark ? #5aa9fa : #0d66d0;
 
-    // Status Colors (Success, Info, Warning, Error)
-    out property <color> success_bg: is_dark ? #0b2419 : #ecfdf5;
-    out property <color> success_border: is_dark ? #165938 : #a7f3d0;
-    out property <color> success_text: is_dark ? #34d399 : #047857;
+    // Adobe Spectrum Semantic Status Colors
+    out property <color> success_bg: is_dark ? #122820 : #e6f6ef;
+    out property <color> success_border: is_dark ? #215945 : #9bd8be;
+    out property <color> success_text: is_dark ? #33ab84 : #12805c;
 
-    out property <color> info_bg: is_dark ? #0e1e36 : #eff6ff;
-    out property <color> info_border: is_dark ? #1e3f6e : #bfdbfe;
-    out property <color> info_text: is_dark ? #60a5fa : #1d4ed8;
+    out property <color> info_bg: is_dark ? #14253a : #e6f1fc;
+    out property <color> info_border: is_dark ? #234b78 : #a7cef7;
+    out property <color> info_text: is_dark ? #4b9cf5 : #0d66d0;
 
-    out property <color> warning_bg: is_dark ? #2b1a09 : #fffbeb;
-    out property <color> warning_border: is_dark ? #6b3d10 : #fde68a;
-    out property <color> warning_text: is_dark ? #fbbf24 : #b45309;
+    out property <color> warning_bg: is_dark ? #2e2010 : #fdf3e6;
+    out property <color> warning_border: is_dark ? #664419 : #f4cb96;
+    out property <color> warning_text: is_dark ? #f29423 : #b86200;
 
-    out property <color> error_bg: is_dark ? #2b1114 : #fef2f2;
-    out property <color> error_border: is_dark ? #702127 : #fecaca;
-    out property <color> error_text: is_dark ? #f87171 : #b91c1c;
+    out property <color> error_bg: is_dark ? #2e1517 : #fdebec;
+    out property <color> error_border: is_dark ? #6e262b : #f5b3b7;
+    out property <color> error_text: is_dark ? #ec5b62 : #c9252d;
 
-    // Speed Graph / Telemetry
-    out property <color> graph_card_bg: is_dark ? #131720 : #ffffff;
-    out property <color> graph_card_border: is_dark ? #202636 : #e5e7eb;
-    out property <color> graph_bg: is_dark ? #0d1017 : #f3f4f6;
-    out property <color> graph_border: is_dark ? #1c2230 : #e5e7eb;
-    out property <color> graph_bar: is_dark ? #5b63d3 : #6366f1;
-    out property <color> graph_bar_peak: is_dark ? #818cf8 : #4f46e5;
+    // Bandwidth Meter & Telemetry Scope
+    out property <color> graph_card_bg: is_dark ? #202020 : #f7f7f7;
+    out property <color> graph_card_border: is_dark ? #323232 : #d4d4d4;
+    out property <color> graph_bg: is_dark ? #141414 : #ebebeb;
+    out property <color> graph_border: is_dark ? #2b2b2b : #d2d2d2;
+    out property <color> graph_bar: is_dark ? #1473e6 : #1473e6;
+    out property <color> graph_bar_peak: is_dark ? #4b9cf5 : #0d66d0;
 }

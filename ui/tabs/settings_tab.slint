@@ -6,7 +6,7 @@ import { StyledInput } from "../components/styled_input.slint";
 import { ToggleSwitch } from "../components/toggle_switch.slint";
 import { Theme } from "../theme.slint";
 
-export component SettingsTab inherits VerticalLayout {
+export component SettingsTab inherits HorizontalLayout {
     in property <string> file_manager_label: "Finder";
     in-out property <string> download_dir_path: "~/Downloads";
     in-out property <int> selected_speed_limit_index: 0;
@@ -14,19 +14,16 @@ export component SettingsTab inherits VerticalLayout {
     in-out property <int> selected_cookies_browser_index: 0;
     in-out property <bool> clipboard_monitor_enabled: true;
 
-    // Network & Custom Proxy properties
     in-out property <bool> proxy_enabled: false;
     in-out property <string> proxy_url_input: "";
     in-out property <string> proxy_status_message: "";
     in-out property <bool> proxy_is_connected: false;
     in-out property <bool> is_testing_proxy: false;
 
-    // Audio Extraction Defaults
     in-out property <int> default_audio_format_index: 0;
     in-out property <int> default_audio_bitrate_index: 0;
     in-out property <bool> default_embed_audio_metadata: true;
 
-    // Filename Template & Organization
     in-out property <string> filename_template: "{title}.{ext}";
     in-out property <int> selected_asset_org_mode: 0;
     in-out property <int> selected_file_conflict_policy: 0;
@@ -54,7 +51,6 @@ export component SettingsTab inherits VerticalLayout {
     in-out property <bool> notification_sound_enabled: true;
     in-out property <bool> thumbnail_previews_enabled: true;
 
-    // Scheduler & Automation
     in-out property <bool> scheduler_enabled: false;
     in-out property <int> scheduler_start_hour: 2;
     in-out property <int> scheduler_start_minute: 0;
@@ -103,7 +99,6 @@ export component SettingsTab inherits VerticalLayout {
     callback clear_cache();
     callback open_about();
 
-    // Engine & Binary Information
     in-out property <string> ytdlp_version_text: "Detecting...";
     in-out property <string> ytdlp_path_text: "";
     in-out property <string> ffmpeg_version_text: "Detecting...";
@@ -112,113 +107,115 @@ export component SettingsTab inherits VerticalLayout {
     in-out property <bool> is_updating_ffmpeg: false;
     in-out property <string> binary_update_status: "";
 
-    // Local category switcher (0 = General, 1 = Media & Files, 2 = Network, 3 = Automation, 4 = Engine)
     in-out property <int> active_section: 0;
 
     vertical-stretch: 1;
-    spacing: 12px;
+    spacing: 10px;
 
-    // Pinned Segmented Category Bar
-    HorizontalLayout {
-        alignment: start;
+    // =========================================================================
+    // LEFT COLUMN: ADOBE PREFERENCES CATEGORY LIST (Photoshop / Premiere Style)
+    // =========================================================================
+    Rectangle {
+        width: 176px;
+        background: Theme.card_bg;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Theme.card_border;
+        clip: true;
 
-        Rectangle {
-            background: Theme.inner_bg;
-            border-radius: 9px;
-            border-width: 1px;
-            border-color: Theme.inner_border;
-            height: 34px;
+        VerticalLayout {
+            spacing: 0px;
 
-            HorizontalLayout {
-                padding: 3px;
-                spacing: 3px;
+            Rectangle {
+                height: 32px;
+                background: Theme.panel_header_bg;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    alignment: start;
+                    Text {
+                        text: "PREFERENCES";
+                        color: Theme.text_secondary;
+                        font-size: 10.5px;
+                        font-weight: 700;
+                        letter-spacing: 0.4px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
 
+            Rectangle { height: 1px; background: Theme.divider; }
+
+            VerticalLayout {
+                padding: 6px;
+                spacing: 2px;
+                alignment: start;
+
+                // 0: General
                 Rectangle {
-                    border-radius: 6px;
-                    background: root.active_section == 0 ? Theme.card_bg : (s0.has-hover ? Theme.card_hover : transparent);
-                    border-width: root.active_section == 0 ? 1px : 0px;
-                    border-color: Theme.card_border;
+                    height: 30px;
+                    border-radius: 4px;
+                    background: root.active_section == 0 ? Theme.accent_soft_bg : (s0.has-hover ? Theme.card_hover : transparent);
+                    if root.active_section == 0: Rectangle { x: 0; y: 6px; width: 2.5px; height: parent.height - 12px; border-radius: 1.5px; background: Theme.primary_accent; }
                     HorizontalLayout {
-                        padding-left: 12px; padding-right: 12px; alignment: center;
-                        Text {
-                            text: "General";
-                            color: root.active_section == 0 ? Theme.text_primary : Theme.text_secondary;
-                            font-size: 12px;
-                            font-weight: root.active_section == 0 ? 600 : 500;
-                            vertical-alignment: center;
-                        }
+                        padding-left: 10px; padding-right: 8px; spacing: 8px; alignment: start;
+                        VerticalLayout { alignment: center; Image { source: @image-url("../icons/settings.svg"); width: 13px; height: 13px; colorize: root.active_section == 0 ? Theme.brand_purple : Theme.icon_default; } }
+                        Text { text: "General"; color: root.active_section == 0 ? Theme.text_primary : Theme.text_secondary; font-size: 12px; font-weight: root.active_section == 0 ? 600 : 500; vertical-alignment: center; }
                     }
                     s0 := TouchArea { mouse-cursor: pointer; clicked => { root.active_section = 0; } }
                 }
 
+                // 1: Media & Files
                 Rectangle {
-                    border-radius: 6px;
-                    background: root.active_section == 1 ? Theme.card_bg : (s1.has-hover ? Theme.card_hover : transparent);
-                    border-width: root.active_section == 1 ? 1px : 0px;
-                    border-color: Theme.card_border;
+                    height: 30px;
+                    border-radius: 4px;
+                    background: root.active_section == 1 ? Theme.accent_soft_bg : (s1.has-hover ? Theme.card_hover : transparent);
+                    if root.active_section == 1: Rectangle { x: 0; y: 6px; width: 2.5px; height: parent.height - 12px; border-radius: 1.5px; background: Theme.primary_accent; }
                     HorizontalLayout {
-                        padding-left: 12px; padding-right: 12px; alignment: center;
-                        Text {
-                            text: "Media & Files";
-                            color: root.active_section == 1 ? Theme.text_primary : Theme.text_secondary;
-                            font-size: 12px;
-                            font-weight: root.active_section == 1 ? 600 : 500;
-                            vertical-alignment: center;
-                        }
+                        padding-left: 10px; padding-right: 8px; spacing: 8px; alignment: start;
+                        VerticalLayout { alignment: center; Image { source: @image-url("../icons/folder.svg"); width: 13px; height: 13px; colorize: root.active_section == 1 ? Theme.brand_purple : Theme.icon_default; } }
+                        Text { text: "Media & Files"; color: root.active_section == 1 ? Theme.text_primary : Theme.text_secondary; font-size: 12px; font-weight: root.active_section == 1 ? 600 : 500; vertical-alignment: center; }
                     }
                     s1 := TouchArea { mouse-cursor: pointer; clicked => { root.active_section = 1; } }
                 }
 
+                // 2: Network & Proxy
                 Rectangle {
-                    border-radius: 6px;
-                    background: root.active_section == 2 ? Theme.card_bg : (s2.has-hover ? Theme.card_hover : transparent);
-                    border-width: root.active_section == 2 ? 1px : 0px;
-                    border-color: Theme.card_border;
+                    height: 30px;
+                    border-radius: 4px;
+                    background: root.active_section == 2 ? Theme.accent_soft_bg : (s2.has-hover ? Theme.card_hover : transparent);
+                    if root.active_section == 2: Rectangle { x: 0; y: 6px; width: 2.5px; height: parent.height - 12px; border-radius: 1.5px; background: Theme.primary_accent; }
                     HorizontalLayout {
-                        padding-left: 12px; padding-right: 12px; alignment: center;
-                        Text {
-                            text: "Network";
-                            color: root.active_section == 2 ? Theme.text_primary : Theme.text_secondary;
-                            font-size: 12px;
-                            font-weight: root.active_section == 2 ? 600 : 500;
-                            vertical-alignment: center;
-                        }
+                        padding-left: 10px; padding-right: 8px; spacing: 8px; alignment: start;
+                        VerticalLayout { alignment: center; Image { source: @image-url("../icons/bolt.svg"); width: 13px; height: 13px; colorize: root.active_section == 2 ? Theme.brand_purple : Theme.icon_default; } }
+                        Text { text: "Network & Proxy"; color: root.active_section == 2 ? Theme.text_primary : Theme.text_secondary; font-size: 12px; font-weight: root.active_section == 2 ? 600 : 500; vertical-alignment: center; }
                     }
                     s2 := TouchArea { mouse-cursor: pointer; clicked => { root.active_section = 2; } }
                 }
 
+                // 3: Automation
                 Rectangle {
-                    border-radius: 6px;
-                    background: root.active_section == 3 ? Theme.card_bg : (s3.has-hover ? Theme.card_hover : transparent);
-                    border-width: root.active_section == 3 ? 1px : 0px;
-                    border-color: Theme.card_border;
+                    height: 30px;
+                    border-radius: 4px;
+                    background: root.active_section == 3 ? Theme.accent_soft_bg : (s3.has-hover ? Theme.card_hover : transparent);
+                    if root.active_section == 3: Rectangle { x: 0; y: 6px; width: 2.5px; height: parent.height - 12px; border-radius: 1.5px; background: Theme.primary_accent; }
                     HorizontalLayout {
-                        padding-left: 12px; padding-right: 12px; alignment: center;
-                        Text {
-                            text: "Automation";
-                            color: root.active_section == 3 ? Theme.text_primary : Theme.text_secondary;
-                            font-size: 12px;
-                            font-weight: root.active_section == 3 ? 600 : 500;
-                            vertical-alignment: center;
-                        }
+                        padding-left: 10px; padding-right: 8px; spacing: 8px; alignment: start;
+                        VerticalLayout { alignment: center; Image { source: @image-url("../icons/moon.svg"); width: 13px; height: 13px; colorize: root.active_section == 3 ? Theme.brand_purple : Theme.icon_default; } }
+                        Text { text: "Automation"; color: root.active_section == 3 ? Theme.text_primary : Theme.text_secondary; font-size: 12px; font-weight: root.active_section == 3 ? 600 : 500; vertical-alignment: center; }
                     }
                     s3 := TouchArea { mouse-cursor: pointer; clicked => { root.active_section = 3; } }
                 }
 
+                // 4: Engines & Cache
                 Rectangle {
-                    border-radius: 6px;
-                    background: root.active_section == 4 ? Theme.card_bg : (s4.has-hover ? Theme.card_hover : transparent);
-                    border-width: root.active_section == 4 ? 1px : 0px;
-                    border-color: Theme.card_border;
+                    height: 30px;
+                    border-radius: 4px;
+                    background: root.active_section == 4 ? Theme.accent_soft_bg : (s4.has-hover ? Theme.card_hover : transparent);
+                    if root.active_section == 4: Rectangle { x: 0; y: 6px; width: 2.5px; height: parent.height - 12px; border-radius: 1.5px; background: Theme.primary_accent; }
                     HorizontalLayout {
-                        padding-left: 12px; padding-right: 12px; alignment: center;
-                        Text {
-                            text: "Engine";
-                            color: root.active_section == 4 ? Theme.text_primary : Theme.text_secondary;
-                            font-size: 12px;
-                            font-weight: root.active_section == 4 ? 600 : 500;
-                            vertical-alignment: center;
-                        }
+                        padding-left: 10px; padding-right: 8px; spacing: 8px; alignment: start;
+                        VerticalLayout { alignment: center; Image { source: @image-url("../icons/cpu.svg"); width: 13px; height: 13px; colorize: root.active_section == 4 ? Theme.brand_purple : Theme.icon_default; } }
+                        Text { text: "Engines & Cache"; color: root.active_section == 4 ? Theme.text_primary : Theme.text_secondary; font-size: 12px; font-weight: root.active_section == 4 ? 600 : 500; vertical-alignment: center; }
                     }
                     s4 := TouchArea { mouse-cursor: pointer; clicked => { root.active_section = 4; } }
                 }
@@ -226,879 +223,405 @@ export component SettingsTab inherits VerticalLayout {
         }
     }
 
-    // Scrollable Settings Body
-    ScrollView {
-        vertical-stretch: 1;
+    // =========================================================================
+    // RIGHT COLUMN: ADOBE PREFERENCES INSPECTOR PANEL
+    // =========================================================================
+    Rectangle {
+        horizontal-stretch: 1;
+        background: Theme.card_bg;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Theme.card_border;
+        clip: true;
 
         VerticalLayout {
-            alignment: start;
-            spacing: 14px;
-            padding-bottom: 16px;
-            padding-right: 4px;
+            spacing: 0px;
 
-            // =====================================================
-            // SECTION 0: GENERAL
-            // =====================================================
-            if root.active_section == 0: VerticalLayout {
-                spacing: 14px;
-
-                // Appearance Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-
-                        VerticalLayout {
-                            spacing: 2px;
-                            Text {
-                                text: "Appearance";
-                                color: Theme.text_primary;
-                                font-size: 14px;
-                                font-weight: 700;
-                            }
-                            Text {
-                                text: "Match your operating system theme or force Dark / Light mode.";
-                                color: Theme.text_muted;
-                                font-size: 12px;
-                            }
-                        }
-
-                        HorizontalLayout {
-                            spacing: 10px;
-
-                            // System Auto
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                height: 56px;
-                                border-radius: 9px;
-                                background: root.theme_mode == 2 ? Theme.accent_soft_bg : (system_touch.has-hover ? Theme.card_hover : Theme.inner_bg);
-                                border-width: root.theme_mode == 2 ? 1.5px : 1px;
-                                border-color: root.theme_mode == 2 ? Theme.brand_purple : Theme.inner_border;
-                                animate border-color { duration: 120ms; }
-
-                                HorizontalLayout {
-                                    padding-left: 12px;
-                                    padding-right: 12px;
-                                    spacing: 10px;
-                                    alignment: start;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        Rectangle {
-                                            width: 30px;
-                                            height: 30px;
-                                            border-radius: 7px;
-                                            background: Theme.card_bg;
-                                            border-width: 1px;
-                                            border-color: Theme.card_border;
-
-                                            Image {
-                                                source: @image-url("../icons/monitor.svg");
-                                                width: 15px;
-                                                height: 15px;
-                                                colorize: Theme.brand_purple;
-                                                x: (parent.width - self.width) / 2;
-                                                y: (parent.height - self.height) / 2;
-                                            }
-                                        }
-                                    }
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        spacing: 1px;
-                                        Text {
-                                            text: "System";
-                                            color: Theme.text_primary;
-                                            font-size: 12.5px;
-                                            font-weight: root.theme_mode == 2 ? 700 : 600;
-                                        }
-                                        Text {
-                                            text: "Auto-match OS";
-                                            color: Theme.text_muted;
-                                            font-size: 11px;
-                                        }
-                                    }
-                                }
-
-                                system_touch := TouchArea {
-                                    mouse-cursor: pointer;
-                                    clicked => {
-                                        root.theme_mode = 2;
-                                        root.set_theme_mode(2);
-                                    }
-                                }
-                            }
-
-                            // Dark
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                height: 56px;
-                                border-radius: 9px;
-                                background: root.theme_mode == 1 ? Theme.accent_soft_bg : (dark_touch.has-hover ? Theme.card_hover : Theme.inner_bg);
-                                border-width: root.theme_mode == 1 ? 1.5px : 1px;
-                                border-color: root.theme_mode == 1 ? Theme.brand_purple : Theme.inner_border;
-                                animate border-color { duration: 120ms; }
-
-                                HorizontalLayout {
-                                    padding-left: 12px;
-                                    padding-right: 12px;
-                                    spacing: 10px;
-                                    alignment: start;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        Rectangle {
-                                            width: 30px;
-                                            height: 30px;
-                                            border-radius: 7px;
-                                            background: #10131a;
-                                            border-width: 1px;
-                                            border-color: #252c3e;
-
-                                            Image {
-                                                source: @image-url("../icons/moon.svg");
-                                                width: 15px;
-                                                height: 15px;
-                                                colorize: #818cf8;
-                                                x: (parent.width - self.width) / 2;
-                                                y: (parent.height - self.height) / 2;
-                                            }
-                                        }
-                                    }
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        spacing: 1px;
-                                        Text {
-                                            text: "Dark";
-                                            color: Theme.text_primary;
-                                            font-size: 12.5px;
-                                            font-weight: root.theme_mode == 1 ? 700 : 600;
-                                        }
-                                        Text {
-                                            text: "Low-glare slate";
-                                            color: Theme.text_muted;
-                                            font-size: 11px;
-                                        }
-                                    }
-                                }
-
-                                dark_touch := TouchArea {
-                                    mouse-cursor: pointer;
-                                    clicked => {
-                                        root.theme_mode = 1;
-                                        root.set_theme_mode(1);
-                                    }
-                                }
-                            }
-
-                            // Light
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                height: 56px;
-                                border-radius: 9px;
-                                background: root.theme_mode == 0 ? Theme.accent_soft_bg : (light_touch.has-hover ? Theme.card_hover : Theme.inner_bg);
-                                border-width: root.theme_mode == 0 ? 1.5px : 1px;
-                                border-color: root.theme_mode == 0 ? Theme.brand_purple : Theme.inner_border;
-                                animate border-color { duration: 120ms; }
-
-                                HorizontalLayout {
-                                    padding-left: 12px;
-                                    padding-right: 12px;
-                                    spacing: 10px;
-                                    alignment: start;
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        Rectangle {
-                                            width: 30px;
-                                            height: 30px;
-                                            border-radius: 7px;
-                                            background: #ffffff;
-                                            border-width: 1px;
-                                            border-color: #d1d5db;
-
-                                            Image {
-                                                source: @image-url("../icons/sun.svg");
-                                                width: 15px;
-                                                height: 15px;
-                                                colorize: #f59e0b;
-                                                x: (parent.width - self.width) / 2;
-                                                y: (parent.height - self.height) / 2;
-                                            }
-                                        }
-                                    }
-
-                                    VerticalLayout {
-                                        alignment: center;
-                                        spacing: 1px;
-                                        Text {
-                                            text: "Light";
-                                            color: Theme.text_primary;
-                                            font-size: 12.5px;
-                                            font-weight: root.theme_mode == 0 ? 700 : 600;
-                                        }
-                                        Text {
-                                            text: "Crisp daylight";
-                                            color: Theme.text_muted;
-                                            font-size: 11px;
-                                        }
-                                    }
-                                }
-
-                                light_touch := TouchArea {
-                                    mouse-cursor: pointer;
-                                    clicked => {
-                                        root.theme_mode = 0;
-                                        root.set_theme_mode(0);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Default Download Directory Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 10px;
-
-                        VerticalLayout {
-                            spacing: 2px;
-                            Text {
-                                text: "Download Directory";
-                                color: Theme.text_primary;
-                                font-size: 14px;
-                                font-weight: 700;
-                            }
-                            Text {
-                                text: "Default destination folder for downloaded videos, series, and extracted audio.";
-                                color: Theme.text_muted;
-                                font-size: 12px;
-                            }
-                        }
-
-                        HorizontalLayout {
-                            spacing: 8px;
-
-                            Rectangle {
-                                background: Theme.inner_bg;
-                                border-radius: 7px;
-                                border-width: 1px;
-                                border-color: Theme.inner_border;
-                                horizontal-stretch: 1;
-                                height: 32px;
-
-                                HorizontalLayout {
-                                    padding-left: 11px;
-                                    padding-right: 11px;
-                                    alignment: start;
-
-                                    Text {
-                                        text: root.download_dir_path;
-                                        color: Theme.text_primary;
-                                        font-size: 12.5px;
-                                        font-weight: 500;
-                                        vertical-alignment: center;
-                                        overflow: elide;
-                                    }
-                                }
-                            }
-
-                            ActionButton {
-                                text: "Change...";
-                                icon: @image-url("../icons/folder.svg");
-                                has_icon: true;
-                                height: 32px;
-                                clicked => { root.browse_download_dir(); }
-                            }
-
-                            ActionButton {
-                                text: root.file_manager_label;
-                                icon: @image-url("../icons/monitor.svg");
-                                has_icon: true;
-                                height: 32px;
-                                clicked => { root.open_current_download_dir(); }
-                            }
-
-                            ActionButton {
-                                text: "Reset";
-                                subtle: true;
-                                height: 32px;
-                                clicked => { root.reset_download_dir(); }
-                            }
-                        }
-                    }
-                }
-
-                // Preferences & Notifications Card (Clean Toggle Rows!)
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 14px;
-
-                        Text {
-                            text: "Behavior & Notifications";
-                            color: Theme.text_primary;
-                            font-size: 14px;
-                            font-weight: 700;
-                        }
-
-                        // Row 1: Clipboard Monitor
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Clipboard Link Monitor";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-                                Text {
-                                    text: "Automatically detect copied media URLs and show a quick action toast.";
-                                    color: Theme.text_muted;
-                                    font-size: 11.5px;
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleSwitch {
-                                    checked <=> root.clipboard_monitor_enabled;
-                                    toggled(v) => { root.set_clipboard_monitor(v); }
-                                }
-                            }
-                        }
-
-                        Rectangle { height: 1px; background: Theme.divider; }
-
-                        // Row 2: Thumbnail Previews
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Thumbnail Previews";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-                                Text {
-                                    text: "Fetch and display cover art when analyzing links and inside download cards.";
-                                    color: Theme.text_muted;
-                                    font-size: 11.5px;
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleSwitch {
-                                    checked <=> root.thumbnail_previews_enabled;
-                                    toggled(v) => { root.set_thumbnail_previews_enabled(v); }
-                                }
-                            }
-                        }
-
-                        Rectangle { height: 1px; background: Theme.divider; }
-
-                        // Row 3: Desktop Notifications
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Desktop Notifications";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-                                Text {
-                                    text: "Send native OS alerts when downloads finish or encounter errors.";
-                                    color: Theme.text_muted;
-                                    font-size: 11.5px;
-                                }
-                            }
-
-                            HorizontalLayout {
-                                spacing: 10px;
-                                alignment: end;
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    ActionButton {
-                                        text: "Test";
-                                        icon: @image-url("../icons/bell.svg");
-                                        has_icon: true;
-                                        height: 28px;
-                                        clicked => { root.test_notification(); }
-                                    }
-                                }
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    ToggleSwitch {
-                                        checked <=> root.notifications_enabled;
-                                        toggled(v) => { root.set_notifications_enabled(v); }
-                                    }
-                                }
-                            }
-                        }
-
-                        Rectangle { height: 1px; background: Theme.divider; }
-
-                        // Row 4: Notification Sound
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Notification Sound Chime";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-                                Text {
-                                    text: "Play a subtle system sound along with completion alerts.";
-                                    color: Theme.text_muted;
-                                    font-size: 11.5px;
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleSwitch {
-                                    checked <=> root.notification_sound_enabled;
-                                    toggled(v) => { root.set_notification_sound_enabled(v); }
-                                }
-                            }
-                        }
+            // Active Inspector Header
+            Rectangle {
+                height: 32px;
+                background: Theme.panel_header_bg;
+                HorizontalLayout {
+                    padding-left: 14px;
+                    alignment: start;
+                    Text {
+                        text: root.active_section == 0 ? "GENERAL & APPEARANCE" :
+                              root.active_section == 1 ? "MEDIA & FILE HANDLING" :
+                              root.active_section == 2 ? "NETWORK, COOKIES & PROXY" :
+                              root.active_section == 3 ? "SCHEDULER & AUTO-RETRY" :
+                              "CORE ENGINES & MAINTENANCE";
+                        color: Theme.text_secondary;
+                        font-size: 10.5px;
+                        font-weight: 700;
+                        letter-spacing: 0.4px;
+                        vertical-alignment: center;
                     }
                 }
             }
 
-            // =====================================================
-            // SECTION 1: MEDIA & FILES
-            // =====================================================
-            if root.active_section == 1: VerticalLayout {
-                spacing: 14px;
+            Rectangle { height: 1px; background: Theme.divider; }
 
-                // File Naming & Organization Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
+            ScrollView {
+                vertical-stretch: 1;
 
-                    VerticalLayout {
-                        padding: 16px;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 14px;
+                    alignment: start;
+
+                    // =====================================================
+                    // SECTION 0: GENERAL
+                    // =====================================================
+                    if root.active_section == 0: VerticalLayout {
                         spacing: 14px;
 
-                        // Filename Template
+                        // Appearance
                         VerticalLayout {
                             spacing: 8px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "Filename Template";
-                                    color: Theme.text_primary;
-                                    font-size: 14px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Customize output names and subfolders using {title}, {resolution}, {series}, {index}, {date}, {ext}.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
-                            }
+                            Text { text: "Interface Brightness"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
 
                             HorizontalLayout {
                                 spacing: 8px;
 
+                                // System
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    height: 48px;
+                                    border-radius: 4px;
+                                    background: root.theme_mode == 2 ? Theme.accent_soft_bg : (system_touch.has-hover ? Theme.card_hover : Theme.inner_bg);
+                                    border-width: 1px;
+                                    border-color: root.theme_mode == 2 ? Theme.primary_accent : Theme.inner_border;
+
+                                    HorizontalLayout {
+                                        padding-left: 10px; padding-right: 10px; spacing: 8px; alignment: start;
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Image { source: @image-url("../icons/monitor.svg"); width: 15px; height: 15px; colorize: Theme.brand_purple; }
+                                        }
+                                        VerticalLayout {
+                                            alignment: center; spacing: 1px;
+                                            Text { text: "System Auto"; color: Theme.text_primary; font-size: 12px; font-weight: root.theme_mode == 2 ? 700 : 500; }
+                                            Text { text: "Follow OS theme"; color: Theme.text_muted; font-size: 10px; }
+                                        }
+                                    }
+                                    system_touch := TouchArea { mouse-cursor: pointer; clicked => { root.theme_mode = 2; root.set_theme_mode(2); } }
+                                }
+
+                                // Darkest Studio
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    height: 48px;
+                                    border-radius: 4px;
+                                    background: root.theme_mode == 1 ? Theme.accent_soft_bg : (dark_touch.has-hover ? Theme.card_hover : Theme.inner_bg);
+                                    border-width: 1px;
+                                    border-color: root.theme_mode == 1 ? Theme.primary_accent : Theme.inner_border;
+
+                                    HorizontalLayout {
+                                        padding-left: 10px; padding-right: 10px; spacing: 8px; alignment: start;
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Image { source: @image-url("../icons/moon.svg"); width: 15px; height: 15px; colorize: Theme.brand_purple; }
+                                        }
+                                        VerticalLayout {
+                                            alignment: center; spacing: 1px;
+                                            Text { text: "Dark Studio"; color: Theme.text_primary; font-size: 12px; font-weight: root.theme_mode == 1 ? 700 : 500; }
+                                            Text { text: "Neutral charcoal"; color: Theme.text_muted; font-size: 10px; }
+                                        }
+                                    }
+                                    dark_touch := TouchArea { mouse-cursor: pointer; clicked => { root.theme_mode = 1; root.set_theme_mode(1); } }
+                                }
+
+                                // Light Studio
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    height: 48px;
+                                    border-radius: 4px;
+                                    background: root.theme_mode == 0 ? Theme.accent_soft_bg : (light_touch.has-hover ? Theme.card_hover : Theme.inner_bg);
+                                    border-width: 1px;
+                                    border-color: root.theme_mode == 0 ? Theme.primary_accent : Theme.inner_border;
+
+                                    HorizontalLayout {
+                                        padding-left: 10px; padding-right: 10px; spacing: 8px; alignment: start;
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Image { source: @image-url("../icons/sun.svg"); width: 15px; height: 15px; colorize: #e68619; }
+                                        }
+                                        VerticalLayout {
+                                            alignment: center; spacing: 1px;
+                                            Text { text: "Light Studio"; color: Theme.text_primary; font-size: 12px; font-weight: root.theme_mode == 0 ? 700 : 500; }
+                                            Text { text: "Neutral bright gray"; color: Theme.text_muted; font-size: 10px; }
+                                        }
+                                    }
+                                    light_touch := TouchArea { mouse-cursor: pointer; clicked => { root.theme_mode = 0; root.set_theme_mode(0); } }
+                                }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.divider; }
+
+                        // Download Directory
+                        VerticalLayout {
+                            spacing: 7px;
+                            Text { text: "Default Output Directory"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+
+                                Rectangle {
+                                    background: Theme.input_bg;
+                                    border-radius: 4px;
+                                    border-width: 1px;
+                                    border-color: Theme.input_border;
+                                    horizontal-stretch: 1;
+                                    height: 28px;
+                                    HorizontalLayout {
+                                        padding-left: 9px; padding-right: 9px; alignment: start;
+                                        Text { text: root.download_dir_path; color: Theme.text_primary; font-size: 11.5px; vertical-alignment: center; overflow: elide; }
+                                    }
+                                }
+
+                                ActionButton { text: "Browse..."; icon: @image-url("../icons/folder.svg"); has_icon: true; height: 28px; clicked => { root.browse_download_dir(); } }
+                                ActionButton { text: root.file_manager_label; height: 28px; clicked => { root.open_current_download_dir(); } }
+                                ActionButton { text: "Reset"; subtle: true; height: 28px; clicked => { root.reset_download_dir(); } }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.divider; }
+
+                        // Toggles
+                        VerticalLayout {
+                            spacing: 11px;
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Clipboard Link Monitor"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                    Text { text: "Detect copied media links and show a quick ingest notification."; color: Theme.text_muted; font-size: 11px; }
+                                }
+                                VerticalLayout { alignment: center; ToggleSwitch { checked <=> root.clipboard_monitor_enabled; toggled(v) => { root.set_clipboard_monitor(v); } } }
+                            }
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Thumbnail Previews"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                    Text { text: "Fetch cover frames in Source Monitor and Queue items."; color: Theme.text_muted; font-size: 11px; }
+                                }
+                                VerticalLayout { alignment: center; ToggleSwitch { checked <=> root.thumbnail_previews_enabled; toggled(v) => { root.set_thumbnail_previews_enabled(v); } } }
+                            }
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Desktop Notifications"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                    Text { text: "Notify when downloads finish or fail."; color: Theme.text_muted; font-size: 11px; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    VerticalLayout { alignment: center; ActionButton { text: "Test"; icon: @image-url("../icons/bell.svg"); has_icon: true; height: 24px; clicked => { root.test_notification(); } } }
+                                    VerticalLayout { alignment: center; ToggleSwitch { checked <=> root.notifications_enabled; toggled(v) => { root.set_notifications_enabled(v); } } }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Completion Sound Chime"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                    Text { text: "Play an OS chime alongside completion notifications."; color: Theme.text_muted; font-size: 11px; }
+                                }
+                                VerticalLayout { alignment: center; ToggleSwitch { checked <=> root.notification_sound_enabled; toggled(v) => { root.set_notification_sound_enabled(v); } } }
+                            }
+                        }
+                    }
+
+                    // =====================================================
+                    // SECTION 1: MEDIA & FILES
+                    // =====================================================
+                    if root.active_section == 1: VerticalLayout {
+                        spacing: 14px;
+
+                        // Filename Template
+                        VerticalLayout {
+                            spacing: 7px;
+                            Text { text: "Output Naming Template"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                            Text { text: "Variables: {title}, {resolution}, {series}, {index}, {date}, {ext}"; color: Theme.text_muted; font-size: 11px; }
+
+                            HorizontalLayout {
+                                spacing: 6px;
                                 template_input := StyledInput {
                                     horizontal-stretch: 1;
                                     text <=> root.filename_template;
-                                    font_size: 12.5px;
-                                    height: 32px;
+                                    height: 28px;
                                     has_icon: true;
                                     icon: @image-url("../icons/sparkles.svg");
                                     placeholder_text: "{title} [{resolution}].{ext}";
                                     accepted => { root.set_filename_template(self.text); }
                                 }
-
                                 ActionButton {
                                     text: "Save";
                                     icon: @image-url("../icons/check.svg");
                                     has_icon: true;
                                     primary: true;
-                                    height: 32px;
+                                    height: 28px;
                                     clicked => { root.set_filename_template(root.filename_template); }
                                 }
                             }
 
                             HorizontalLayout {
-                                spacing: 6px;
+                                spacing: 5px;
                                 alignment: start;
-
-                                IconChip {
-                                    text: "{title}.{ext}";
-                                    selected: root.filename_template == "{title}.{ext}";
-                                    clicked => {
-                                        root.filename_template = "{title}.{ext}";
-                                        root.set_filename_template(root.filename_template);
-                                    }
-                                }
-                                IconChip {
-                                    text: "{title} [{resolution}].{ext}";
-                                    selected: root.filename_template == "{title} [{resolution}].{ext}";
-                                    clicked => {
-                                        root.filename_template = "{title} [{resolution}].{ext}";
-                                        root.set_filename_template(root.filename_template);
-                                    }
-                                }
-                                IconChip {
-                                    text: "{series}/{index} - {title}.{ext}";
-                                    selected: root.filename_template == "{series}/{index} - {title}.{ext}";
-                                    clicked => {
-                                        root.filename_template = "{series}/{index} - {title}.{ext}";
-                                        root.set_filename_template(root.filename_template);
-                                    }
-                                }
-                                IconChip {
-                                    text: "[{date}] {title}.{ext}";
-                                    selected: root.filename_template == "[{date}] {title}.{ext}";
-                                    clicked => {
-                                        root.filename_template = "[{date}] {title}.{ext}";
-                                        root.set_filename_template(root.filename_template);
-                                    }
-                                }
+                                IconChip { text: "{title}.{ext}"; height: 24px; selected: root.filename_template == "{title}.{ext}"; clicked => { root.filename_template = "{title}.{ext}"; root.set_filename_template(root.filename_template); } }
+                                IconChip { text: "{title} [{resolution}].{ext}"; height: 24px; selected: root.filename_template == "{title} [{resolution}].{ext}"; clicked => { root.filename_template = "{title} [{resolution}].{ext}"; root.set_filename_template(root.filename_template); } }
+                                IconChip { text: "{series}/{index} - {title}.{ext}"; height: 24px; selected: root.filename_template == "{series}/{index} - {title}.{ext}"; clicked => { root.filename_template = "{series}/{index} - {title}.{ext}"; root.set_filename_template(root.filename_template); } }
+                                IconChip { text: "[{date}] {title}.{ext}"; height: 24px; selected: root.filename_template == "[{date}] {title}.{ext}"; clicked => { root.filename_template = "[{date}] {title}.{ext}"; root.set_filename_template(root.filename_template); } }
                             }
                         }
 
                         Rectangle { height: 1px; background: Theme.divider; }
 
-                        // Two-column Asset Org & Conflict Policy
+                        // Asset Org + File Collision
                         HorizontalLayout {
-                            spacing: 14px;
-
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                spacing: 6px;
-
-                                Text {
-                                    text: "Asset & Subtitle Hierarchy";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-
-                                Dropdown {
-                                    icon: @image-url("../icons/folder.svg");
-                                    has_icon: true;
-                                    options: [
-                                        "Dedicated Video Folder",
-                                        "Grouped Subs (Subtitles/Video/)",
-                                        "Flat Subs (Subtitles/)",
-                                    ];
-                                    current_index <=> root.selected_asset_org_mode;
-                                    selected(idx) => { root.set_asset_organization_mode(idx); }
-                                }
-
-                                Text {
-                                    text: root.selected_asset_org_mode == 0 ? "<Video>/ [ Video.mp4 + Subtitles/ + Thumbnails/ ]" :
-                                          (root.selected_asset_org_mode == 1 ? "Video.mp4 + Subtitles/<Video>/" :
-                                           "Video.mp4 + shared Subtitles/");
-                                    color: Theme.text_muted;
-                                    font-size: 11px;
-                                    wrap: word-wrap;
-                                }
-                            }
-
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                spacing: 6px;
-
-                                Text {
-                                    text: "Existing File & Resume Policy";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-
-                                Dropdown {
-                                    icon: @image-url("../icons/refresh.svg");
-                                    has_icon: true;
-                                    options: [
-                                        "Auto-Resume or Rename",
-                                        "Always Auto-Rename (1)",
-                                        "Overwrite",
-                                        "Skip Existing",
-                                    ];
-                                    current_index <=> root.selected_file_conflict_policy;
-                                    selected(idx) => { root.set_file_conflict_policy(idx); }
-                                }
-
-                                Text {
-                                    text: root.selected_file_conflict_policy == 0 ? "Resumes .part files; appends (1) on completed duplicates." :
-                                          (root.selected_file_conflict_policy == 1 ? "Always appends (1), (2) on duplicate names." :
-                                          (root.selected_file_conflict_policy == 2 ? "Replaces existing files and restarts from 0%." :
-                                           "Skips files that already exist on disk."));
-                                    color: Theme.text_muted;
-                                    font-size: 11px;
-                                    wrap: word-wrap;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Default Subtitle Languages Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 10px;
-
-                        HorizontalLayout {
-                            alignment: space-between;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "Default Subtitle Languages";
-                                    color: Theme.text_primary;
-                                    font-size: 14px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Pre-selected languages downloaded whenever subtitles are enabled.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
-                            }
-
-                            Text {
-                                text: root.selected_sub_langs_summary;
-                                color: Theme.brand_purple;
-                                font-size: 12px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-                        }
-
-                        HorizontalLayout {
-                            spacing: 5px;
-                            alignment: start;
-
-                            IconChip { text: "All"; selected: root.sub_lang_all; height: 26px; clicked => { root.toggle_sub_lang(0); } }
-                            IconChip { text: "English"; selected: root.sub_lang_en; height: 26px; clicked => { root.toggle_sub_lang(1); } }
-                            IconChip { text: "Khmer"; selected: root.sub_lang_km; height: 26px; clicked => { root.toggle_sub_lang(2); } }
-                            IconChip { text: "Thai"; selected: root.sub_lang_th; height: 26px; clicked => { root.toggle_sub_lang(3); } }
-                            IconChip { text: "Vietnamese"; selected: root.sub_lang_vi; height: 26px; clicked => { root.toggle_sub_lang(4); } }
-                            IconChip { text: "Indonesian"; selected: root.sub_lang_id; height: 26px; clicked => { root.toggle_sub_lang(5); } }
-                            IconChip { text: "Burmese"; selected: root.sub_lang_my; height: 26px; clicked => { root.toggle_sub_lang(6); } }
-                            IconChip { text: "Chinese"; selected: root.sub_lang_zh; height: 26px; clicked => { root.toggle_sub_lang(7); } }
-                        }
-
-                        HorizontalLayout {
-                            spacing: 5px;
-                            alignment: start;
-
-                            IconChip { text: "Japanese"; selected: root.sub_lang_ja; height: 26px; clicked => { root.toggle_sub_lang(8); } }
-                            IconChip { text: "Korean"; selected: root.sub_lang_ko; height: 26px; clicked => { root.toggle_sub_lang(9); } }
-                            IconChip { text: "Spanish"; selected: root.sub_lang_es; height: 26px; clicked => { root.toggle_sub_lang(10); } }
-                            IconChip { text: "French"; selected: root.sub_lang_fr; height: 26px; clicked => { root.toggle_sub_lang(11); } }
-                            IconChip { text: "German"; selected: root.sub_lang_de; height: 26px; clicked => { root.toggle_sub_lang(12); } }
-                            IconChip { text: "Russian"; selected: root.sub_lang_ru; height: 26px; clicked => { root.toggle_sub_lang(13); } }
-                            IconChip { text: "Portuguese"; selected: root.sub_lang_pt; height: 26px; clicked => { root.toggle_sub_lang(14); } }
-                            IconChip { text: "Arabic"; selected: root.sub_lang_ar; height: 26px; clicked => { root.toggle_sub_lang(15); } }
-                        }
-                    }
-                }
-
-                // Audio Extraction Defaults Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-
-                        VerticalLayout {
-                            spacing: 2px;
-                            Text {
-                                text: "Audio Extraction Defaults";
-                                color: Theme.text_primary;
-                                font-size: 14px;
-                                font-weight: 700;
-                            }
-                            Text {
-                                text: "Preferred output container, bitrate, and metadata tags when extracting audio.";
-                                color: Theme.text_muted;
-                                font-size: 12px;
-                            }
-                        }
-
-                        HorizontalLayout {
-                            spacing: 14px;
-
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                spacing: 6px;
-                                Text {
-                                    text: "Default Audio Container";
-                                    color: Theme.text_secondary;
-                                    font-size: 12px;
-                                    font-weight: 600;
-                                }
-                                Dropdown {
-                                    icon: @image-url("../icons/music.svg");
-                                    has_icon: true;
-                                    options: [
-                                        "MP3 (Universal)",
-                                        "M4A (AAC / Apple)",
-                                        "FLAC (Lossless)",
-                                        "WAV",
-                                        "OPUS",
-                                    ];
-                                    current_index <=> root.default_audio_format_index;
-                                    selected(idx) => { root.set_default_audio_format(idx); }
-                                }
-                            }
-
-                            if root.default_audio_format_index != 2 && root.default_audio_format_index != 3: VerticalLayout {
-                                horizontal-stretch: 1;
-                                spacing: 6px;
-                                Text {
-                                    text: "Default Bitrate";
-                                    color: Theme.text_secondary;
-                                    font-size: 12px;
-                                    font-weight: 600;
-                                }
-                                Dropdown {
-                                    options: [
-                                        "320 kbps (Extreme)",
-                                        "256 kbps (High)",
-                                        "192 kbps (Standard)",
-                                        "128 kbps (Compact)",
-                                    ];
-                                    current_index <=> root.default_audio_bitrate_index;
-                                    selected(idx) => { root.set_default_audio_bitrate(idx); }
-                                }
-                            }
-                        }
-
-                        Rectangle { height: 1px; background: Theme.divider; }
-
-                        HorizontalLayout {
-                            alignment: space-between;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "Embed Cover Art & ID3 Metadata";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-                                Text {
-                                    text: "Attach video thumbnail as album artwork and populate artist/title tags.";
-                                    color: Theme.text_muted;
-                                    font-size: 11.5px;
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleSwitch {
-                                    checked <=> root.default_embed_audio_metadata;
-                                    toggled(v) => { root.set_embed_audio_metadata(v); }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // =====================================================
-            // SECTION 2: NETWORK
-            // =====================================================
-            if root.active_section == 2: VerticalLayout {
-                spacing: 14px;
-
-                // Speed & Concurrency Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 14px;
-
-                        // Bandwidth Limiter
-                        HorizontalLayout {
-                            alignment: space-between;
                             spacing: 12px;
 
                             VerticalLayout {
-                                spacing: 2px;
                                 horizontal-stretch: 1;
-                                Text {
-                                    text: "Bandwidth Speed Limit";
-                                    color: Theme.text_primary;
-                                    font-size: 13.5px;
-                                    font-weight: 700;
+                                spacing: 5px;
+                                Text { text: "Asset & Subtitle Hierarchy"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                Dropdown {
+                                    icon: @image-url("../icons/folder.svg");
+                                    has_icon: true;
+                                    options: ["Dedicated Video Folder", "Grouped Subs (Subtitles/Video/)", "Flat Subs (Subtitles/)"];
+                                    current_index <=> root.selected_asset_org_mode;
+                                    selected(idx) => { root.set_asset_organization_mode(idx); }
                                 }
                                 Text {
-                                    text: "Cap maximum download throughput to keep your connection responsive.";
+                                    text: root.selected_asset_org_mode == 0 ? "<Video>/ [ Video + Subtitles/ + Thumbnails/ ]" :
+                                          (root.selected_asset_org_mode == 1 ? "Video.mp4 + Subtitles/<Video>/" : "Video.mp4 + shared Subtitles/");
                                     color: Theme.text_muted;
-                                    font-size: 12px;
+                                    font-size: 10.5px;
+                                    wrap: word-wrap;
                                 }
                             }
 
                             VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 5px;
+                                Text { text: "File Collision & Resume"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                Dropdown {
+                                    icon: @image-url("../icons/refresh.svg");
+                                    has_icon: true;
+                                    options: ["Auto-Resume or Rename", "Always Auto-Rename (1)", "Overwrite", "Skip Existing"];
+                                    current_index <=> root.selected_file_conflict_policy;
+                                    selected(idx) => { root.set_file_conflict_policy(idx); }
+                                }
+                                Text {
+                                    text: root.selected_file_conflict_policy == 0 ? "Resumes .part files; renames completed duplicates." :
+                                          (root.selected_file_conflict_policy == 1 ? "Always appends (1), (2) on duplicates." :
+                                          (root.selected_file_conflict_policy == 2 ? "Overwrites existing files from 0%." : "Skips files already on disk."));
+                                    color: Theme.text_muted;
+                                    font-size: 10.5px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.divider; }
+
+                        // Subtitle Languages
+                        VerticalLayout {
+                            spacing: 7px;
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                Text { text: "Default Subtitle Languages"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                Text { text: root.selected_sub_langs_summary; color: Theme.brand_purple; font-size: 11px; font-weight: 600; overflow: elide; }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 4px; alignment: start;
+                                IconChip { text: "All"; height: 23px; selected: root.sub_lang_all; clicked => { root.toggle_sub_lang(0); } }
+                                IconChip { text: "English"; height: 23px; selected: root.sub_lang_en; clicked => { root.toggle_sub_lang(1); } }
+                                IconChip { text: "Khmer"; height: 23px; selected: root.sub_lang_km; clicked => { root.toggle_sub_lang(2); } }
+                                IconChip { text: "Thai"; height: 23px; selected: root.sub_lang_th; clicked => { root.toggle_sub_lang(3); } }
+                                IconChip { text: "Vietnamese"; height: 23px; selected: root.sub_lang_vi; clicked => { root.toggle_sub_lang(4); } }
+                                IconChip { text: "Indonesian"; height: 23px; selected: root.sub_lang_id; clicked => { root.toggle_sub_lang(5); } }
+                                IconChip { text: "Burmese"; height: 23px; selected: root.sub_lang_my; clicked => { root.toggle_sub_lang(6); } }
+                                IconChip { text: "Chinese"; height: 23px; selected: root.sub_lang_zh; clicked => { root.toggle_sub_lang(7); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px; alignment: start;
+                                IconChip { text: "Japanese"; height: 23px; selected: root.sub_lang_ja; clicked => { root.toggle_sub_lang(8); } }
+                                IconChip { text: "Korean"; height: 23px; selected: root.sub_lang_ko; clicked => { root.toggle_sub_lang(9); } }
+                                IconChip { text: "Spanish"; height: 23px; selected: root.sub_lang_es; clicked => { root.toggle_sub_lang(10); } }
+                                IconChip { text: "French"; height: 23px; selected: root.sub_lang_fr; clicked => { root.toggle_sub_lang(11); } }
+                                IconChip { text: "German"; height: 23px; selected: root.sub_lang_de; clicked => { root.toggle_sub_lang(12); } }
+                                IconChip { text: "Russian"; height: 23px; selected: root.sub_lang_ru; clicked => { root.toggle_sub_lang(13); } }
+                                IconChip { text: "Portuguese"; height: 23px; selected: root.sub_lang_pt; clicked => { root.toggle_sub_lang(14); } }
+                                IconChip { text: "Arabic"; height: 23px; selected: root.sub_lang_ar; clicked => { root.toggle_sub_lang(15); } }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.divider; }
+
+                        // Audio Extraction Defaults
+                        VerticalLayout {
+                            spacing: 9px;
+                            Text { text: "Audio Encoder Defaults"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                VerticalLayout {
+                                    horizontal-stretch: 1; spacing: 4px;
+                                    Text { text: "Container"; color: Theme.text_secondary; font-size: 11px; font-weight: 600; }
+                                    Dropdown {
+                                        icon: @image-url("../icons/music.svg");
+                                        has_icon: true;
+                                        options: ["MP3 (Universal)", "M4A (AAC / Apple)", "FLAC (Lossless)", "WAV", "OPUS"];
+                                        current_index <=> root.default_audio_format_index;
+                                        selected(idx) => { root.set_default_audio_format(idx); }
+                                    }
+                                }
+                                if root.default_audio_format_index != 2 && root.default_audio_format_index != 3: VerticalLayout {
+                                    horizontal-stretch: 1; spacing: 4px;
+                                    Text { text: "Bitrate"; color: Theme.text_secondary; font-size: 11px; font-weight: 600; }
+                                    Dropdown {
+                                        options: ["320 kbps (Extreme)", "256 kbps (High)", "192 kbps (Standard)", "128 kbps (Compact)"];
+                                        current_index <=> root.default_audio_bitrate_index;
+                                        selected(idx) => { root.set_default_audio_bitrate(idx); }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                Text { text: "Embed cover art & ID3 metadata tags"; color: Theme.text_secondary; font-size: 11.5px; vertical-alignment: center; }
+                                ToggleSwitch { checked <=> root.default_embed_audio_metadata; toggled(v) => { root.set_embed_audio_metadata(v); } }
+                            }
+                        }
+                    }
+
+                    // =====================================================
+                    // SECTION 2: NETWORK & PROXY
+                    // =====================================================
+                    if root.active_section == 2: VerticalLayout {
+                        spacing: 14px;
+
+                        // Speed Limit
+                        HorizontalLayout {
+                            alignment: space-between;
+                            VerticalLayout {
+                                spacing: 1px;
+                                Text { text: "Bandwidth Speed Limit"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                Text { text: "Cap maximum throughput across active transfers."; color: Theme.text_muted; font-size: 11px; }
+                            }
+                            VerticalLayout {
                                 alignment: center;
                                 Dropdown {
-                                    width: 170px;
+                                    width: 156px;
                                     icon: @image-url("../icons/bolt.svg");
                                     has_icon: true;
                                     options: ["No Limit", "2 MB/s", "5 MB/s", "10 MB/s", "20 MB/s"];
@@ -1110,627 +633,244 @@ export component SettingsTab inherits VerticalLayout {
 
                         Rectangle { height: 1px; background: Theme.divider; }
 
-                        // Queue Workers
+                        // Concurrency
                         VerticalLayout {
-                            spacing: 8px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "Concurrent Queue Workers";
-                                    color: Theme.text_primary;
-                                    font-size: 13.5px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Maximum number of downloads processed simultaneously.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
+                            spacing: 7px;
+                            Text { text: "Concurrent Queue Workers"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                            HorizontalLayout {
+                                spacing: 5px; alignment: start;
+                                IconChip { text: "1 Sequential"; selected: root.selected_concurrency == 1; clicked => { root.selected_concurrency = 1; root.set_max_concurrency(1); } }
+                                IconChip { text: "2 Parallel"; selected: root.selected_concurrency == 2; clicked => { root.selected_concurrency = 2; root.set_max_concurrency(2); } }
+                                IconChip { text: "3 Parallel (Rec.)"; selected: root.selected_concurrency == 3; clicked => { root.selected_concurrency = 3; root.set_max_concurrency(3); } }
+                                IconChip { text: "5 Parallel"; selected: root.selected_concurrency == 5; clicked => { root.selected_concurrency = 5; root.set_max_concurrency(5); } }
                             }
+                        }
 
+                        // Parallel Fragments
+                        VerticalLayout {
+                            spacing: 7px;
+                            Text { text: "Parallel HLS/DASH Segments per Video"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                            HorizontalLayout {
+                                spacing: 5px; alignment: start;
+                                IconChip { text: "1 Safe"; selected: root.selected_concurrent_fragments == 1; clicked => { root.selected_concurrent_fragments = 1; root.set_concurrent_fragments(1); } }
+                                IconChip { text: "2 Segments"; selected: root.selected_concurrent_fragments == 2; clicked => { root.selected_concurrent_fragments = 2; root.set_concurrent_fragments(2); } }
+                                IconChip { text: "4 Segments (Rec.)"; selected: root.selected_concurrent_fragments == 4; clicked => { root.selected_concurrent_fragments = 4; root.set_concurrent_fragments(4); } }
+                                IconChip { text: "8 Segments (Max)"; selected: root.selected_concurrent_fragments == 8; clicked => { root.selected_concurrent_fragments = 8; root.set_concurrent_fragments(8); } }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.divider; }
+
+                        // Browser Cookies
+                        HorizontalLayout {
+                            alignment: space-between;
+                            VerticalLayout {
+                                spacing: 1px;
+                                Text { text: "Browser Account Cookies"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                Text { text: "Use browser login for member-only or age-restricted streams."; color: Theme.text_muted; font-size: 11px; }
+                            }
                             HorizontalLayout {
                                 spacing: 6px;
-                                alignment: start;
-
-                                IconChip {
-                                    text: "1 (Sequential)";
-                                    selected: root.selected_concurrency == 1;
-                                    clicked => { root.selected_concurrency = 1; root.set_max_concurrency(1); }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Dropdown {
+                                        width: 146px;
+                                        options: ["Guest (Off)", "Chrome", "Firefox", "Safari", "Brave", "Edge"];
+                                        current_index <=> root.selected_cookies_browser_index;
+                                        selected(idx) => { root.set_cookies_browser(idx); }
+                                    }
                                 }
-                                IconChip {
-                                    text: "2 Parallel";
-                                    selected: root.selected_concurrency == 2;
-                                    clicked => { root.selected_concurrency = 2; root.set_max_concurrency(2); }
-                                }
-                                IconChip {
-                                    text: "3 Parallel (Recommended)";
-                                    selected: root.selected_concurrency == 3;
-                                    clicked => { root.selected_concurrency = 3; root.set_max_concurrency(3); }
-                                }
-                                IconChip {
-                                    text: "5 Parallel (Fast)";
-                                    selected: root.selected_concurrency == 5;
-                                    clicked => { root.selected_concurrency = 5; root.set_max_concurrency(5); }
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton { text: "Reset Cache"; height: 28px; clicked => { root.clear_cache(); } }
                                 }
                             }
                         }
 
                         Rectangle { height: 1px; background: Theme.divider; }
 
-                        // Parallel Fragments
+                        // Custom Proxy
                         VerticalLayout {
-                            spacing: 8px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "Parallel Fragments per Video";
-                                    color: Theme.text_primary;
-                                    font-size: 13.5px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Simultaneous HLS/DASH segments downloaded per video stream.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
-                            }
+                            spacing: 9px;
 
                             HorizontalLayout {
-                                spacing: 6px;
-                                alignment: start;
-
-                                IconChip {
-                                    text: "1 (Safe)";
-                                    selected: root.selected_concurrent_fragments == 1;
-                                    clicked => { root.selected_concurrent_fragments = 1; root.set_concurrent_fragments(1); }
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Custom Network Proxy"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                    Text { text: "Route extraction and downloads via HTTP, HTTPS, or SOCKS5."; color: Theme.text_muted; font-size: 11px; }
                                 }
-                                IconChip {
-                                    text: "2 Segments";
-                                    selected: root.selected_concurrent_fragments == 2;
-                                    clicked => { root.selected_concurrent_fragments = 2; root.set_concurrent_fragments(2); }
-                                }
-                                IconChip {
-                                    text: "4 Segments (Recommended)";
-                                    selected: root.selected_concurrent_fragments == 4;
-                                    clicked => { root.selected_concurrent_fragments = 4; root.set_concurrent_fragments(4); }
-                                }
-                                IconChip {
-                                    text: "8 Segments (Max)";
-                                    selected: root.selected_concurrent_fragments == 8;
-                                    clicked => { root.selected_concurrent_fragments = 8; root.set_concurrent_fragments(8); }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Browser Cookies Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Browser Account Cookies";
-                                    color: Theme.text_primary;
-                                    font-size: 14px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Inherit login cookies from your browser for member-only or age-restricted videos.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
+                                VerticalLayout { alignment: center; ToggleSwitch { checked <=> root.proxy_enabled; toggled(v) => { root.set_proxy(v, v ? root.proxy_url_input : ""); } } }
                             }
 
-                            VerticalLayout {
-                                alignment: center;
-                                Dropdown {
-                                    width: 180px;
-                                    options: ["Guest (Off)", "Chrome", "Firefox", "Safari", "Brave", "Edge"];
-                                    current_index <=> root.selected_cookies_browser_index;
-                                    selected(idx) => { root.set_cookies_browser(idx); }
-                                }
-                            }
-                        }
-
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            Text {
-                                text: root.selected_cookies_browser_index == 0
-                                    ? "Using public guest access (recommended for standard videos)."
-                                    : "Inheriting authenticated session cookies from selected browser.";
-                                color: Theme.text_muted;
-                                font-size: 11.5px;
-                                vertical-alignment: center;
-                            }
-
-                            ActionButton {
-                                text: "Reset Login Cache";
-                                icon: @image-url("../icons/broom.svg");
-                                has_icon: true;
-                                height: 28px;
-                                clicked => { root.clear_cache(); }
-                            }
-                        }
-                    }
-                }
-
-                // Custom Proxy Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Custom Proxy";
-                                    color: Theme.text_primary;
-                                    font-size: 14px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Route metadata extraction and downloads through an HTTP, HTTPS, or SOCKS5 proxy.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleSwitch {
-                                    checked <=> root.proxy_enabled;
-                                    toggled(v) => { root.set_proxy(v, v ? root.proxy_url_input : ""); }
-                                }
-                            }
-                        }
-
-                        if root.proxy_enabled: VerticalLayout {
-                            spacing: 10px;
-
-                            HorizontalLayout {
-                                spacing: 8px;
-
-                                proxy_input := StyledInput {
-                                    horizontal-stretch: 1;
-                                    text <=> root.proxy_url_input;
-                                    placeholder_text: "http://127.0.0.1:7890 or socks5://127.0.0.1:1080";
-                                    has_icon: true;
-                                    icon: @image-url("../icons/link.svg");
-                                    font_size: 12.5px;
-                                    height: 32px;
-                                    accepted => { root.set_proxy(true, self.text); }
-                                }
-
-                                ActionButton {
-                                    text: root.is_testing_proxy ? "Testing..." : "Test";
-                                    icon: @image-url("../icons/refresh.svg");
-                                    has_icon: true;
-                                    loading: root.is_testing_proxy;
-                                    enabled: !root.is_testing_proxy && root.proxy_url_input != "";
-                                    height: 32px;
-                                    clicked => { root.test_proxy(root.proxy_url_input); }
-                                }
-
-                                ActionButton {
-                                    text: "Save";
-                                    icon: @image-url("../icons/check.svg");
-                                    has_icon: true;
-                                    primary: true;
-                                    height: 32px;
-                                    clicked => { root.set_proxy(true, root.proxy_url_input); }
-                                }
-                            }
-
-                            HorizontalLayout {
-                                spacing: 6px;
-                                alignment: start;
-
-                                IconChip {
-                                    text: "Clash :7890";
-                                    selected: root.proxy_url_input == "http://127.0.0.1:7890";
-                                    clicked => {
-                                        root.proxy_url_input = "http://127.0.0.1:7890";
-                                        root.set_proxy(true, root.proxy_url_input);
-                                    }
-                                }
-                                IconChip {
-                                    text: "SOCKS5 :1080";
-                                    selected: root.proxy_url_input == "socks5://127.0.0.1:1080";
-                                    clicked => {
-                                        root.proxy_url_input = "socks5://127.0.0.1:1080";
-                                        root.set_proxy(true, root.proxy_url_input);
-                                    }
-                                }
-                                IconChip {
-                                    text: "V2Ray :10808";
-                                    selected: root.proxy_url_input == "http://127.0.0.1:10808";
-                                    clicked => {
-                                        root.proxy_url_input = "http://127.0.0.1:10808";
-                                        root.set_proxy(true, root.proxy_url_input);
-                                    }
-                                }
-                                IconChip {
-                                    text: "WARP :40000";
-                                    selected: root.proxy_url_input == "socks5://127.0.0.1:40000";
-                                    clicked => {
-                                        root.proxy_url_input = "socks5://127.0.0.1:40000";
-                                        root.set_proxy(true, root.proxy_url_input);
-                                    }
-                                }
-                            }
-                        }
-
-                        if root.proxy_status_message != "": Rectangle {
-                            background: root.proxy_is_connected ? Theme.success_bg : Theme.error_bg;
-                            border-radius: 7px;
-                            border-width: 1px;
-                            border-color: root.proxy_is_connected ? Theme.success_border : Theme.error_border;
-                            height: 30px;
-
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                alignment: start;
+                            if root.proxy_enabled: VerticalLayout {
                                 spacing: 7px;
 
-                                VerticalLayout {
-                                    alignment: center;
-                                    Rectangle {
-                                        width: 6px;
-                                        height: 6px;
-                                        border-radius: 3px;
-                                        background: root.proxy_is_connected ? Theme.success_text : Theme.error_text;
-                                    }
-                                }
-
-                                Text {
-                                    text: root.proxy_status_message;
-                                    color: root.proxy_is_connected ? Theme.success_text : Theme.error_text;
-                                    font-size: 11.5px;
-                                    font-weight: 500;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // =====================================================
-            // SECTION 3: AUTOMATION
-            // =====================================================
-            if root.active_section == 3: VerticalLayout {
-                spacing: 14px;
-
-                // Off-Peak Scheduler Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-
-                        HorizontalLayout {
-                            alignment: space-between;
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Off-Peak Download Window";
-                                    color: Theme.text_primary;
-                                    font-size: 14px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Hold queued jobs until scheduled nighttime hours to preserve daytime bandwidth.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleSwitch {
-                                    checked <=> root.scheduler_enabled;
-                                    toggled(v) => { root.set_scheduler_enabled(v); }
-                                }
-                            }
-                        }
-
-                        if root.scheduler_enabled: VerticalLayout {
-                            spacing: 12px;
-
-                            Rectangle { height: 1px; background: Theme.divider; }
-
-                            VerticalLayout {
-                                spacing: 6px;
-                                Text {
-                                    text: "Start Hour";
-                                    color: Theme.text_secondary;
-                                    font-size: 11.5px;
-                                    font-weight: 600;
-                                }
                                 HorizontalLayout {
                                     spacing: 6px;
-                                    alignment: start;
-                                    IconChip {
-                                        text: "00:00";
-                                        selected: root.scheduler_start_hour == 0;
-                                        clicked => { root.scheduler_start_hour = 0; root.set_scheduler_start_time(0, root.scheduler_start_minute); }
+                                    proxy_input := StyledInput {
+                                        horizontal-stretch: 1;
+                                        text <=> root.proxy_url_input;
+                                        placeholder_text: "http://127.0.0.1:7890 or socks5://127.0.0.1:1080";
+                                        has_icon: true;
+                                        icon: @image-url("../icons/link.svg");
+                                        height: 28px;
+                                        accepted => { root.set_proxy(true, self.text); }
                                     }
-                                    IconChip {
-                                        text: "01:00 AM";
-                                        selected: root.scheduler_start_hour == 1;
-                                        clicked => { root.scheduler_start_hour = 1; root.set_scheduler_start_time(1, root.scheduler_start_minute); }
-                                    }
-                                    IconChip {
-                                        text: "02:00 AM (Recommended)";
-                                        selected: root.scheduler_start_hour == 2;
-                                        clicked => { root.scheduler_start_hour = 2; root.set_scheduler_start_time(2, root.scheduler_start_minute); }
-                                    }
-                                    IconChip {
-                                        text: "03:00 AM";
-                                        selected: root.scheduler_start_hour == 3;
-                                        clicked => { root.scheduler_start_hour = 3; root.set_scheduler_start_time(3, root.scheduler_start_minute); }
-                                    }
+                                    ActionButton { text: root.is_testing_proxy ? "Testing..." : "Test"; loading: root.is_testing_proxy; enabled: !root.is_testing_proxy && root.proxy_url_input != ""; height: 28px; clicked => { root.test_proxy(root.proxy_url_input); } }
+                                    ActionButton { text: "Save"; primary: true; height: 28px; clicked => { root.set_proxy(true, root.proxy_url_input); } }
                                 }
-                            }
 
-                            VerticalLayout {
-                                spacing: 6px;
-                                Text {
-                                    text: "End Hour";
-                                    color: Theme.text_secondary;
-                                    font-size: 11.5px;
-                                    font-weight: 600;
-                                }
                                 HorizontalLayout {
-                                    spacing: 6px;
-                                    alignment: start;
-                                    IconChip {
-                                        text: "05:00 AM";
-                                        selected: root.scheduler_end_hour == 5;
-                                        clicked => { root.scheduler_end_hour = 5; root.set_scheduler_end_time(5, root.scheduler_end_minute); }
-                                    }
-                                    IconChip {
-                                        text: "06:00 AM";
-                                        selected: root.scheduler_end_hour == 6;
-                                        clicked => { root.scheduler_end_hour = 6; root.set_scheduler_end_time(6, root.scheduler_end_minute); }
-                                    }
-                                    IconChip {
-                                        text: "07:00 AM (Recommended)";
-                                        selected: root.scheduler_end_hour == 7;
-                                        clicked => { root.scheduler_end_hour = 7; root.set_scheduler_end_time(7, root.scheduler_end_minute); }
-                                    }
-                                    IconChip {
-                                        text: "08:00 AM";
-                                        selected: root.scheduler_end_hour == 8;
-                                        clicked => { root.scheduler_end_hour = 8; root.set_scheduler_end_time(8, root.scheduler_end_minute); }
-                                    }
+                                    spacing: 5px; alignment: start;
+                                    IconChip { text: "Clash :7890"; height: 24px; selected: root.proxy_url_input == "http://127.0.0.1:7890"; clicked => { root.proxy_url_input = "http://127.0.0.1:7890"; root.set_proxy(true, root.proxy_url_input); } }
+                                    IconChip { text: "SOCKS5 :1080"; height: 24px; selected: root.proxy_url_input == "socks5://127.0.0.1:1080"; clicked => { root.proxy_url_input = "socks5://127.0.0.1:1080"; root.set_proxy(true, root.proxy_url_input); } }
+                                    IconChip { text: "V2Ray :10808"; height: 24px; selected: root.proxy_url_input == "http://127.0.0.1:10808"; clicked => { root.proxy_url_input = "http://127.0.0.1:10808"; root.set_proxy(true, root.proxy_url_input); } }
+                                    IconChip { text: "WARP :40000"; height: 24px; selected: root.proxy_url_input == "socks5://127.0.0.1:40000"; clicked => { root.proxy_url_input = "socks5://127.0.0.1:40000"; root.set_proxy(true, root.proxy_url_input); } }
                                 }
                             }
 
-                            Rectangle {
-                                background: Theme.accent_soft_bg;
-                                border-radius: 7px;
+                            if root.proxy_status_message != "": Rectangle {
+                                background: root.proxy_is_connected ? Theme.success_bg : Theme.error_bg;
+                                border-radius: 4px;
                                 border-width: 1px;
-                                border-color: Theme.accent_soft_border;
-                                height: 30px;
-
+                                border-color: root.proxy_is_connected ? Theme.success_border : Theme.error_border;
+                                height: 28px;
                                 HorizontalLayout {
-                                    padding-left: 10px;
-                                    padding-right: 10px;
-                                    spacing: 7px;
-                                    alignment: start;
+                                    padding-left: 9px; padding-right: 9px; spacing: 6px; alignment: start;
+                                    VerticalLayout { alignment: center; Rectangle { width: 6px; height: 6px; border-radius: 3px; background: root.proxy_is_connected ? Theme.success_text : Theme.error_text; } }
+                                    Text { text: root.proxy_status_message; color: root.proxy_is_connected ? Theme.success_text : Theme.error_text; font-size: 11px; vertical-alignment: center; }
+                                }
+                            }
+                        }
+                    }
 
-                                    VerticalLayout {
-                                        alignment: center;
-                                        Image {
-                                            source: @image-url("../icons/moon.svg");
-                                            width: 13px;
-                                            height: 13px;
-                                            colorize: Theme.brand_purple;
-                                        }
+                    // =====================================================
+                    // SECTION 3: AUTOMATION
+                    // =====================================================
+                    if root.active_section == 3: VerticalLayout {
+                        spacing: 14px;
+
+                        // Off-Peak Scheduler
+                        VerticalLayout {
+                            spacing: 9px;
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Off-Peak Download Window"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                    Text { text: "Hold queued downloads until scheduled off-peak hours."; color: Theme.text_muted; font-size: 11px; }
+                                }
+                                VerticalLayout { alignment: center; ToggleSwitch { checked <=> root.scheduler_enabled; toggled(v) => { root.set_scheduler_enabled(v); } } }
+                            }
+
+                            if root.scheduler_enabled: VerticalLayout {
+                                spacing: 9px;
+
+                                VerticalLayout {
+                                    spacing: 5px;
+                                    Text { text: "Start Hour"; color: Theme.text_secondary; font-size: 11px; font-weight: 600; }
+                                    HorizontalLayout {
+                                        spacing: 5px; alignment: start;
+                                        IconChip { text: "00:00"; selected: root.scheduler_start_hour == 0; clicked => { root.scheduler_start_hour = 0; root.set_scheduler_start_time(0, root.scheduler_start_minute); } }
+                                        IconChip { text: "01:00 AM"; selected: root.scheduler_start_hour == 1; clicked => { root.scheduler_start_hour = 1; root.set_scheduler_start_time(1, root.scheduler_start_minute); } }
+                                        IconChip { text: "02:00 AM (Rec.)"; selected: root.scheduler_start_hour == 2; clicked => { root.scheduler_start_hour = 2; root.set_scheduler_start_time(2, root.scheduler_start_minute); } }
+                                        IconChip { text: "03:00 AM"; selected: root.scheduler_start_hour == 3; clicked => { root.scheduler_start_hour = 3; root.set_scheduler_start_time(3, root.scheduler_start_minute); } }
                                     }
-                                    Text {
-                                        text: root.scheduler_window_status;
-                                        color: Theme.chip_text;
-                                        font-size: 11.5px;
-                                        font-weight: 600;
-                                        vertical-alignment: center;
+                                }
+
+                                VerticalLayout {
+                                    spacing: 5px;
+                                    Text { text: "End Hour"; color: Theme.text_secondary; font-size: 11px; font-weight: 600; }
+                                    HorizontalLayout {
+                                        spacing: 5px; alignment: start;
+                                        IconChip { text: "05:00 AM"; selected: root.scheduler_end_hour == 5; clicked => { root.scheduler_end_hour = 5; root.set_scheduler_end_time(5, root.scheduler_end_minute); } }
+                                        IconChip { text: "06:00 AM"; selected: root.scheduler_end_hour == 6; clicked => { root.scheduler_end_hour = 6; root.set_scheduler_end_time(6, root.scheduler_end_minute); } }
+                                        IconChip { text: "07:00 AM (Rec.)"; selected: root.scheduler_end_hour == 7; clicked => { root.scheduler_end_hour = 7; root.set_scheduler_end_time(7, root.scheduler_end_minute); } }
+                                        IconChip { text: "08:00 AM"; selected: root.scheduler_end_hour == 8; clicked => { root.scheduler_end_hour = 8; root.set_scheduler_end_time(8, root.scheduler_end_minute); } }
+                                    }
+                                }
+
+                                Rectangle {
+                                    background: Theme.accent_soft_bg;
+                                    border-radius: 4px;
+                                    border-width: 1px;
+                                    border-color: Theme.accent_soft_border;
+                                    height: 28px;
+                                    HorizontalLayout {
+                                        padding-left: 9px; padding-right: 9px; spacing: 6px; alignment: start;
+                                        VerticalLayout { alignment: center; Image { source: @image-url("../icons/moon.svg"); width: 12px; height: 12px; colorize: Theme.brand_purple; } }
+                                        Text { text: root.scheduler_window_status; color: Theme.chip_text; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle { height: 1px; background: Theme.divider; }
+
+                        // Auto-Retry
+                        VerticalLayout {
+                            spacing: 9px;
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Auto-Retry Failed Downloads"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                    Text { text: "Automatically recover from transient drops and timeouts."; color: Theme.text_muted; font-size: 11px; }
+                                }
+                                VerticalLayout { alignment: center; ToggleSwitch { checked <=> root.auto_retry_enabled; toggled(v) => { root.set_auto_retry_enabled(v); } } }
+                            }
+
+                            if root.auto_retry_enabled: VerticalLayout {
+                                spacing: 9px;
+
+                                VerticalLayout {
+                                    spacing: 5px;
+                                    Text { text: "Retry Delay"; color: Theme.text_secondary; font-size: 11px; font-weight: 600; }
+                                    HorizontalLayout {
+                                        spacing: 5px; alignment: start;
+                                        IconChip { text: "30s"; selected: root.auto_retry_interval_index == 0; clicked => { root.auto_retry_interval_index = 0; root.set_auto_retry_interval(0); } }
+                                        IconChip { text: "1 Min (Default)"; selected: root.auto_retry_interval_index == 1; clicked => { root.auto_retry_interval_index = 1; root.set_auto_retry_interval(1); } }
+                                        IconChip { text: "2 Min"; selected: root.auto_retry_interval_index == 2; clicked => { root.auto_retry_interval_index = 2; root.set_auto_retry_interval(2); } }
+                                        IconChip { text: "5 Min"; selected: root.auto_retry_interval_index == 3; clicked => { root.auto_retry_interval_index = 3; root.set_auto_retry_interval(3); } }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    spacing: 5px;
+                                    Text { text: "Maximum Attempts"; color: Theme.text_secondary; font-size: 11px; font-weight: 600; }
+                                    HorizontalLayout {
+                                        spacing: 5px; alignment: start;
+                                        IconChip { text: "3 Attempts"; selected: root.auto_retry_max_index == 0; clicked => { root.auto_retry_max_index = 0; root.set_auto_retry_max(0); } }
+                                        IconChip { text: "5 Attempts"; selected: root.auto_retry_max_index == 1; clicked => { root.auto_retry_max_index = 1; root.set_auto_retry_max(1); } }
+                                        IconChip { text: "10 Attempts"; selected: root.auto_retry_max_index == 2; clicked => { root.auto_retry_max_index = 2; root.set_auto_retry_max(2); } }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                // Auto-Retry Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
+                    // =====================================================
+                    // SECTION 4: ENGINES & CACHE
+                    // =====================================================
+                    if root.active_section == 4: VerticalLayout {
                         spacing: 12px;
 
                         HorizontalLayout {
                             alignment: space-between;
-                            spacing: 12px;
-
                             VerticalLayout {
-                                spacing: 2px;
-                                horizontal-stretch: 1;
-                                Text {
-                                    text: "Auto-Retry Failed Downloads";
-                                    color: Theme.text_primary;
-                                    font-size: 14px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Automatically re-attempt failed transfers after temporary network drops or timeouts.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
+                                spacing: 1px;
+                                Text { text: "Core Media Binaries"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                Text { text: "Standalone yt-dlp resolver and FFmpeg muxer."; color: Theme.text_muted; font-size: 11px; }
                             }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleSwitch {
-                                    checked <=> root.auto_retry_enabled;
-                                    toggled(v) => { root.set_auto_retry_enabled(v); }
-                                }
-                            }
-                        }
-
-                        if root.auto_retry_enabled: VerticalLayout {
-                            spacing: 12px;
-
-                            Rectangle { height: 1px; background: Theme.divider; }
-
-                            VerticalLayout {
-                                spacing: 6px;
-                                Text {
-                                    text: "Retry Delay";
-                                    color: Theme.text_secondary;
-                                    font-size: 11.5px;
-                                    font-weight: 600;
-                                }
-                                HorizontalLayout {
-                                    spacing: 6px;
-                                    alignment: start;
-                                    IconChip {
-                                        text: "30s";
-                                        selected: root.auto_retry_interval_index == 0;
-                                        clicked => { root.auto_retry_interval_index = 0; root.set_auto_retry_interval(0); }
-                                    }
-                                    IconChip {
-                                        text: "1 Minute (Default)";
-                                        selected: root.auto_retry_interval_index == 1;
-                                        clicked => { root.auto_retry_interval_index = 1; root.set_auto_retry_interval(1); }
-                                    }
-                                    IconChip {
-                                        text: "2 Minutes";
-                                        selected: root.auto_retry_interval_index == 2;
-                                        clicked => { root.auto_retry_interval_index = 2; root.set_auto_retry_interval(2); }
-                                    }
-                                    IconChip {
-                                        text: "5 Minutes";
-                                        selected: root.auto_retry_interval_index == 3;
-                                        clicked => { root.auto_retry_interval_index = 3; root.set_auto_retry_interval(3); }
-                                    }
-                                }
-                            }
-
-                            VerticalLayout {
-                                spacing: 6px;
-                                Text {
-                                    text: "Maximum Attempts";
-                                    color: Theme.text_secondary;
-                                    font-size: 11.5px;
-                                    font-weight: 600;
-                                }
-                                HorizontalLayout {
-                                    spacing: 6px;
-                                    alignment: start;
-                                    IconChip {
-                                        text: "3 Attempts";
-                                        selected: root.auto_retry_max_index == 0;
-                                        clicked => { root.auto_retry_max_index = 0; root.set_auto_retry_max(0); }
-                                    }
-                                    IconChip {
-                                        text: "5 Attempts";
-                                        selected: root.auto_retry_max_index == 1;
-                                        clicked => { root.auto_retry_max_index = 1; root.set_auto_retry_max(1); }
-                                    }
-                                    IconChip {
-                                        text: "10 Attempts";
-                                        selected: root.auto_retry_max_index == 2;
-                                        clicked => { root.auto_retry_max_index = 2; root.set_auto_retry_max(2); }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // =====================================================
-            // SECTION 4: ENGINE & MAINTENANCE
-            // =====================================================
-            if root.active_section == 4: VerticalLayout {
-                spacing: 14px;
-
-                // Core Binaries Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-
-                        HorizontalLayout {
-                            alignment: space-between;
-
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "Core Binaries";
-                                    color: Theme.text_primary;
-                                    font-size: 14px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "Manage standalone yt-dlp extractor and FFmpeg media framework.";
-                                    color: Theme.text_muted;
-                                    font-size: 12px;
-                                }
-                            }
-
                             ActionButton {
                                 text: "Update All";
                                 icon: @image-url("../icons/sparkles.svg");
                                 has_icon: true;
                                 primary: true;
-                                height: 30px;
+                                height: 28px;
                                 loading: root.is_updating_ytdlp || root.is_updating_ffmpeg;
                                 enabled: !root.is_updating_ytdlp && !root.is_updating_ffmpeg;
                                 clicked => { root.update_all_binaries(); }
@@ -1739,200 +879,72 @@ export component SettingsTab inherits VerticalLayout {
 
                         if root.binary_update_status != "": Rectangle {
                             background: Theme.info_bg;
-                            border-radius: 7px;
+                            border-radius: 4px;
                             border-width: 1px;
                             border-color: Theme.info_border;
-
                             HorizontalLayout {
-                                padding: 9px;
-                                spacing: 8px;
-                                alignment: start;
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    Image {
-                                        source: @image-url("../icons/info.svg");
-                                        width: 13px;
-                                        height: 13px;
-                                        colorize: Theme.info_text;
-                                    }
-                                }
-                                Text {
-                                    text: root.binary_update_status;
-                                    color: Theme.info_text;
-                                    font-size: 11.5px;
-                                    font-weight: 500;
-                                    vertical-alignment: center;
-                                }
+                                padding: 8px;
+                                Text { text: root.binary_update_status; color: Theme.info_text; font-size: 11px; overflow: elide; }
                             }
                         }
 
-                        // yt-dlp row
+                        // yt-dlp
                         Rectangle {
                             background: Theme.inner_bg;
-                            border-radius: 8px;
+                            border-radius: 4px;
                             border-width: 1px;
                             border-color: Theme.inner_border;
 
                             HorizontalLayout {
-                                padding: 12px;
+                                padding: 10px;
                                 alignment: space-between;
                                 spacing: 10px;
 
                                 VerticalLayout {
-                                    spacing: 3px;
+                                    spacing: 2px;
                                     horizontal-stretch: 1;
-
                                     HorizontalLayout {
-                                        spacing: 8px;
-                                        alignment: start;
-
-                                        Text {
-                                            text: "yt-dlp";
-                                            color: Theme.text_primary;
-                                            font-size: 13px;
-                                            font-weight: 600;
-                                            vertical-alignment: center;
-                                        }
-
+                                        spacing: 8px; alignment: start;
+                                        Text { text: "yt-dlp"; color: Theme.text_primary; font-size: 12.5px; font-weight: 600; vertical-alignment: center; }
                                         Rectangle {
-                                            background: Theme.success_bg;
-                                            border-radius: 4px;
-                                            border-width: 1px;
-                                            border-color: Theme.success_border;
-                                            height: 19px;
-                                            HorizontalLayout {
-                                                padding-left: 6px; padding-right: 6px; alignment: center;
-                                                Text {
-                                                    text: root.ytdlp_version_text;
-                                                    color: Theme.success_text;
-                                                    font-size: 10px;
-                                                    font-weight: 700;
-                                                    vertical-alignment: center;
-                                                }
-                                            }
+                                            background: Theme.success_bg; border-radius: 3px; border-width: 1px; border-color: Theme.success_border; height: 18px;
+                                            HorizontalLayout { padding-left: 6px; padding-right: 6px; alignment: center; Text { text: root.ytdlp_version_text; color: Theme.success_text; font-size: 10px; font-weight: 700; vertical-alignment: center; } }
                                         }
                                     }
-
-                                    Text {
-                                        text: root.ytdlp_path_text != "" ? root.ytdlp_path_text : "Standalone media extractor";
-                                        color: Theme.text_muted;
-                                        font-size: 11px;
-                                        overflow: elide;
-                                    }
+                                    Text { text: root.ytdlp_path_text != "" ? root.ytdlp_path_text : "Media stream extractor"; color: Theme.text_muted; font-size: 10.5px; overflow: elide; }
                                 }
 
-                                ActionButton {
-                                    text: "Update";
-                                    icon: @image-url("../icons/refresh.svg");
-                                    has_icon: true;
-                                    height: 28px;
-                                    loading: root.is_updating_ytdlp;
-                                    enabled: !root.is_updating_ytdlp;
-                                    clicked => { root.update_extractor(); }
-                                }
+                                ActionButton { text: "Update"; icon: @image-url("../icons/refresh.svg"); has_icon: true; height: 26px; loading: root.is_updating_ytdlp; enabled: !root.is_updating_ytdlp; clicked => { root.update_extractor(); } }
                             }
                         }
 
-                        // FFmpeg row
+                        // FFmpeg
                         Rectangle {
                             background: Theme.inner_bg;
-                            border-radius: 8px;
+                            border-radius: 4px;
                             border-width: 1px;
                             border-color: Theme.inner_border;
 
                             HorizontalLayout {
-                                padding: 12px;
+                                padding: 10px;
                                 alignment: space-between;
                                 spacing: 10px;
 
                                 VerticalLayout {
-                                    spacing: 3px;
+                                    spacing: 2px;
                                     horizontal-stretch: 1;
-
                                     HorizontalLayout {
-                                        spacing: 8px;
-                                        alignment: start;
-
-                                        Text {
-                                            text: "FFmpeg";
-                                            color: Theme.text_primary;
-                                            font-size: 13px;
-                                            font-weight: 600;
-                                            vertical-alignment: center;
-                                        }
-
+                                        spacing: 8px; alignment: start;
+                                        Text { text: "FFmpeg"; color: Theme.text_primary; font-size: 12.5px; font-weight: 600; vertical-alignment: center; }
                                         Rectangle {
-                                            background: Theme.info_bg;
-                                            border-radius: 4px;
-                                            border-width: 1px;
-                                            border-color: Theme.info_border;
-                                            height: 19px;
-                                            HorizontalLayout {
-                                                padding-left: 6px; padding-right: 6px; alignment: center;
-                                                Text {
-                                                    text: root.ffmpeg_version_text;
-                                                    color: Theme.info_text;
-                                                    font-size: 10px;
-                                                    font-weight: 700;
-                                                    vertical-alignment: center;
-                                                }
-                                            }
+                                            background: Theme.info_bg; border-radius: 3px; border-width: 1px; border-color: Theme.info_border; height: 18px;
+                                            HorizontalLayout { padding-left: 6px; padding-right: 6px; alignment: center; Text { text: root.ffmpeg_version_text; color: Theme.info_text; font-size: 10px; font-weight: 700; vertical-alignment: center; } }
                                         }
                                     }
-
-                                    Text {
-                                        text: root.ffmpeg_path_text != "" ? root.ffmpeg_path_text : "Muxing, remuxing & audio conversion";
-                                        color: Theme.text_muted;
-                                        font-size: 11px;
-                                        overflow: elide;
-                                    }
+                                    Text { text: root.ffmpeg_path_text != "" ? root.ffmpeg_path_text : "Muxing & audio transcoding"; color: Theme.text_muted; font-size: 10.5px; overflow: elide; }
                                 }
 
-                                ActionButton {
-                                    text: "Reinstall";
-                                    icon: @image-url("../icons/package.svg");
-                                    has_icon: true;
-                                    height: 28px;
-                                    loading: root.is_updating_ffmpeg;
-                                    enabled: !root.is_updating_ffmpeg;
-                                    clicked => { root.reinstall_ffmpeg(); }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Storage & Maintenance Card
-                Rectangle {
-                    background: Theme.card_bg;
-                    border-radius: 12px;
-                    border-width: 1px;
-                    border-color: Theme.card_border;
-
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-
-                        Text {
-                            text: "Maintenance";
-                            color: Theme.text_primary;
-                            font-size: 14px;
-                            font-weight: 700;
-                        }
-
-                        HorizontalLayout {
-                            alignment: space-between;
-                            Text {
-                                text: "Persistence Engine";
-                                color: Theme.text_secondary;
-                                font-size: 12.5px;
-                            }
-                            Text {
-                                text: "Atomic .part + SQLite 3 (WAL)";
-                                color: Theme.text_primary;
-                                font-size: 12.5px;
-                                font-weight: 600;
+                                ActionButton { text: "Reinstall"; icon: @image-url("../icons/package.svg"); has_icon: true; height: 26px; loading: root.is_updating_ffmpeg; enabled: !root.is_updating_ffmpeg; clicked => { root.reinstall_ffmpeg(); } }
                             }
                         }
 
@@ -1940,54 +952,28 @@ export component SettingsTab inherits VerticalLayout {
 
                         HorizontalLayout {
                             alignment: space-between;
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "Clear Caches";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-                                Text {
-                                    text: "Purge yt-dlp cache, thumbnail previews, and temporary stream URLs.";
-                                    color: Theme.text_muted;
-                                    font-size: 11.5px;
-                                }
-                            }
-                            ActionButton {
-                                text: "Clear Cache";
-                                icon: @image-url("../icons/trash.svg");
-                                has_icon: true;
-                                height: 30px;
-                                clicked => { root.clear_cache(); }
-                            }
+                            Text { text: "Persistence Layer"; color: Theme.text_secondary; font-size: 12px; }
+                            Text { text: "Atomic .part + SQLite 3 (WAL)"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
                         }
-
-                        Rectangle { height: 1px; background: Theme.divider; }
 
                         HorizontalLayout {
                             alignment: space-between;
                             VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: "About & Diagnostics";
-                                    color: Theme.text_primary;
-                                    font-size: 13px;
-                                    font-weight: 600;
-                                }
-                                Text {
-                                    text: "View system diagnostics, supported platforms, and app updates.";
-                                    color: Theme.text_muted;
-                                    font-size: 11.5px;
-                                }
+                                spacing: 1px;
+                                Text { text: "Clear Application Caches"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                Text { text: "Purge yt-dlp cache, thumbnails, and temporary stream tokens."; color: Theme.text_muted; font-size: 11px; }
                             }
-                            ActionButton {
-                                text: "Open About";
-                                icon: @image-url("../icons/info.svg");
-                                has_icon: true;
-                                height: 30px;
-                                clicked => { root.open_about(); }
+                            ActionButton { text: "Clear Cache"; icon: @image-url("../icons/trash.svg"); has_icon: true; height: 26px; clicked => { root.clear_cache(); } }
+                        }
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            VerticalLayout {
+                                spacing: 1px;
+                                Text { text: "System Info & Diagnostics"; color: Theme.text_primary; font-size: 12px; font-weight: 600; }
+                                Text { text: "Inspect OS environment, paths, and app updates."; color: Theme.text_muted; font-size: 11px; }
                             }
+                            ActionButton { text: "Open About"; icon: @image-url("../icons/info.svg"); has_icon: true; height: 26px; clicked => { root.open_about(); } }
                         }
                     }
                 }

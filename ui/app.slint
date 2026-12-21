@@ -366,92 +366,368 @@ export component AppWindow inherits Window {
     callback invert_episode_selection();
     callback select_first_n_episodes(int);
 
-    HorizontalLayout {
-        // Sidebar Navigation
-        Rectangle {
-            width: 186px;
-            background: Theme.sidebar_bg;
-            animate background { duration: 150ms; }
+    VerticalLayout {
+        spacing: 0px;
 
-            // Right hairline divider
+        // =========================================================================
+        // ADOBE-STYLE TOP WORKSPACE BAR (Premiere Pro / Media Encoder Header)
+        // =========================================================================
+        Rectangle {
+            height: 38px;
+            background: Theme.sidebar_bg;
+            animate background { duration: 120ms; }
+
+            // Bottom hairline divider
             Rectangle {
-                x: parent.width - 1px;
-                y: 0;
-                width: 1px;
-                height: parent.height;
+                x: 0;
+                y: parent.height - 1px;
+                width: parent.width;
+                height: 1px;
                 background: Theme.sidebar_border;
             }
 
-            VerticalLayout {
+            HorizontalLayout {
                 padding-left: 10px;
-                padding-right: 11px;
-                padding-top: 14px;
-                padding-bottom: 12px;
-                spacing: 4px;
+                padding-right: 12px;
+                alignment: space-between;
 
-                // App Brand + Theme Toggle
+                // Left: Adobe-style 2-letter Monogram App Badge + Title
                 HorizontalLayout {
-                    alignment: space-between;
-                    padding-bottom: 14px;
-                    padding-left: 4px;
-                    padding-right: 2px;
+                    spacing: 9px;
+                    alignment: start;
 
-                    HorizontalLayout {
-                        spacing: 9px;
-                        VerticalLayout {
-                            alignment: center;
-                            Rectangle {
-                                width: 28px;
-                                height: 28px;
-                                border-radius: 8px;
-                                background: Theme.sidebar_brand_bg;
-                                border-width: 1px;
-                                border-color: Theme.sidebar_brand_border;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 24px;
+                            height: 24px;
+                            border-radius: 5px;
+                            background: Theme.sidebar_brand_bg;
+                            border-width: 1.5px;
+                            border-color: Theme.sidebar_brand_border;
 
-                                Image {
-                                    source: @image-url("icons/bolt.svg");
-                                    width: 14px;
-                                    height: 14px;
-                                    colorize: Theme.brand_purple;
-                                    x: (parent.width - self.width) / 2;
-                                    y: (parent.height - self.height) / 2;
-                                }
-                            }
-                        }
-
-                        VerticalLayout {
-                            alignment: center;
-                            spacing: 1px;
                             Text {
-                                text: "Media Stream";
-                                color: Theme.text_primary;
-                                font-size: 13px;
-                                font-weight: 700;
-                            }
-                            Text {
-                                text: "Native Downloader";
-                                color: Theme.text_muted;
-                                font-size: 10px;
-                                font-weight: 500;
+                                text: "Nv";
+                                color: Theme.monogram_text;
+                                font-size: 11px;
+                                font-weight: 800;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
                             }
                         }
                     }
 
-                    // Theme toggle button
+                    Text {
+                        text: "Native Video";
+                        color: Theme.text_primary;
+                        font-size: 12.5px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                // Center: Premiere Pro Workspace Tab Strip
+                HorizontalLayout {
+                    spacing: 2px;
+                    alignment: center;
+
+                    // Tab 0: Home (Ingest)
+                    Rectangle {
+                        background: root.active_tab == 0 ? transparent : (wt0.has-hover ? Theme.nav_hover_bg : transparent);
+                        border-radius: 4px;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            alignment: center;
+                            Text {
+                                text: "Home";
+                                color: root.active_tab == 0 ? Theme.text_primary : (wt0.has-hover ? Theme.text_primary : Theme.nav_inactive_text);
+                                font-size: 12px;
+                                font-weight: root.active_tab == 0 ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.active_tab == 0: Rectangle {
+                            x: 8px;
+                            y: parent.height - 2.5px;
+                            width: parent.width - 16px;
+                            height: 2.5px;
+                            border-radius: 1.5px;
+                            background: Theme.primary_accent;
+                        }
+
+                        wt0 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.active_tab = 0; }
+                        }
+                    }
+
+                    // Tab 1: Queue (Downloads)
+                    Rectangle {
+                        background: root.active_tab == 1 ? transparent : (wt1.has-hover ? Theme.nav_hover_bg : transparent);
+                        border-radius: 4px;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 6px;
+                            alignment: center;
+
+                            Text {
+                                text: "Queue";
+                                color: root.active_tab == 1 ? Theme.text_primary : (wt1.has-hover ? Theme.text_primary : Theme.nav_inactive_text);
+                                font-size: 12px;
+                                font-weight: root.active_tab == 1 ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+
+                            if root.total_queue_count > 0: VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    height: 16px;
+                                    min-width: 16px;
+                                    border-radius: 8px;
+                                    background: root.active_tab == 1 ? Theme.primary_accent : Theme.chip_bg;
+
+                                    HorizontalLayout {
+                                        padding-left: 5px;
+                                        padding-right: 5px;
+                                        alignment: center;
+                                        Text {
+                                            text: root.total_queue_count;
+                                            color: root.active_tab == 1 ? #ffffff : Theme.chip_text;
+                                            font-size: 9.5px;
+                                            font-weight: 700;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.active_tab == 1: Rectangle {
+                            x: 8px;
+                            y: parent.height - 2.5px;
+                            width: parent.width - 16px;
+                            height: 2.5px;
+                            border-radius: 1.5px;
+                            background: Theme.primary_accent;
+                        }
+
+                        wt1 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.active_tab = 1; }
+                        }
+                    }
+
+                    // Tab 2: History
+                    Rectangle {
+                        background: root.active_tab == 2 ? transparent : (wt2.has-hover ? Theme.nav_hover_bg : transparent);
+                        border-radius: 4px;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            alignment: center;
+                            Text {
+                                text: "History";
+                                color: root.active_tab == 2 ? Theme.text_primary : (wt2.has-hover ? Theme.text_primary : Theme.nav_inactive_text);
+                                font-size: 12px;
+                                font-weight: root.active_tab == 2 ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.active_tab == 2: Rectangle {
+                            x: 8px;
+                            y: parent.height - 2.5px;
+                            width: parent.width - 16px;
+                            height: 2.5px;
+                            border-radius: 1.5px;
+                            background: Theme.primary_accent;
+                        }
+
+                        wt2 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.active_tab = 2;
+                                root.refresh_history_tab();
+                            }
+                        }
+                    }
+
+                    // Tab 3: Logs
+                    Rectangle {
+                        background: root.active_tab == 3 ? transparent : (wt3.has-hover ? Theme.nav_hover_bg : transparent);
+                        border-radius: 4px;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            alignment: center;
+                            Text {
+                                text: "Logs";
+                                color: root.active_tab == 3 ? Theme.text_primary : (wt3.has-hover ? Theme.text_primary : Theme.nav_inactive_text);
+                                font-size: 12px;
+                                font-weight: root.active_tab == 3 ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.active_tab == 3: Rectangle {
+                            x: 8px;
+                            y: parent.height - 2.5px;
+                            width: parent.width - 16px;
+                            height: 2.5px;
+                            border-radius: 1.5px;
+                            background: Theme.primary_accent;
+                        }
+
+                        wt3 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.active_tab = 3; }
+                        }
+                    }
+
+                    // Tab 4: Preferences
+                    Rectangle {
+                        background: root.active_tab == 4 ? transparent : (wt4.has-hover ? Theme.nav_hover_bg : transparent);
+                        border-radius: 4px;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            alignment: center;
+                            Text {
+                                text: "Preferences";
+                                color: root.active_tab == 4 ? Theme.text_primary : (wt4.has-hover ? Theme.text_primary : Theme.nav_inactive_text);
+                                font-size: 12px;
+                                font-weight: root.active_tab == 4 ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.active_tab == 4: Rectangle {
+                            x: 8px;
+                            y: parent.height - 2.5px;
+                            width: parent.width - 16px;
+                            height: 2.5px;
+                            border-radius: 1.5px;
+                            background: Theme.primary_accent;
+                        }
+
+                        wt4 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.active_tab = 4; }
+                        }
+                    }
+
+                    // Tab 5: About
+                    Rectangle {
+                        background: root.active_tab == 5 ? transparent : (wt5.has-hover ? Theme.nav_hover_bg : transparent);
+                        border-radius: 4px;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            alignment: center;
+                            Text {
+                                text: "About";
+                                color: root.active_tab == 5 ? Theme.text_primary : (wt5.has-hover ? Theme.text_primary : Theme.nav_inactive_text);
+                                font-size: 12px;
+                                font-weight: root.active_tab == 5 ? 600 : 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.active_tab == 5: Rectangle {
+                            x: 8px;
+                            y: parent.height - 2.5px;
+                            width: parent.width - 16px;
+                            height: 2.5px;
+                            border-radius: 1.5px;
+                            background: Theme.primary_accent;
+                        }
+
+                        wt5 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.active_tab = 5; }
+                        }
+                    }
+                }
+
+                // Right: Live Engine Telemetry Pill + Theme Switcher
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+
                     VerticalLayout {
                         alignment: center;
+                        Rectangle {
+                            background: root.has_error ? Theme.error_bg :
+                                        root.is_analyzing ? Theme.info_bg :
+                                        root.active_downloads_count > 0 ? Theme.warning_bg :
+                                        Theme.inner_bg;
+                            border-radius: 4px;
+                            border-width: 1px;
+                            border-color: root.has_error ? Theme.error_border :
+                                          root.is_analyzing ? Theme.info_border :
+                                          root.active_downloads_count > 0 ? Theme.warning_border :
+                                          Theme.inner_border;
+                            height: 24px;
 
+                            HorizontalLayout {
+                                padding-left: 8px;
+                                padding-right: 9px;
+                                spacing: 6px;
+                                alignment: center;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 6px;
+                                        height: 6px;
+                                        border-radius: 3px;
+                                        background: root.has_error ? Theme.error_text :
+                                                    root.is_analyzing ? Theme.info_text :
+                                                    root.active_downloads_count > 0 ? Theme.warning_text : Theme.success_text;
+                                    }
+                                }
+
+                                Text {
+                                    text: root.has_error ? "Error" :
+                                          root.is_analyzing ? "Analyzing..." :
+                                          root.active_downloads_count > 0 ? (root.active_downloads_count + " active · " + root.current_total_speed_text) :
+                                          "Engine Ready";
+                                    color: root.has_error ? Theme.error_text :
+                                           root.is_analyzing ? Theme.info_text :
+                                           root.active_downloads_count > 0 ? Theme.warning_text :
+                                           Theme.text_secondary;
+                                    font-size: 11px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
                         theme_btn := Rectangle {
-                            width: 28px;
-                            height: 28px;
-                            border-radius: 7px;
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 4px;
                             background: theme_touch.has-hover ? Theme.nav_hover_bg : transparent;
-                            animate background { duration: 120ms; }
+                            border-width: 1px;
+                            border-color: theme_touch.has-hover ? Theme.nav_hover_border : transparent;
+                            animate background { duration: 100ms; }
 
                             Image {
                                 source: root.theme_mode == 2 ? @image-url("icons/monitor.svg") : (Theme.is_dark ? @image-url("icons/moon.svg") : @image-url("icons/sun.svg"));
-                                width: 15px;
-                                height: 15px;
+                                width: 14px;
+                                height: 14px;
                                 colorize: theme_touch.has-hover ? Theme.brand_purple : Theme.icon_default;
                                 x: (parent.width - self.width) / 2;
                                 y: (parent.height - self.height) / 2;
@@ -472,212 +748,119 @@ export component AppWindow inherits Window {
                         }
                     }
                 }
+            }
+        }
 
-                // Primary Nav Items
-                NavButton {
-                    text: "Home";
-                    icon: @image-url("icons/home.svg");
-                    active: root.active_tab == 0;
-                    clicked => { root.active_tab = 0; }
-                }
+        // =========================================================================
+        // WORKSPACE BODY: SLIM ADOBE TOOL RAIL + DOCKED WORKSPACE CANVAS
+        // =========================================================================
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 0px;
 
-                NavButton {
-                    text: "Downloads";
-                    icon: @image-url("icons/download.svg");
-                    active: root.active_tab == 1;
-                    badge_count: root.total_queue_count;
-                    clicked => { root.active_tab = 1; }
-                }
+            // Left Slim Tool Rail (Photoshop / Premiere Dock)
+            Rectangle {
+                width: 46px;
+                background: Theme.rail_bg;
+                animate background { duration: 120ms; }
 
-                NavButton {
-                    text: "History";
-                    icon: @image-url("icons/history.svg");
-                    active: root.active_tab == 2;
-                    clicked => {
-                        root.active_tab = 2;
-                        root.refresh_history_tab();
-                    }
-                }
-
-                NavButton {
-                    text: "Logs";
-                    icon: @image-url("icons/logs.svg");
-                    active: root.active_tab == 3;
-                    clicked => { root.active_tab = 3; }
-                }
-
-                // Subtle Section Divider
                 Rectangle {
-                    height: 12px;
-                    Rectangle {
-                        y: 6px;
-                        x: 6px;
-                        width: parent.width - 12px;
-                        height: 1px;
-                        background: Theme.divider;
+                    x: parent.width - 1px;
+                    y: 0;
+                    width: 1px;
+                    height: parent.height;
+                    background: Theme.sidebar_border;
+                }
+
+                VerticalLayout {
+                    padding-left: 5px;
+                    padding-right: 6px;
+                    padding-top: 8px;
+                    padding-bottom: 8px;
+                    spacing: 4px;
+
+                    NavButton {
+                        compact: true;
+                        icon: @image-url("icons/home.svg");
+                        active: root.active_tab == 0;
+                        clicked => { root.active_tab = 0; }
                     }
-                }
 
-                // Secondary Nav Items
-                NavButton {
-                    text: "Settings";
-                    icon: @image-url("icons/settings.svg");
-                    active: root.active_tab == 4;
-                    clicked => { root.active_tab = 4; }
-                }
+                    NavButton {
+                        compact: true;
+                        icon: @image-url("icons/download.svg");
+                        active: root.active_tab == 1;
+                        badge_count: root.total_queue_count;
+                        clicked => { root.active_tab = 1; }
+                    }
 
-                NavButton {
-                    text: "About";
-                    icon: @image-url("icons/info.svg");
-                    active: root.active_tab == 5;
-                    clicked => { root.active_tab = 5; }
-                }
-
-                // Spacer
-                Rectangle { vertical-stretch: 1; }
-
-                // Sidebar Engine Status Pill
-                Rectangle {
-                    background: Theme.sidebar_status_bg;
-                    border-radius: 8px;
-                    border-width: 1px;
-                    border-color: Theme.sidebar_status_border;
-                    height: 50px;
-
-                    VerticalLayout {
-                        padding-left: 11px;
-                        padding-right: 11px;
-                        spacing: 3px;
-                        alignment: center;
-
-                        HorizontalLayout {
-                            spacing: 6px;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                Rectangle {
-                                    width: 7px;
-                                    height: 7px;
-                                    border-radius: 3.5px;
-                                    background: root.active_downloads_count > 0 ? #f59e0b : #10b981;
-                                }
-                            }
-
-                            Text {
-                                text: root.active_downloads_count > 0 ? "Downloading" : "Engine Ready";
-                                color: Theme.text_primary;
-                                font-size: 11.5px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                            }
+                    NavButton {
+                        compact: true;
+                        icon: @image-url("icons/history.svg");
+                        active: root.active_tab == 2;
+                        clicked => {
+                            root.active_tab = 2;
+                            root.refresh_history_tab();
                         }
+                    }
 
-                        Text {
-                            text: root.active_downloads_count > 0 ?
-                                  (root.active_downloads_count + " active • " + root.current_total_speed_text) :
-                                  (root.selected_concurrency + " workers • Idle");
-                            color: Theme.text_muted;
-                            font-size: 10.5px;
-                            overflow: elide;
+                    NavButton {
+                        compact: true;
+                        icon: @image-url("icons/logs.svg");
+                        active: root.active_tab == 3;
+                        clicked => { root.active_tab = 3; }
+                    }
+
+                    // Tool Rail Divider
+                    Rectangle {
+                        height: 8px;
+                        Rectangle {
+                            y: 4px;
+                            x: 6px;
+                            width: parent.width - 12px;
+                            height: 1px;
+                            background: Theme.divider;
+                        }
+                    }
+
+                    NavButton {
+                        compact: true;
+                        icon: @image-url("icons/settings.svg");
+                        active: root.active_tab == 4;
+                        clicked => { root.active_tab = 4; }
+                    }
+
+                    NavButton {
+                        compact: true;
+                        icon: @image-url("icons/info.svg");
+                        active: root.active_tab == 5;
+                        clicked => { root.active_tab = 5; }
+                    }
+
+                    Rectangle { vertical-stretch: 1; }
+
+                    // Subtle Rail Engine Indicator
+                    HorizontalLayout {
+                        alignment: center;
+                        padding-bottom: 4px;
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 4px;
+                            background: root.has_error ? Theme.error_text :
+                                        root.active_downloads_count > 0 ? Theme.warning_text :
+                                        Theme.success_text;
                         }
                     }
                 }
             }
-        }
 
-        // Main Content Column (Content + Bottom Status Bar)
-        VerticalLayout {
-            horizontal-stretch: 1;
-            spacing: 0px;
-
-            // Padded Tab Content Area
+            // Docked Main Workspace Canvas
             VerticalLayout {
+                horizontal-stretch: 1;
                 vertical-stretch: 1;
-                padding-left: 20px;
-                padding-right: 20px;
-                padding-top: 16px;
-                padding-bottom: 12px;
-                spacing: 14px;
-
-                // Clean Page Header Bar
-                HorizontalLayout {
-                    alignment: space-between;
-
-                    VerticalLayout {
-                        spacing: 2px;
-                        Text {
-                            text: root.active_tab == 0 ? "Download Media" :
-                                  root.active_tab == 1 ? "Downloads" :
-                                  root.active_tab == 2 ? "History" :
-                                  root.active_tab == 3 ? "Activity Logs" :
-                                  root.active_tab == 4 ? "Settings" : "About";
-                            color: Theme.text_primary;
-                            font-size: 18px;
-                            font-weight: 700;
-                        }
-                        Text {
-                            text: root.active_tab == 0 ? "Paste a video, audio, or playlist URL to inspect and download" :
-                                  root.active_tab == 1 ? "Monitor active transfers, bandwidth speed, and queue priority" :
-                                  root.active_tab == 2 ? "Browse completed downloads, export records, or convert files" :
-                                  root.active_tab == 3 ? "Real-time engine events, extractor output, and diagnostics" :
-                                  root.active_tab == 4 ? "Customize appearance, storage, network, and automation" : "App version, core engine status, and runtime diagnostics";
-                            color: Theme.text_muted;
-                            font-size: 12px;
-                        }
-                    }
-
-                    // Minimal Live Status Pill
-                    VerticalLayout {
-                        alignment: center;
-                        Rectangle {
-                            background: root.has_error ? Theme.error_bg :
-                                        root.is_analyzing ? Theme.info_bg :
-                                        root.active_downloads_count > 0 ? Theme.warning_bg :
-                                        Theme.card_bg;
-                            border-radius: 14px;
-                            border-width: 1px;
-                            border-color: root.has_error ? Theme.error_border :
-                                          root.is_analyzing ? Theme.info_border :
-                                          root.active_downloads_count > 0 ? Theme.warning_border :
-                                          Theme.card_border;
-                            height: 28px;
-
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 12px;
-                                spacing: 6px;
-                                alignment: center;
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    Rectangle {
-                                        width: 6px;
-                                        height: 6px;
-                                        border-radius: 3px;
-                                        background: root.has_error ? #ef4444 :
-                                                    root.is_analyzing ? #3b82f6 :
-                                                    root.active_downloads_count > 0 ? #f59e0b : #10b981;
-                                    }
-                                }
-
-                                Text {
-                                    text: root.has_error ? "Error" :
-                                          root.is_analyzing ? "Analyzing..." :
-                                          root.active_downloads_count > 0 ? (root.active_downloads_count + " active") :
-                                          "Ready";
-                                    color: root.has_error ? Theme.error_text :
-                                           root.is_analyzing ? Theme.info_text :
-                                           root.active_downloads_count > 0 ? Theme.warning_text :
-                                           Theme.text_secondary;
-                                    font-size: 11.5px;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-                            }
-                        }
-                    }
-                }
+                padding: 10px;
+                spacing: 10px;
 
             // Tab Content Router
             if root.active_tab == 0: HomeTab {
@@ -987,117 +1170,108 @@ export component AppWindow inherits Window {
             }
 
             }
+        }
 
-            // Sleek Bottom Status Bar
+        // =========================================================================
+        // BOTTOM ADOBE STUDIO STATUS BAR
+        // =========================================================================
+        Rectangle {
+            background: Theme.rail_bg;
+            height: 26px;
+
             Rectangle {
-                background: Theme.sidebar_bg;
-                height: 30px;
+                x: 0;
+                y: 0;
+                width: parent.width;
+                height: 1px;
+                background: Theme.sidebar_border;
+            }
 
-                Rectangle {
-                    x: 0;
-                    y: 0;
-                    width: parent.width;
-                    height: 1px;
-                    background: Theme.sidebar_border;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 7px;
+                    alignment: start;
+                    horizontal-stretch: 1;
+
+                    Text {
+                        text: root.status_message;
+                        color: root.has_error ? Theme.error_text : Theme.text_muted;
+                        font-size: 11px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                    }
                 }
 
                 HorizontalLayout {
-                    padding-left: 16px;
-                    padding-right: 16px;
-                    alignment: space-between;
+                    spacing: 10px;
+                    alignment: end;
 
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        horizontal-stretch: 1;
+                    // Quick Bandwidth Limit Toggle
+                    Rectangle {
+                        height: 18px;
+                        border-radius: 3px;
+                        background: speed_touch.has-hover ? Theme.btn_secondary_hover : transparent;
+                        animate background { duration: 100ms; }
 
-                        Text {
-                            text: root.status_message;
-                            color: root.has_error ? Theme.error_text : Theme.text_muted;
-                            font-size: 11.5px;
-                            vertical-alignment: center;
-                            overflow: elide;
-                            horizontal-stretch: 1;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            padding-right: 6px;
+                            spacing: 4px;
+                            alignment: center;
+
+                            VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    source: @image-url("icons/bolt.svg");
+                                    width: 10px;
+                                    height: 10px;
+                                    colorize: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
+                                }
+                            }
+
+                            Text {
+                                text: "Cap: " + (root.selected_speed_limit_index == 0 ? "Max" :
+                                      root.selected_speed_limit_index == 1 ? "2 MB/s" :
+                                      root.selected_speed_limit_index == 2 ? "5 MB/s" :
+                                      root.selected_speed_limit_index == 3 ? "10 MB/s" :
+                                      root.selected_speed_limit_index == 4 ? "20 MB/s" : "Custom");
+                                color: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
+                                font-size: 10.5px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        speed_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                let next_idx = root.selected_speed_limit_index >= 4 ? 0 : (root.selected_speed_limit_index + 1);
+                                root.set_speed_limit(next_idx);
+                            }
                         }
                     }
 
-                    HorizontalLayout {
-                        spacing: 10px;
-                        alignment: end;
+                    Text { text: "|"; color: Theme.divider; font-size: 10.5px; vertical-alignment: center; }
 
-                        // Quick Speed Throttle Pill
-                        Rectangle {
-                            height: 20px;
-                            border-radius: 5px;
-                            background: speed_touch.has-hover ? Theme.btn_secondary_hover : transparent;
-                            animate background { duration: 100ms; }
+                    Text {
+                        text: "Workers: " + root.selected_concurrency;
+                        color: Theme.text_muted;
+                        font-size: 10.5px;
+                        vertical-alignment: center;
+                    }
 
-                            HorizontalLayout {
-                                padding-left: 6px;
-                                padding-right: 6px;
-                                spacing: 4px;
-                                alignment: center;
+                    Text { text: "|"; color: Theme.divider; font-size: 10.5px; vertical-alignment: center; }
 
-                                VerticalLayout {
-                                    alignment: center;
-                                    Image {
-                                        source: @image-url("icons/bolt.svg");
-                                        width: 11px;
-                                        height: 11px;
-                                        colorize: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
-                                    }
-                                }
-
-                                Text {
-                                    text: root.selected_speed_limit_index == 0 ? "Unlimited" :
-                                          root.selected_speed_limit_index == 1 ? "2 MB/s" :
-                                          root.selected_speed_limit_index == 2 ? "5 MB/s" :
-                                          root.selected_speed_limit_index == 3 ? "10 MB/s" :
-                                          root.selected_speed_limit_index == 4 ? "20 MB/s" : "Throttled";
-                                    color: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
-                                    font-size: 11px;
-                                    font-weight: 500;
-                                    vertical-alignment: center;
-                                }
-                            }
-
-                            speed_touch := TouchArea {
-                                mouse-cursor: pointer;
-                                clicked => {
-                                    let next_idx = root.selected_speed_limit_index >= 4 ? 0 : (root.selected_speed_limit_index + 1);
-                                    root.set_speed_limit(next_idx);
-                                }
-                            }
-                        }
-
-                        // Subtle divider dot
-                        Text {
-                            text: "•";
-                            color: Theme.text_dimmed;
-                            font-size: 11px;
-                            vertical-alignment: center;
-                        }
-
-                        Text {
-                            text: root.selected_concurrency + " workers";
-                            color: Theme.text_muted;
-                            font-size: 11px;
-                            vertical-alignment: center;
-                        }
-
-                        Text {
-                            text: "•";
-                            color: Theme.text_dimmed;
-                            font-size: 11px;
-                            vertical-alignment: center;
-                        }
-
-                        Text {
-                            text: root.app_version;
-                            color: Theme.text_dimmed;
-                            font-size: 11px;
-                            vertical-alignment: center;
-                        }
+                    Text {
+                        text: root.app_version;
+                        color: Theme.text_dimmed;
+                        font-size: 10.5px;
+                        vertical-alignment: center;
                     }
                 }
             }
@@ -1142,20 +1316,20 @@ export component AppWindow inherits Window {
         play_output_file(p) => { root.play_history_file(p); }
     }
 
-    // Floating Live Clipboard Stream Sniffer Toast
+    // Floating Live Clipboard Stream Sniffer Toast (Adobe Spectrum Notification Bar)
     if root.clipboard_detected_url_visible: Rectangle {
-        x: parent.width - self.width - 20px;
-        y: parent.height - self.height - 44px;
-        width: min(500px, parent.width - 40px);
-        height: 62px;
+        x: parent.width - self.width - 16px;
+        y: parent.height - self.height - 38px;
+        width: min(490px, parent.width - 32px);
+        height: 58px;
         z: 80;
         background: Theme.card_bg;
-        border-radius: 10px;
+        border-radius: 6px;
         border-width: 1px;
         border-color: Theme.primary_border;
-        drop-shadow-blur: 18px;
-        drop-shadow-color: Theme.is_dark ? #00000099 : #00000022;
-        drop-shadow-offset-y: 6px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: Theme.is_dark ? #000000aa : #00000026;
+        drop-shadow-offset-y: 4px;
         clip: true;
 
         HorizontalLayout {

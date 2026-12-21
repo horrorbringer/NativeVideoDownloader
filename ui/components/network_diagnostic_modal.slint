@@ -46,12 +46,12 @@ export component NetworkDiagnosticModal inherits Rectangle {
         width: min(680px, parent.width - 48px);
         height: min(540px, parent.height - 48px);
         background: Theme.card_bg;
-        border-radius: 14px;
+        border-radius: 6px;
         border-width: 1px;
         border-color: Theme.card_border;
         clip: true;
         drop-shadow-blur: 24px;
-        drop-shadow-color: #00000077;
+        drop-shadow-color: #00000088;
         drop-shadow-offset-y: 8px;
 
         TouchArea {} // Prevent backdrop click
@@ -62,8 +62,8 @@ export component NetworkDiagnosticModal inherits Rectangle {
 
             // Modal Header
             Rectangle {
-                height: 64px;
-                background: Theme.card_alt_bg;
+                height: 58px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding-left: 20px;
@@ -77,12 +77,12 @@ export component NetworkDiagnosticModal inherits Rectangle {
                         VerticalLayout {
                             alignment: center;
                             Rectangle {
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 8px;
-                                background: Theme.is_dark ? #1e293b : #e0e7ff;
+                                width: 34px;
+                                height: 34px;
+                                border-radius: 5px;
+                                background: Theme.accent_soft_bg;
                                 border-width: 1px;
-                                border-color: Theme.is_dark ? #334155 : #c7d2fe;
+                                border-color: Theme.accent_soft_border;
 
                                 Image {
                                     source: @image-url("../icons/bolt.svg");
@@ -527,8 +527,8 @@ export component NetworkDiagnosticModal inherits Rectangle {
 
             // Modal Footer
             Rectangle {
-                height: 52px;
-                background: Theme.card_alt_bg;
+                height: 50px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding-left: 20px;

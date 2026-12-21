@@ -46,12 +46,12 @@ export component UpdateModal inherits Rectangle {
         width: min(640px, parent.width - 48px);
         height: min(580px, parent.height - 48px);
         background: Theme.card_bg;
-        border-radius: 14px;
+        border-radius: 6px;
         border-width: 1px;
         border-color: Theme.card_border;
         clip: true;
         drop-shadow-blur: 24px;
-        drop-shadow-color: #00000077;
+        drop-shadow-color: #00000088;
         drop-shadow-offset-y: 8px;
 
         TouchArea {}
@@ -62,8 +62,8 @@ export component UpdateModal inherits Rectangle {
 
             // Header Banner
             Rectangle {
-                height: 68px;
-                background: Theme.inner_bg;
+                height: 60px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding_left: 20px;
@@ -355,8 +355,8 @@ export component UpdateModal inherits Rectangle {
 
             // Footer / Action Bar
             Rectangle {
-                height: 64px;
-                background: Theme.inner_bg;
+                height: 56px;
+                background: Theme.panel_header_bg;
 
                 HorizontalLayout {
                     padding_left: 20px;

@@ -29,19 +29,19 @@ export component AboutTab inherits ScrollView {
     vertical-stretch: 1;
 
     VerticalLayout {
-        padding-right: 4px;
-        padding-bottom: 18px;
-        spacing: 14px;
+        padding-right: 2px;
+        padding-bottom: 12px;
+        spacing: 10px;
 
-        // 1. Clean Hero Card
+        // 1. Adobe Creative Cloud-Style App Identity Banner
         Rectangle {
             background: Theme.card_bg;
-            border-radius: 12px;
+            border-radius: 6px;
             border-width: 1px;
             border-color: Theme.card_border;
 
             HorizontalLayout {
-                padding: 18px;
+                padding: 16px;
                 spacing: 16px;
                 alignment: space-between;
 
@@ -49,23 +49,24 @@ export component AboutTab inherits ScrollView {
                     spacing: 14px;
                     horizontal-stretch: 1;
 
+                    // Large Adobe Monogram Badge
                     VerticalLayout {
                         alignment: center;
                         Rectangle {
-                            width: 56px;
-                            height: 56px;
-                            border-radius: 14px;
-                            background: Theme.primary_accent;
-                            border-width: 1px;
-                            border-color: Theme.primary_border;
+                            width: 52px;
+                            height: 52px;
+                            border-radius: 9px;
+                            background: Theme.sidebar_brand_bg;
+                            border-width: 2px;
+                            border-color: Theme.sidebar_brand_border;
 
-                            Image {
-                                source: @image-url("../icons/bolt.svg");
-                                width: 28px;
-                                height: 28px;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                                colorize: #ffffff;
+                            Text {
+                                text: "Nv";
+                                color: Theme.monogram_text;
+                                font-size: 22px;
+                                font-weight: 800;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
                             }
                         }
                     }
@@ -82,44 +83,35 @@ export component AboutTab inherits ScrollView {
                             Text {
                                 text: root.app_name;
                                 color: Theme.text_primary;
-                                font-size: 16px;
+                                font-size: 15px;
                                 font-weight: 700;
                                 vertical-alignment: center;
                             }
 
                             Rectangle {
-                                height: 22px;
-                                border-radius: 11px;
+                                height: 20px;
+                                border-radius: 3px;
                                 background: Theme.accent_soft_bg;
                                 border-width: 1px;
                                 border-color: Theme.accent_soft_border;
-
                                 HorizontalLayout {
-                                    padding-left: 8px;
-                                    padding-right: 8px;
-                                    alignment: center;
-                                    Text {
-                                        text: root.app_version;
-                                        color: Theme.chip_text;
-                                        font-size: 11px;
-                                        font-weight: 700;
-                                        vertical-alignment: center;
-                                    }
+                                    padding-left: 7px; padding-right: 7px; alignment: center;
+                                    Text { text: root.app_version; color: Theme.chip_text; font-size: 10.5px; font-weight: 700; vertical-alignment: center; }
                                 }
                             }
                         }
 
                         Text {
-                            text: "Native video stream extractor, HLS decryptor, and multi-worker batch downloader.";
+                            text: "Native video stream extractor, HLS decryptor, and multi-worker batch media downloader.";
                             color: Theme.text_secondary;
-                            font-size: 12.5px;
+                            font-size: 12px;
                             wrap: word-wrap;
                         }
 
                         Text {
                             text: "Rust 2024  ·  Slint Native GUI  ·  Tokio Async  ·  SQLite 3 WAL";
                             color: Theme.text_muted;
-                            font-size: 11px;
+                            font-size: 10.5px;
                             font-weight: 500;
                         }
                     }
@@ -136,14 +128,14 @@ export component AboutTab inherits ScrollView {
                         primary: true;
                         loading: root.is_checking_app_update;
                         enabled: !root.is_checking_app_update;
-                        height: 32px;
+                        height: 30px;
                         clicked => { root.check_app_updates(); }
                     }
 
                     if root.app_update_status != "": Text {
                         text: root.app_update_status;
                         color: Theme.success_text;
-                        font-size: 10.5px;
+                        font-size: 10px;
                         font-weight: 600;
                         horizontal-alignment: center;
                     }
@@ -151,355 +143,211 @@ export component AboutTab inherits ScrollView {
             }
         }
 
-        // 2. Core Engines & Runtime Environment Card
+        // 2. Docked System & Engine Diagnostics Panel
         Rectangle {
             background: Theme.card_bg;
-            border-radius: 12px;
+            border-radius: 6px;
             border-width: 1px;
             border-color: Theme.card_border;
+            clip: true;
 
             VerticalLayout {
-                padding: 16px;
-                spacing: 14px;
+                spacing: 0px;
 
-                HorizontalLayout {
-                    alignment: space-between;
-
-                    Text {
-                        text: "Engines & Runtime Diagnostics";
-                        color: Theme.text_primary;
-                        font-size: 14px;
-                        font-weight: 700;
-                        vertical-alignment: center;
-                    }
+                Rectangle {
+                    height: 32px;
+                    background: Theme.panel_header_bg;
 
                     HorizontalLayout {
-                        spacing: 6px;
-                        alignment: end;
+                        padding-left: 12px;
+                        padding-right: 8px;
+                        alignment: space-between;
 
-                        ActionButton {
-                            text: "Refresh";
-                            icon: @image-url("../icons/refresh.svg");
-                            has_icon: true;
-                            height: 28px;
-                            clicked => { root.refresh_engine_info(); }
-                        }
-
-                        ActionButton {
-                            text: root.is_updating_engines ? "Updating..." : "Update Engines";
-                            icon: @image-url("../icons/download.svg");
-                            has_icon: true;
-                            loading: root.is_updating_engines;
-                            enabled: !root.is_updating_engines;
-                            height: 28px;
-                            clicked => { root.check_engine_updates(); }
-                        }
-
-                        ActionButton {
-                            text: "Copy Diagnostics";
-                            icon: @image-url("../icons/clipboard.svg");
-                            has_icon: true;
-                            height: 28px;
-                            clicked => { root.copy_diagnostics(); }
-                        }
-                    }
-                }
-
-                if root.engine_update_status != "": Rectangle {
-                    background: Theme.info_bg;
-                    border-radius: 7px;
-                    border-width: 1px;
-                    border-color: Theme.info_border;
-
-                    HorizontalLayout {
-                        padding: 8px;
                         Text {
-                            text: root.engine_update_status;
-                            color: Theme.info_text;
-                            font-size: 11.5px;
-                            font-weight: 500;
-                            overflow: elide;
+                            text: "SYSTEM & ENGINE DIAGNOSTICS";
+                            color: Theme.text_secondary;
+                            font-size: 10.5px;
+                            font-weight: 700;
+                            letter-spacing: 0.4px;
+                            vertical-alignment: center;
                         }
-                    }
-                }
-
-                // Grid Row 1: Core Components
-                HorizontalLayout {
-                    spacing: 10px;
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-
-                        VerticalLayout {
-                            padding: 11px;
-                            spacing: 3px;
-                            Text { text: "YT-DLP"; color: Theme.text_muted; font-size: 10px; font-weight: 700; }
-                            Text { text: root.ytdlp_version_text; color: Theme.text_primary; font-size: 12.5px; font-weight: 600; overflow: elide; }
-                        }
-                    }
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-
-                        VerticalLayout {
-                            padding: 11px;
-                            spacing: 3px;
-                            Text { text: "FFMPEG"; color: Theme.text_muted; font-size: 10px; font-weight: 700; }
-                            Text { text: root.ffmpeg_version_text; color: Theme.text_primary; font-size: 12.5px; font-weight: 600; overflow: elide; }
-                        }
-                    }
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-
-                        VerticalLayout {
-                            padding: 11px;
-                            spacing: 3px;
-                            Text { text: "HOST SYSTEM"; color: Theme.text_muted; font-size: 10px; font-weight: 700; }
-                            Text { text: root.host_os_info; color: Theme.text_primary; font-size: 12.5px; font-weight: 600; overflow: elide; }
-                        }
-                    }
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-
-                        VerticalLayout {
-                            padding: 11px;
-                            spacing: 3px;
-                            Text { text: "MEDIA PLAYER"; color: Theme.text_muted; font-size: 10px; font-weight: 700; }
-                            Text { text: root.media_player_text; color: Theme.text_primary; font-size: 12.5px; font-weight: 600; overflow: elide; }
-                        }
-                    }
-                }
-
-                // Grid Row 2: Paths
-                HorizontalLayout {
-                    spacing: 10px;
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
 
                         HorizontalLayout {
-                            padding: 11px;
-                            alignment: space-between;
-                            spacing: 8px;
+                            spacing: 5px;
+                            VerticalLayout { alignment: center; ActionButton { text: "Refresh"; icon: @image-url("../icons/refresh.svg"); has_icon: true; height: 22px; clicked => { root.refresh_engine_info(); } } }
+                            VerticalLayout { alignment: center; ActionButton { text: root.is_updating_engines ? "Updating..." : "Update Engines"; icon: @image-url("../icons/download.svg"); has_icon: true; loading: root.is_updating_engines; enabled: !root.is_updating_engines; height: 22px; clicked => { root.check_engine_updates(); } } }
+                            VerticalLayout { alignment: center; ActionButton { text: "Copy Diagnostics"; icon: @image-url("../icons/clipboard.svg"); has_icon: true; height: 22px; clicked => { root.copy_diagnostics(); } } }
+                        }
+                    }
+                }
 
+                Rectangle { height: 1px; background: Theme.divider; }
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+
+                    if root.engine_update_status != "": Rectangle {
+                        background: Theme.info_bg;
+                        border-radius: 4px;
+                        border-width: 1px;
+                        border-color: Theme.info_border;
+                        HorizontalLayout {
+                            padding: 7px;
+                            Text { text: root.engine_update_status; color: Theme.info_text; font-size: 11px; overflow: elide; }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
                             VerticalLayout {
-                                spacing: 3px;
-                                horizontal-stretch: 1;
-                                Text { text: "DOWNLOADS FOLDER"; color: Theme.text_muted; font-size: 10px; font-weight: 700; }
-                                Text { text: root.download_directory; color: Theme.text_primary; font-size: 12px; font-weight: 500; overflow: elide; }
+                                padding: 10px; spacing: 2px;
+                                Text { text: "YT-DLP"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                                Text { text: root.ytdlp_version_text; color: Theme.text_primary; font-size: 12px; font-weight: 600; overflow: elide; }
                             }
+                        }
 
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
                             VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Open";
-                                    icon: @image-url("../icons/folder.svg");
-                                    has_icon: true;
-                                    height: 26px;
-                                    clicked => { root.open_download_folder(); }
+                                padding: 10px; spacing: 2px;
+                                Text { text: "FFMPEG"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                                Text { text: root.ffmpeg_version_text; color: Theme.text_primary; font-size: 12px; font-weight: 600; overflow: elide; }
+                            }
+                        }
+
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 10px; spacing: 2px;
+                                Text { text: "HOST OS"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                                Text { text: root.host_os_info; color: Theme.text_primary; font-size: 12px; font-weight: 600; overflow: elide; }
+                            }
+                        }
+
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 10px; spacing: 2px;
+                                Text { text: "MEDIA PLAYER"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                                Text { text: root.media_player_text; color: Theme.text_primary; font-size: 12px; font-weight: 600; overflow: elide; }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            HorizontalLayout {
+                                padding: 10px; alignment: space-between; spacing: 8px;
+                                VerticalLayout {
+                                    spacing: 2px; horizontal-stretch: 1;
+                                    Text { text: "DOWNLOADS FOLDER"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                                    Text { text: root.download_directory; color: Theme.text_primary; font-size: 11.5px; font-weight: 500; overflow: elide; }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton { text: "Open"; icon: @image-url("../icons/folder.svg"); has_icon: true; height: 24px; clicked => { root.open_download_folder(); } }
                                 }
                             }
                         }
-                    }
 
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-
-                        VerticalLayout {
-                            padding: 11px;
-                            spacing: 3px;
-                            Text { text: "SQLITE DATABASE"; color: Theme.text_muted; font-size: 10px; font-weight: 700; }
-                            Text { text: root.db_path_text; color: Theme.text_primary; font-size: 12px; font-weight: 500; overflow: elide; }
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 10px; spacing: 2px;
+                                Text { text: "SQLITE DATABASE"; color: Theme.text_muted; font-size: 9.5px; font-weight: 700; }
+                                Text { text: root.db_path_text; color: Theme.text_primary; font-size: 11.5px; font-weight: 500; overflow: elide; }
+                            }
                         }
                     }
                 }
             }
         }
 
-        // 3. Supported Platforms Card
+        // 3. Docked Supported Extractors Panel
         Rectangle {
             background: Theme.card_bg;
-            border-radius: 12px;
+            border-radius: 6px;
             border-width: 1px;
             border-color: Theme.card_border;
+            clip: true;
 
             VerticalLayout {
-                padding: 16px;
-                spacing: 12px;
+                spacing: 0px;
 
-                Text {
-                    text: "Supported Extractors & Protocols";
-                    color: Theme.text_primary;
-                    font-size: 14px;
-                    font-weight: 700;
-                }
-
-                HorizontalLayout {
-                    spacing: 10px;
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-                        VerticalLayout {
-                            padding: 12px;
-                            spacing: 4px;
-                            Text { text: "YouTube"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
-                            Text { text: "4K/1080p 60fps DASH muxing, Shorts, playlists, and embedded subtitles."; color: Theme.text_muted; font-size: 11px; wrap: word-wrap; }
-                        }
-                    }
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-                        VerticalLayout {
-                            padding: 12px;
-                            spacing: 4px;
-                            Text { text: "KissKH Drama"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
-                            Text { text: "Series batch extractor, HLS keygen decryptor, and multi-language subtitles."; color: Theme.text_muted; font-size: 11px; wrap: word-wrap; }
-                        }
-                    }
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-                        VerticalLayout {
-                            padding: 12px;
-                            spacing: 4px;
-                            Text { text: "TikTok & Douyin"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
-                            Text { text: "Watermark-free HD MP4 video and direct original audio track extraction."; color: Theme.text_muted; font-size: 11px; wrap: word-wrap; }
-                        }
+                Rectangle {
+                    height: 30px;
+                    background: Theme.panel_header_bg;
+                    HorizontalLayout {
+                        padding-left: 12px; alignment: start;
+                        Text { text: "SUPPORTED EXTRACTORS & PROTOCOLS"; color: Theme.text_secondary; font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; vertical-alignment: center; }
                     }
                 }
 
-                HorizontalLayout {
-                    spacing: 10px;
+                Rectangle { height: 1px; background: Theme.divider; }
 
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-                        VerticalLayout {
-                            padding: 12px;
-                            spacing: 4px;
-                            Text { text: "Short Drama Series"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
-                            Text { text: "ShortMax, AnyReel, DramaBox, GoodShort series with episode range picker."; color: Theme.text_muted; font-size: 11px; wrap: word-wrap; }
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout { padding: 10px; spacing: 3px; Text { text: "YouTube"; color: Theme.text_primary; font-size: 12px; font-weight: 700; } Text { text: "4K/1080p 60fps DASH muxing, Shorts, playlists & subtitles."; color: Theme.text_muted; font-size: 10.5px; wrap: word-wrap; } }
+                        }
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout { padding: 10px; spacing: 3px; Text { text: "KissKH Drama"; color: Theme.text_primary; font-size: 12px; font-weight: 700; } Text { text: "Series batch extractor, HLS keygen decryptor & multi-lang subs."; color: Theme.text_muted; font-size: 10.5px; wrap: word-wrap; } }
+                        }
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout { padding: 10px; spacing: 3px; Text { text: "TikTok & Douyin"; color: Theme.text_primary; font-size: 12px; font-weight: 700; } Text { text: "Watermark-free HD MP4 video and direct original audio."; color: Theme.text_muted; font-size: 10.5px; wrap: word-wrap; } }
                         }
                     }
 
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-                        VerticalLayout {
-                            padding: 12px;
-                            spacing: 4px;
-                            Text { text: "Facebook & Social"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
-                            Text { text: "Public videos, Reels, Pinterest, Threads, Vimeo, and Dailymotion streams."; color: Theme.text_muted; font-size: 11px; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout { padding: 10px; spacing: 3px; Text { text: "Short Drama Series"; color: Theme.text_primary; font-size: 12px; font-weight: 700; } Text { text: "ShortMax, AnyReel, DramaBox, GoodShort range picker."; color: Theme.text_muted; font-size: 10.5px; wrap: word-wrap; } }
                         }
-                    }
-
-                    Rectangle {
-                        background: Theme.inner_bg;
-                        border-radius: 8px;
-                        border-width: 1px;
-                        border-color: Theme.inner_border;
-                        horizontal-stretch: 1;
-                        VerticalLayout {
-                            padding: 12px;
-                            spacing: 4px;
-                            Text { text: "Direct HLS / MP4"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
-                            Text { text: "Parallel .m3u8 segment streaming, AES-128 decryption, and HTTP range resume."; color: Theme.text_muted; font-size: 11px; wrap: word-wrap; }
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout { padding: 10px; spacing: 3px; Text { text: "Facebook & Social"; color: Theme.text_primary; font-size: 12px; font-weight: 700; } Text { text: "Public videos, Reels, Pinterest, Threads, Vimeo & Dailymotion."; color: Theme.text_muted; font-size: 10.5px; wrap: word-wrap; } }
+                        }
+                        Rectangle {
+                            background: Theme.inner_bg; border-radius: 4px; border-width: 1px; border-color: Theme.inner_border; horizontal-stretch: 1;
+                            VerticalLayout { padding: 10px; spacing: 3px; Text { text: "Direct HLS / MP4"; color: Theme.text_primary; font-size: 12px; font-weight: 700; } Text { text: "Parallel .m3u8 segments, AES-128 decryption & range resume."; color: Theme.text_muted; font-size: 10.5px; wrap: word-wrap; } }
                         }
                     }
                 }
             }
         }
 
-        // 4. Quick Links & Footer
+        // 4. Footer Links
         HorizontalLayout {
             alignment: space-between;
             padding-top: 2px;
 
             HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
-
-                ActionButton {
-                    text: "Downloads Folder";
-                    icon: @image-url("../icons/folder.svg");
-                    has_icon: true;
-                    height: 30px;
-                    clicked => { root.open_download_folder(); }
-                }
-
-                ActionButton {
-                    text: "Live Logs";
-                    icon: @image-url("../icons/logs.svg");
-                    has_icon: true;
-                    height: 30px;
-                    clicked => { root.open_logs(); }
-                }
-
-                ActionButton {
-                    text: "GitHub";
-                    icon: @image-url("../icons/link.svg");
-                    has_icon: true;
-                    height: 30px;
-                    clicked => { root.open_external_url("https://github.com/horrorbringer/NativeVideoDownloader"); }
-                }
-
-                ActionButton {
-                    text: "Report Issue";
-                    icon: @image-url("../icons/alert.svg");
-                    has_icon: true;
-                    height: 30px;
-                    clicked => { root.open_external_url("https://github.com/horrorbringer/NativeVideoDownloader/issues"); }
-                }
+                spacing: 6px;
+                ActionButton { text: "Downloads Folder"; icon: @image-url("../icons/folder.svg"); has_icon: true; height: 28px; clicked => { root.open_download_folder(); } }
+                ActionButton { text: "Console Logs"; icon: @image-url("../icons/logs.svg"); has_icon: true; height: 28px; clicked => { root.open_logs(); } }
+                ActionButton { text: "GitHub"; icon: @image-url("../icons/link.svg"); has_icon: true; height: 28px; clicked => { root.open_external_url("https://github.com/horrorbringer/NativeVideoDownloader"); } }
+                ActionButton { text: "Report Issue"; icon: @image-url("../icons/alert.svg"); has_icon: true; height: 28px; clicked => { root.open_external_url("https://github.com/horrorbringer/NativeVideoDownloader/issues"); } }
             }
 
             Text {
                 text: "MIT License · Open Source";
                 color: Theme.text_dimmed;
-                font-size: 11.5px;
+                font-size: 11px;
                 vertical-alignment: center;
             }
         }

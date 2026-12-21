@@ -4,27 +4,27 @@ export component ProgressBar inherits Rectangle {
     in property <float> progress: 0.0; // 0.0 to 1.0
     in property <string> status: "Downloading";
 
-    height: 6px;
-    border-radius: 3px;
-    background: Theme.is_dark ? #1b2232 : #e5e7eb;
+    height: 5px;
+    border-radius: 2.5px;
+    background: Theme.is_dark ? #2d2d2d : #d8d8d8;
     clip: true;
 
-    // Inner progress fill bar
+    // Adobe Spectrum clean linear progress fill
     Rectangle {
         x: 0;
         y: 0;
         height: parent.height;
         width: root.progress >= 1.0 ? parent.width :
-               root.progress <= 0.0 ? (root.status == "Downloading" ? 6px : 0px) :
-               Math.max(6px, Math.min(parent.width, parent.width * root.progress));
-        border-radius: 3px;
-        background: root.status == "Completed" ? (Theme.is_dark ? #10b981 : #059669) :
-                    root.status == "Paused" ? #f59e0b :
-                    root.status == "Failed" ? #ef4444 :
-                    root.status == "Retrying" ? #f97316 :
-                    (Theme.is_dark ? @linear-gradient(90deg, #38bdf8 0%, #818cf8 100%) : @linear-gradient(90deg, #2563eb 0%, #6366f1 100%));
+               root.progress <= 0.0 ? (root.status == "Downloading" ? 5px : 0px) :
+               Math.max(5px, Math.min(parent.width, parent.width * root.progress));
+        border-radius: 2.5px;
+        background: root.status == "Completed" ? Theme.success_text :
+                    root.status == "Paused" ? Theme.warning_text :
+                    root.status == "Failed" ? Theme.error_text :
+                    root.status == "Retrying" ? Theme.warning_text :
+                    Theme.primary_accent;
 
-        animate width { duration: 180ms; easing: ease-out; }
-        animate background { duration: 180ms; }
+        animate width { duration: 160ms; easing: ease-out; }
+        animate background { duration: 160ms; }
     }
 }
