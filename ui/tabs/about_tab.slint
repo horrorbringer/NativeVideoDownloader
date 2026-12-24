@@ -29,12 +29,14 @@ export component AboutTab inherits ScrollView {
     vertical-stretch: 1;
 
     VerticalLayout {
+        alignment: start;
         padding-right: 2px;
         padding-bottom: 12px;
         spacing: 10px;
 
         // 1. Adobe Creative Cloud-Style App Identity Banner
         Rectangle {
+            vertical-stretch: 0;
             background: Theme.card_bg;
             border-radius: 6px;
             border-width: 1px;
@@ -88,15 +90,19 @@ export component AboutTab inherits ScrollView {
                                 vertical-alignment: center;
                             }
 
-                            Rectangle {
-                                height: 20px;
-                                border-radius: 3px;
-                                background: Theme.accent_soft_bg;
-                                border-width: 1px;
-                                border-color: Theme.accent_soft_border;
-                                HorizontalLayout {
-                                    padding-left: 7px; padding-right: 7px; alignment: center;
-                                    Text { text: root.app_version; color: Theme.chip_text; font-size: 10.5px; font-weight: 700; vertical-alignment: center; }
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    horizontal-stretch: 0;
+                                    height: 20px;
+                                    border-radius: 3px;
+                                    background: Theme.accent_soft_bg;
+                                    border-width: 1px;
+                                    border-color: Theme.accent_soft_border;
+                                    HorizontalLayout {
+                                        padding-left: 7px; padding-right: 7px; alignment: center;
+                                        Text { text: root.app_version; color: Theme.chip_text; font-size: 10.5px; font-weight: 700; vertical-alignment: center; }
+                                    }
                                 }
                             }
                         }
@@ -145,6 +151,7 @@ export component AboutTab inherits ScrollView {
 
         // 2. Docked System & Engine Diagnostics Panel
         Rectangle {
+            vertical-stretch: 0;
             background: Theme.card_bg;
             border-radius: 6px;
             border-width: 1px;
@@ -188,6 +195,7 @@ export component AboutTab inherits ScrollView {
                     spacing: 10px;
 
                     if root.engine_update_status != "": Rectangle {
+                        vertical-stretch: 0;
                         background: Theme.info_bg;
                         border-radius: 4px;
                         border-width: 1px;
@@ -272,6 +280,7 @@ export component AboutTab inherits ScrollView {
 
         // 3. Docked Supported Extractors Panel
         Rectangle {
+            vertical-stretch: 0;
             background: Theme.card_bg;
             border-radius: 6px;
             border-width: 1px;

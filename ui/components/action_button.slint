@@ -29,6 +29,8 @@ export component ActionButton inherits Rectangle {
                   Theme.btn_secondary_border;
     animate border-color { duration: 100ms; }
     height: 28px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
 
     HorizontalLayout {
         padding-left: root.text == "" ? 7px : (root.primary ? 13px : 10px);

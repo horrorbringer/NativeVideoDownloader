@@ -68,21 +68,24 @@ export component StreamSelectorModal inherits Rectangle {
                     alignment: center;
 
                     // Glow icon badge
-                    Rectangle {
-                        width: 36px;
-                        height: 36px;
-                        border-radius: 8px;
-                        background: Theme.accent_soft_bg;
-                        border-width: 1px;
-                        border-color: Theme.accent_soft_border;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 36px;
+                            height: 36px;
+                            border-radius: 8px;
+                            background: Theme.accent_soft_bg;
+                            border-width: 1px;
+                            border-color: Theme.accent_soft_border;
 
-                        Image {
-                            source: @image-url("../icons/sparkles.svg");
-                            width: 18px;
-                            height: 18px;
-                            colorize: Theme.primary_accent;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
+                            Image {
+                                source: @image-url("../icons/sparkles.svg");
+                                width: 18px;
+                                height: 18px;
+                                colorize: Theme.primary_accent;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
                         }
                     }
 
@@ -136,25 +139,28 @@ export component StreamSelectorModal inherits Rectangle {
                     Rectangle { horizontal-stretch: 1; }
 
                     // Close Button (X)
-                    close_btn := Rectangle {
-                        width: 32px;
-                        height: 32px;
-                        border-radius: 8px;
-                        background: close_touch.has_hover ? Theme.btn_secondary_hover : #00000000;
-                        animate background { duration: 100ms; }
+                    VerticalLayout {
+                        alignment: center;
+                        close_btn := Rectangle {
+                            width: 32px;
+                            height: 32px;
+                            border-radius: 8px;
+                            background: close_touch.has_hover ? Theme.btn_secondary_hover : #00000000;
+                            animate background { duration: 100ms; }
 
-                        Image {
-                            source: @image-url("../icons/x.svg");
-                            width: 16px;
-                            height: 16px;
-                            colorize: close_touch.has_hover ? Theme.text_primary : Theme.text_muted;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                        }
+                            Image {
+                                source: @image-url("../icons/x.svg");
+                                width: 16px;
+                                height: 16px;
+                                colorize: close_touch.has_hover ? Theme.text_primary : Theme.text_muted;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
 
-                        close_touch := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.close(); }
+                            close_touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.close(); }
+                            }
                         }
                     }
                 }
@@ -168,6 +174,7 @@ export component StreamSelectorModal inherits Rectangle {
                 vertical-stretch: 1;
 
                 VerticalLayout {
+                    alignment: start;
                     padding: 18px;
                     spacing: 16px;
 
@@ -303,22 +310,25 @@ export component StreamSelectorModal inherits Rectangle {
                                     alignment: center;
 
                                     // Radio Selection Indicator
-                                    radio_outer := Rectangle {
-                                        width: 18px;
-                                        height: 18px;
-                                        border-radius: 9px;
-                                        border-width: 1.5px;
-                                        border-color: idx == root.selected_index ? Theme.primary_accent : Theme.text_muted;
-                                        background: idx == root.selected_index ? Theme.primary_accent : #00000000;
-                                        animate background { duration: 120ms; }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        radio_outer := Rectangle {
+                                            width: 18px;
+                                            height: 18px;
+                                            border-radius: 9px;
+                                            border-width: 1.5px;
+                                            border-color: idx == root.selected_index ? Theme.primary_accent : Theme.text_muted;
+                                            background: idx == root.selected_index ? Theme.primary_accent : #00000000;
+                                            animate background { duration: 120ms; }
 
-                                        if idx == root.selected_index: Rectangle {
-                                            width: 6px;
-                                            height: 6px;
-                                            border-radius: 3px;
-                                            background: #ffffff;
-                                            x: (parent.width - self.width) / 2;
-                                            y: (parent.height - self.height) / 2;
+                                            if idx == root.selected_index: Rectangle {
+                                                width: 6px;
+                                                height: 6px;
+                                                border-radius: 3px;
+                                                background: #ffffff;
+                                                x: (parent.width - self.width) / 2;
+                                                y: (parent.height - self.height) / 2;
+                                            }
                                         }
                                     }
 
@@ -521,25 +531,31 @@ export component StreamSelectorModal inherits Rectangle {
                     Rectangle { horizontal-stretch: 1; }
 
                     // Cancel
-                    ActionButton {
-                        text: "Cancel";
-                        height: 30px;
-                        clicked => { root.close(); }
+                    VerticalLayout {
+                        alignment: center;
+                        ActionButton {
+                            text: "Cancel";
+                            height: 30px;
+                            clicked => { root.close(); }
+                        }
                     }
 
                     // Download Selected Stream
-                    ActionButton {
-                        text: "Download Selected Stream";
-                        icon: @image-url("../icons/download.svg");
-                        has_icon: true;
-                        primary: true;
-                        height: 30px;
-                        clicked => {
-                            // Compute quality spec
-                            root.confirm_download(
-                                (root.selected_index < root.stream_items.length ? root.stream_items[root.selected_index].format_id : "best")
-                                + (root.container_mode == 1 ? "|remux:mp4" : (root.container_mode == 2 ? "|remux:mkv" : ""))
-                            );
+                    VerticalLayout {
+                        alignment: center;
+                        ActionButton {
+                            text: "Download Selected Stream";
+                            icon: @image-url("../icons/download.svg");
+                            has_icon: true;
+                            primary: true;
+                            height: 30px;
+                            clicked => {
+                                // Compute quality spec
+                                root.confirm_download(
+                                    (root.selected_index < root.stream_items.length ? root.stream_items[root.selected_index].format_id : "best")
+                                    + (root.container_mode == 1 ? "|remux:mp4" : (root.container_mode == 2 ? "|remux:mkv" : ""))
+                                );
+                            }
                         }
                     }
                 }

@@ -1401,8 +1401,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let total_current_speed: f64 = jobs
                     .iter()
                     .filter(|j| j.status == DownloadStatus::Downloading)
-                    .map(|j| j.speed_bytes_sec)
-                    .sum();
+                    .map(|j| j.speed_bytes_sec.max(0.0))
+                    .fold(0.0_f64, |acc, s| acc + s);
 
                 let total_downloaded: u64 = jobs
                     .iter()

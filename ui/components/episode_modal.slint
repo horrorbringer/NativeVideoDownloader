@@ -110,23 +110,27 @@ export component EpisodeModal inherits Rectangle {
                                 }
 
                                 // Counter Badge
-                                Rectangle {
-                                    background: root.selected_count > 0 ? (Theme.is_dark ? #172554 : #dbeafe) : Theme.error_bg;
-                                    border-radius: 4px;
-                                    border-width: 1px;
-                                    border-color: root.selected_count > 0 ? (Theme.is_dark ? #2563eb : #93c5fd) : Theme.error_border;
-                                    height: 20px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        horizontal-stretch: 0;
+                                        background: root.selected_count > 0 ? (Theme.is_dark ? #172554 : #dbeafe) : Theme.error_bg;
+                                        border-radius: 4px;
+                                        border-width: 1px;
+                                        border-color: root.selected_count > 0 ? (Theme.is_dark ? #2563eb : #93c5fd) : Theme.error_border;
+                                        height: 20px;
 
-                                    HorizontalLayout {
-                                        padding-left: 7px;
-                                        padding-right: 7px;
-                                        alignment: center;
-                                        Text {
-                                            text: root.selected_count + " of " + root.episodes.length + " Selected";
-                                            color: root.selected_count > 0 ? (Theme.is_dark ? #60a5fa : #1d4ed8) : Theme.error_text;
-                                            font-size: 11px;
-                                            font-weight: 700;
-                                            vertical-alignment: center;
+                                        HorizontalLayout {
+                                            padding-left: 7px;
+                                            padding-right: 7px;
+                                            alignment: center;
+                                            Text {
+                                                text: root.selected_count + " of " + root.episodes.length + " Selected";
+                                                color: root.selected_count > 0 ? (Theme.is_dark ? #60a5fa : #1d4ed8) : Theme.error_text;
+                                                font-size: 11px;
+                                                font-weight: 700;
+                                                vertical-alignment: center;
+                                            }
                                         }
                                     }
                                 }
@@ -262,10 +266,12 @@ export component EpisodeModal inherits Rectangle {
 
             // Scrollable Episode Item List
             Rectangle {
+                vertical-stretch: 1;
                 background: Theme.card_bg;
 
                 ScrollView {
                     VerticalLayout {
+                        alignment: start;
                         padding-left: 20px;
                         padding-right: 20px;
                         padding-top: 12px;
@@ -297,45 +303,50 @@ export component EpisodeModal inherits Rectangle {
                                     alignment: start;
 
                                     // Checkbox indicator
-                                    Rectangle {
-                                        width: 18px;
-                                        height: 18px;
-                                        border-radius: 4px;
-                                        border-width: 1px;
-                                        background: ep.selected ? Theme.primary_accent : Theme.card_bg;
-                                        border-color: ep.selected ? Theme.primary_border : Theme.card_border;
-                                        y: (parent.height - self.height) / 2;
-                                        animate background { duration: 100ms; }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 18px;
+                                            height: 18px;
+                                            border-radius: 4px;
+                                            border-width: 1px;
+                                            background: ep.selected ? Theme.primary_accent : Theme.card_bg;
+                                            border-color: ep.selected ? Theme.primary_border : Theme.card_border;
+                                            animate background { duration: 100ms; }
 
-                                        if ep.selected: Image {
-                                            source: @image-url("../icons/check.svg");
-                                            width: 11px;
-                                            height: 11px;
-                                            colorize: #ffffff;
-                                            x: (parent.width - self.width) / 2;
-                                            y: (parent.height - self.height) / 2;
+                                            if ep.selected: Image {
+                                                source: @image-url("../icons/check.svg");
+                                                width: 11px;
+                                                height: 11px;
+                                                colorize: #ffffff;
+                                                x: (parent.width - self.width) / 2;
+                                                y: (parent.height - self.height) / 2;
+                                            }
                                         }
                                     }
 
                                     // Episode Index Tag
-                                    Rectangle {
-                                        height: 22px;
-                                        border-radius: 4px;
-                                        background: ep.selected ? Theme.sidebar_brand_bg : Theme.sidebar_status_bg;
-                                        border-width: 1px;
-                                        border-color: ep.selected ? Theme.sidebar_brand_border : Theme.sidebar_status_border;
-                                        y: (parent.height - self.height) / 2;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            horizontal-stretch: 0;
+                                            height: 22px;
+                                            border-radius: 4px;
+                                            background: ep.selected ? Theme.sidebar_brand_bg : Theme.sidebar_status_bg;
+                                            border-width: 1px;
+                                            border-color: ep.selected ? Theme.sidebar_brand_border : Theme.sidebar_status_border;
 
-                                        HorizontalLayout {
-                                            padding-left: 8px;
-                                            padding-right: 8px;
-                                            alignment: center;
-                                            Text {
-                                                text: "EP " + (ep.index + 1);
-                                                color: ep.selected ? Theme.brand_purple : Theme.text_secondary;
-                                                font-size: 11px;
-                                                font-weight: 700;
-                                                vertical-alignment: center;
+                                            HorizontalLayout {
+                                                padding-left: 8px;
+                                                padding-right: 8px;
+                                                alignment: center;
+                                                Text {
+                                                    text: "EP " + (ep.index + 1);
+                                                    color: ep.selected ? Theme.brand_purple : Theme.text_secondary;
+                                                    font-size: 11px;
+                                                    font-weight: 700;
+                                                    vertical-alignment: center;
+                                                }
                                             }
                                         }
                                     }

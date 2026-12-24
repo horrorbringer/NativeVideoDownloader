@@ -72,21 +72,24 @@ export component UpdateModal inherits Rectangle {
                     alignment: center;
 
                     // Glow Update Icon
-                    Rectangle {
-                        width: 40px;
-                        height: 40px;
-                        border-radius: 10px;
-                        background: Theme.is_dark ? #10b98122 : #10b98115;
-                        border-width: 1px;
-                        border-color: #10b98155;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 10px;
+                            background: Theme.is_dark ? #10b98122 : #10b98115;
+                            border-width: 1px;
+                            border-color: #10b98155;
 
-                        Image {
-                            source: root.is_ready_to_restart ? @image-url("../icons/check.svg") : @image-url("../icons/sparkles.svg");
-                            width: 20px;
-                            height: 20px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            colorize: root.is_ready_to_restart ? #10b981 : Theme.primary_accent;
+                            Image {
+                                source: root.is_ready_to_restart ? @image-url("../icons/check.svg") : @image-url("../icons/sparkles.svg");
+                                width: 20px;
+                                height: 20px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                colorize: root.is_ready_to_restart ? #10b981 : Theme.primary_accent;
+                            }
                         }
                     }
 
@@ -139,24 +142,27 @@ export component UpdateModal inherits Rectangle {
                     }
 
                     // Close Button (disabled while downloading)
-                    if (!root.is_downloading): Rectangle {
-                        width: 30px;
-                        height: 30px;
-                        border-radius: 6px;
-                        background: close_hover.has-hover ? (Theme.is_dark ? #283049 : #e2e8f0) : #00000000;
+                    if (!root.is_downloading): VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 30px;
+                            height: 30px;
+                            border-radius: 6px;
+                            background: close_hover.has-hover ? (Theme.is_dark ? #283049 : #e2e8f0) : #00000000;
 
-                        close_hover := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.close(); }
-                        }
+                            close_hover := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.close(); }
+                            }
 
-                        Image {
-                            source: @image-url("../icons/x.svg");
-                            width: 14px;
-                            height: 14px;
-                            x: (parent.width - self.width) / 2;
-                            y: (parent.height - self.height) / 2;
-                            colorize: Theme.text_muted;
+                            Image {
+                                source: @image-url("../icons/x.svg");
+                                width: 14px;
+                                height: 14px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                colorize: Theme.text_muted;
+                            }
                         }
                     }
                 }
@@ -365,41 +371,53 @@ export component UpdateModal inherits Rectangle {
                     alignment: end;
 
                     // Browser release link button
-                    ActionButton {
-                        text: "View on GitHub";
-                        icon: @image-url("../icons/link.svg");
-                        has_icon: true;
-                        height: 36px;
-                        clicked => { root.open_browser_release(); }
+                    VerticalLayout {
+                        alignment: center;
+                        ActionButton {
+                            text: "View on GitHub";
+                            icon: @image-url("../icons/link.svg");
+                            has_icon: true;
+                            height: 36px;
+                            clicked => { root.open_browser_release(); }
+                        }
                     }
 
                     // Cancel / Dismiss button
-                    if (!root.is_downloading): ActionButton {
-                        text: root.is_ready_to_restart ? "Later" : "Close";
-                        height: 36px;
-                        clicked => { root.close(); }
+                    if (!root.is_downloading): VerticalLayout {
+                        alignment: center;
+                        ActionButton {
+                            text: root.is_ready_to_restart ? "Later" : "Close";
+                            height: 36px;
+                            clicked => { root.close(); }
+                        }
                     }
 
                     // Restart App Button (When downloaded and swapped)
-                    if (root.is_ready_to_restart): ActionButton {
-                        text: "Restart App Now";
-                        icon: @image-url("../icons/refresh.svg");
-                        has_icon: true;
-                        primary: true;
-                        height: 36px;
-                        clicked => { root.restart_app_now(); }
+                    if (root.is_ready_to_restart): VerticalLayout {
+                        alignment: center;
+                        ActionButton {
+                            text: "Restart App Now";
+                            icon: @image-url("../icons/refresh.svg");
+                            has_icon: true;
+                            primary: true;
+                            height: 36px;
+                            clicked => { root.restart_app_now(); }
+                        }
                     }
 
                     // In-Place Update Action Button
-                    if (!root.is_ready_to_restart): ActionButton {
-                        text: root.is_downloading ? "Downloading..." : "Update In-Place (Auto)";
-                        icon: @image-url("../icons/download.svg");
-                        has_icon: true;
-                        primary: true;
-                        height: 36px;
-                        clicked => {
-                            if (!root.is_downloading) {
-                                root.start_update();
+                    if (!root.is_ready_to_restart): VerticalLayout {
+                        alignment: center;
+                        ActionButton {
+                            text: root.is_downloading ? "Downloading..." : "Update In-Place (Auto)";
+                            icon: @image-url("../icons/download.svg");
+                            has_icon: true;
+                            primary: true;
+                            height: 36px;
+                            clicked => {
+                                if (!root.is_downloading) {
+                                    root.start_update();
+                                }
                             }
                         }
                     }

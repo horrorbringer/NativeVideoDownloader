@@ -107,6 +107,7 @@ export component HomeTab inherits ScrollView {
 
         // Error Alert Strip
         if root.has_error: Rectangle {
+            vertical-stretch: 0;
             background: Theme.error_bg;
             border-radius: 5px;
             border-width: 1px;
@@ -178,6 +179,7 @@ export component HomeTab inherits ScrollView {
         // PANEL 1: MEDIA INGEST (Single URL / Batch Queue Tabbed Studio Panel)
         // =========================================================================
         Rectangle {
+            vertical-stretch: 0;
             background: Theme.card_bg;
             border-radius: 6px;
             border-width: 1px;
@@ -204,6 +206,8 @@ export component HomeTab inherits ScrollView {
 
                             // Single URL Panel Tab
                             Rectangle {
+                                horizontal-stretch: 0;
+                                height: 32px;
                                 background: !root.batch_mode ? Theme.card_bg : (single_touch.has-hover ? Theme.nav_hover_bg : transparent);
 
                                 HorizontalLayout {
@@ -246,6 +250,8 @@ export component HomeTab inherits ScrollView {
 
                             // Batch Queue Panel Tab
                             Rectangle {
+                                horizontal-stretch: 0;
+                                height: 32px;
                                 background: root.batch_mode ? Theme.card_bg : (batch_touch.has-hover ? Theme.nav_hover_bg : transparent);
 
                                 HorizontalLayout {
@@ -295,6 +301,7 @@ export component HomeTab inherits ScrollView {
                             VerticalLayout {
                                 alignment: center;
                                 Rectangle {
+                                    horizontal-stretch: 0;
                                     background: root.selected_cookies_browser_index > 0 ? Theme.info_bg : Theme.inner_bg;
                                     border-radius: 4px;
                                     border-width: 1px;
@@ -481,6 +488,7 @@ export component HomeTab inherits ScrollView {
                     }
 
                     if root.batch_detected_count > 0: Rectangle {
+                        vertical-stretch: 0;
                         background: Theme.info_bg;
                         border-radius: 4px;
                         border-width: 1px;
@@ -530,10 +538,12 @@ export component HomeTab inherits ScrollView {
 
                         ScrollView {
                             VerticalLayout {
+                                alignment: start;
                                 padding: 4px;
                                 spacing: 3px;
 
                                 for item in root.batch_items: Rectangle {
+                                    vertical-stretch: 0;
                                     background: Theme.card_bg;
                                     border-radius: 4px;
                                     border-width: 1px;
@@ -660,6 +670,7 @@ export component HomeTab inherits ScrollView {
         // PANEL 2: STREAM INSPECTOR (Single URL Analysis Output)
         // =========================================================================
         if !root.batch_mode && root.has_metadata: Rectangle {
+            vertical-stretch: 0;
             background: Theme.card_bg;
             border-radius: 6px;
             border-width: 1px;
@@ -839,6 +850,7 @@ export component HomeTab inherits ScrollView {
                                 alignment: start;
 
                                 if !root.is_playlist && root.video_resolution != "": Rectangle {
+                                    horizontal-stretch: 0;
                                     background: Theme.inner_bg;
                                     border-radius: 3px;
                                     border-width: 1px;
@@ -851,6 +863,7 @@ export component HomeTab inherits ScrollView {
                                 }
 
                                 if !root.is_playlist && root.video_fps_text != "": Rectangle {
+                                    horizontal-stretch: 0;
                                     background: Theme.inner_bg;
                                     border-radius: 3px;
                                     border-width: 1px;
@@ -863,6 +876,7 @@ export component HomeTab inherits ScrollView {
                                 }
 
                                 if !root.is_playlist && root.video_size_text != "": Rectangle {
+                                    horizontal-stretch: 0;
                                     background: Theme.inner_bg;
                                     border-radius: 3px;
                                     border-width: 1px;
@@ -875,6 +889,7 @@ export component HomeTab inherits ScrollView {
                                 }
 
                                 if !root.is_playlist && root.video_duration != "": Rectangle {
+                                    horizontal-stretch: 0;
                                     background: Theme.inner_bg;
                                     border-radius: 3px;
                                     border-width: 1px;
@@ -887,6 +902,7 @@ export component HomeTab inherits ScrollView {
                                 }
 
                                 if !root.is_playlist && root.video_codecs_text != "": Rectangle {
+                                    horizontal-stretch: 0;
                                     background: Theme.inner_bg;
                                     border-radius: 3px;
                                     border-width: 1px;
@@ -980,10 +996,12 @@ export component HomeTab inherits ScrollView {
 
                             ScrollView {
                                 VerticalLayout {
+                                    alignment: start;
                                     padding: 4px;
                                     spacing: 2px;
 
                                     for ep in root.playlist_episodes: Rectangle {
+                                        vertical-stretch: 0;
                                         background: ep.selected ? (touch.has-hover ? Theme.nav_active_bg : Theme.accent_soft_bg) :
                                                     (touch.has-hover ? Theme.card_hover : transparent);
                                         border-radius: 3px;
@@ -1006,22 +1024,24 @@ export component HomeTab inherits ScrollView {
                                                 spacing: 8px;
                                                 alignment: start;
 
-                                                Rectangle {
-                                                    width: 14px;
-                                                    height: 14px;
-                                                    border-radius: 3px;
-                                                    border-width: 1px;
-                                                    background: ep.selected ? Theme.primary_accent : Theme.input_bg;
-                                                    border-color: ep.selected ? Theme.primary_border : Theme.input_border;
-                                                    y: (parent.height - self.height) / 2;
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    Rectangle {
+                                                        width: 14px;
+                                                        height: 14px;
+                                                        border-radius: 3px;
+                                                        border-width: 1px;
+                                                        background: ep.selected ? Theme.primary_accent : Theme.input_bg;
+                                                        border-color: ep.selected ? Theme.primary_border : Theme.input_border;
 
-                                                    if ep.selected: Image {
-                                                        source: @image-url("../icons/check.svg");
-                                                        width: 9px;
-                                                        height: 9px;
-                                                        colorize: #ffffff;
-                                                        x: (parent.width - self.width) / 2;
-                                                        y: (parent.height - self.height) / 2;
+                                                        if ep.selected: Image {
+                                                            source: @image-url("../icons/check.svg");
+                                                            width: 9px;
+                                                            height: 9px;
+                                                            colorize: #ffffff;
+                                                            x: (parent.width - self.width) / 2;
+                                                            y: (parent.height - self.height) / 2;
+                                                        }
                                                     }
                                                 }
 
@@ -1117,6 +1137,7 @@ export component HomeTab inherits ScrollView {
 
                     // Audio Encoder Settings (when Extract Audio active)
                     if root.selected_format_index == 4: Rectangle {
+                        vertical-stretch: 0;
                         background: Theme.inner_bg;
                         border-radius: 4px;
                         border-width: 1px;
@@ -1188,6 +1209,7 @@ export component HomeTab inherits ScrollView {
 
                     // Subtitle Languages Grid
                     if root.download_subtitles: Rectangle {
+                        vertical-stretch: 0;
                         background: Theme.inner_bg;
                         border-radius: 4px;
                         border-width: 1px;
@@ -1288,6 +1310,7 @@ export component HomeTab inherits ScrollView {
         // STUDIO VIEWPORT EMPTY STATE (Adobe Premiere / Media Encoder Canvas)
         // =========================================================================
         if !root.batch_mode && !root.has_metadata && !root.is_analyzing: Rectangle {
+            vertical-stretch: 0;
             background: Theme.card_bg;
             border-radius: 6px;
             border-width: 1px;

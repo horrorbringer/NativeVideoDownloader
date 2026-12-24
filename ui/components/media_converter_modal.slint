@@ -142,11 +142,13 @@ export component MediaConverterModal inherits Rectangle {
                 vertical-stretch: 1;
 
                 VerticalLayout {
+                    alignment: start;
                     padding: 14px;
                     spacing: 16px;
 
                     // 1. Source Media Card
                     Rectangle {
+                        vertical-stretch: 0;
                         background: Theme.inner_bg;
                         border-radius: 8px;
                         border-width: 1px;
@@ -319,6 +321,7 @@ export component MediaConverterModal inherits Rectangle {
 
                     // 4. Status or Success Banner
                     if (root.is_converting || root.is_success || root.has_error): Rectangle {
+                        vertical-stretch: 0;
                         background: root.has_error ? (Theme.is_dark ? #331317 : #fee2e2) :
                                     root.is_success ? (Theme.is_dark ? #0e291b : #dcfce7) :
                                     (Theme.is_dark ? #1e1b4b : #eff6ff);
@@ -410,12 +413,15 @@ export component MediaConverterModal inherits Rectangle {
                         alignment: start;
                         spacing: 8px;
 
-                        if root.last_output_path != "": ActionButton {
-                            text: "Show Converted File";
-                            icon: @image-url("../icons/folder.svg");
-                            has_icon: true;
-                            height: 34px;
-                            clicked => { root.open_output_folder(root.last_output_path); }
+                        if root.last_output_path != "": VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: "Show Converted File";
+                                icon: @image-url("../icons/folder.svg");
+                                has_icon: true;
+                                height: 34px;
+                                clicked => { root.open_output_folder(root.last_output_path); }
+                            }
                         }
                     }
 
@@ -423,27 +429,33 @@ export component MediaConverterModal inherits Rectangle {
                         spacing: 10px;
                         alignment: end;
 
-                        ActionButton {
-                            text: root.is_success ? "Done" : "Cancel";
-                            height: 34px;
-                            enabled: !root.is_converting;
-                            clicked => { root.close(); }
+                        VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: root.is_success ? "Done" : "Cancel";
+                                height: 34px;
+                                enabled: !root.is_converting;
+                                clicked => { root.close(); }
+                            }
                         }
 
-                        ActionButton {
-                            text: root.is_converting ? "Converting..." : "Start Conversion";
-                            icon: @image-url("../icons/sparkles.svg");
-                            has_icon: true;
-                            primary: true;
-                            loading: root.is_converting;
-                            enabled: !root.is_converting && root.source_file_path != "";
-                            height: 34px;
-                            clicked => {
-                                root.start_conversion(
-                                    root.source_file_path,
-                                    root.selected_format_index,
-                                    root.selected_bitrate_index
-                                );
+                        VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: root.is_converting ? "Converting..." : "Start Conversion";
+                                icon: @image-url("../icons/sparkles.svg");
+                                has_icon: true;
+                                primary: true;
+                                loading: root.is_converting;
+                                enabled: !root.is_converting && root.source_file_path != "";
+                                height: 34px;
+                                clicked => {
+                                    root.start_conversion(
+                                        root.source_file_path,
+                                        root.selected_format_index,
+                                        root.selected_bitrate_index
+                                    );
+                                }
                             }
                         }
                     }

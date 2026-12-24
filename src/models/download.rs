@@ -88,6 +88,10 @@ impl DownloadProgress {
         const KB: f64 = 1024.0;
         const MB: f64 = KB * 1024.0;
 
+        if !speed.is_finite() || speed <= 0.0 {
+            return "0 B/s".to_string();
+        }
+
         if speed >= MB {
             format!("{:.2} MB/s", speed / MB)
         } else if speed >= KB {

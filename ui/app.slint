@@ -433,6 +433,8 @@ export component AppWindow inherits Window {
 
                     // Tab 0: Home (Ingest)
                     Rectangle {
+                        horizontal-stretch: 0;
+                        height: 38px;
                         background: root.active_tab == 0 ? transparent : (wt0.has-hover ? Theme.nav_hover_bg : transparent);
                         border-radius: 4px;
 
@@ -466,6 +468,8 @@ export component AppWindow inherits Window {
 
                     // Tab 1: Queue (Downloads)
                     Rectangle {
+                        horizontal-stretch: 0;
+                        height: 38px;
                         background: root.active_tab == 1 ? transparent : (wt1.has-hover ? Theme.nav_hover_bg : transparent);
                         border-radius: 4px;
 
@@ -524,6 +528,8 @@ export component AppWindow inherits Window {
 
                     // Tab 2: History
                     Rectangle {
+                        horizontal-stretch: 0;
+                        height: 38px;
                         background: root.active_tab == 2 ? transparent : (wt2.has-hover ? Theme.nav_hover_bg : transparent);
                         border-radius: 4px;
 
@@ -560,6 +566,8 @@ export component AppWindow inherits Window {
 
                     // Tab 3: Logs
                     Rectangle {
+                        horizontal-stretch: 0;
+                        height: 38px;
                         background: root.active_tab == 3 ? transparent : (wt3.has-hover ? Theme.nav_hover_bg : transparent);
                         border-radius: 4px;
 
@@ -593,6 +601,8 @@ export component AppWindow inherits Window {
 
                     // Tab 4: Preferences
                     Rectangle {
+                        horizontal-stretch: 0;
+                        height: 38px;
                         background: root.active_tab == 4 ? transparent : (wt4.has-hover ? Theme.nav_hover_bg : transparent);
                         border-radius: 4px;
 
@@ -626,6 +636,8 @@ export component AppWindow inherits Window {
 
                     // Tab 5: About
                     Rectangle {
+                        horizontal-stretch: 0;
+                        height: 38px;
                         background: root.active_tab == 5 ? transparent : (wt5.has-hover ? Theme.nav_hover_bg : transparent);
                         border-radius: 4px;
 
@@ -666,6 +678,7 @@ export component AppWindow inherits Window {
                     VerticalLayout {
                         alignment: center;
                         Rectangle {
+                            horizontal-stretch: 0;
                             background: root.has_error ? Theme.error_bg :
                                         root.is_analyzing ? Theme.info_bg :
                                         root.active_downloads_count > 0 ? Theme.warning_bg :
@@ -1212,46 +1225,50 @@ export component AppWindow inherits Window {
                     alignment: end;
 
                     // Quick Bandwidth Limit Toggle
-                    Rectangle {
-                        height: 18px;
-                        border-radius: 3px;
-                        background: speed_touch.has-hover ? Theme.btn_secondary_hover : transparent;
-                        animate background { duration: 100ms; }
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            horizontal-stretch: 0;
+                            height: 18px;
+                            border-radius: 3px;
+                            background: speed_touch.has-hover ? Theme.btn_secondary_hover : transparent;
+                            animate background { duration: 100ms; }
 
-                        HorizontalLayout {
-                            padding-left: 6px;
-                            padding-right: 6px;
-                            spacing: 4px;
-                            alignment: center;
-
-                            VerticalLayout {
+                            HorizontalLayout {
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                spacing: 4px;
                                 alignment: center;
-                                Image {
-                                    source: @image-url("icons/bolt.svg");
-                                    width: 10px;
-                                    height: 10px;
-                                    colorize: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Image {
+                                        source: @image-url("icons/bolt.svg");
+                                        width: 10px;
+                                        height: 10px;
+                                        colorize: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
+                                    }
+                                }
+
+                                Text {
+                                    text: "Cap: " + (root.selected_speed_limit_index == 0 ? "Max" :
+                                          root.selected_speed_limit_index == 1 ? "2 MB/s" :
+                                          root.selected_speed_limit_index == 2 ? "5 MB/s" :
+                                          root.selected_speed_limit_index == 3 ? "10 MB/s" :
+                                          root.selected_speed_limit_index == 4 ? "20 MB/s" : "Custom");
+                                    color: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
+                                    font-size: 10.5px;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
                                 }
                             }
 
-                            Text {
-                                text: "Cap: " + (root.selected_speed_limit_index == 0 ? "Max" :
-                                      root.selected_speed_limit_index == 1 ? "2 MB/s" :
-                                      root.selected_speed_limit_index == 2 ? "5 MB/s" :
-                                      root.selected_speed_limit_index == 3 ? "10 MB/s" :
-                                      root.selected_speed_limit_index == 4 ? "20 MB/s" : "Custom");
-                                color: root.selected_speed_limit_index > 0 ? Theme.warning_text : Theme.text_muted;
-                                font-size: 10.5px;
-                                font-weight: 500;
-                                vertical-alignment: center;
-                            }
-                        }
-
-                        speed_touch := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => {
-                                let next_idx = root.selected_speed_limit_index >= 4 ? 0 : (root.selected_speed_limit_index + 1);
-                                root.set_speed_limit(next_idx);
+                            speed_touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    let next_idx = root.selected_speed_limit_index >= 4 ? 0 : (root.selected_speed_limit_index + 1);
+                                    root.set_speed_limit(next_idx);
+                                }
                             }
                         }
                     }

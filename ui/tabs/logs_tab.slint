@@ -19,6 +19,7 @@ export component LogsTab inherits VerticalLayout {
     callback copy_logs();
     callback clear_logs();
 
+    vertical-stretch: 1;
     spacing: 0px;
 
     // Single Docked Adobe Studio Console Panel
@@ -31,7 +32,8 @@ export component LogsTab inherits VerticalLayout {
         clip: true;
 
         VerticalLayout {
-            spacing: 0px;
+            vertical-stretch: 1;
+    spacing: 0px;
 
             // Docked Console Header
             Rectangle {
@@ -197,10 +199,12 @@ export component LogsTab inherits VerticalLayout {
                     height: 100%;
 
                     VerticalLayout {
+                        alignment: start;
                         padding: 6px;
                         spacing: 1px;
 
                         for entry in root.log_entries: Rectangle {
+                            vertical-stretch: 0;
                             background: touch.has-hover ? Theme.card_hover : (
                                 entry.level == "ERROR" ? Theme.error_bg :
                                 entry.level == "WARN" ? Theme.warning_bg :

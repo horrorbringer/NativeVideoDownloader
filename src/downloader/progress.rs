@@ -139,6 +139,9 @@ mod tests {
 
         assert_eq!(p.format_eta(), "1m 05s");
         assert_eq!(p.format_speed(), "2.50 MB/s");
+        assert_eq!(DownloadProgress::format_speed_val(-0.0), "0 B/s");
+        assert_eq!(DownloadProgress::format_speed_val(-12.5), "0 B/s");
+        assert_eq!(DownloadProgress::format_speed_val(f64::NAN), "0 B/s");
     }
 
     #[test]

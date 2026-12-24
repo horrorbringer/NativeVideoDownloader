@@ -35,10 +35,12 @@ export component HistoryTab inherits VerticalLayout {
     callback copy_file_path(string);
     callback open_converter(string, string);
 
+    vertical-stretch: 1;
     spacing: 10px;
 
     // 1. Compact Studio Summary Metrics Bar
     Rectangle {
+        vertical-stretch: 0;
         background: Theme.card_bg;
         border-radius: 6px;
         border-width: 1px;
@@ -240,6 +242,7 @@ export component HistoryTab inherits VerticalLayout {
 
             // Filter Sub-Toolbar
             Rectangle {
+                vertical-stretch: 0;
                 background: Theme.card_alt_bg;
 
                 VerticalLayout {
@@ -410,9 +413,11 @@ export component HistoryTab inherits VerticalLayout {
                 vertical-stretch: 1;
 
                 VerticalLayout {
+                    alignment: start;
                     spacing: 0px;
 
                     for item in root.history_items: Rectangle {
+                        vertical-stretch: 0;
                         background: item.selected ? Theme.accent_soft_bg : (touch.has-hover ? Theme.card_hover : transparent);
                         animate background { duration: 100ms; }
 
@@ -535,20 +540,24 @@ export component HistoryTab inherits VerticalLayout {
                                                 spacing: 6px;
                                                 alignment: start;
 
-                                                Rectangle {
-                                                    height: 18px;
-                                                    border-radius: 3px;
-                                                    border-width: 1px;
-                                                    background: item.status == "Completed" ? Theme.success_bg : (item.status == "Failed" ? Theme.error_bg : Theme.inner_bg);
-                                                    border-color: item.status == "Completed" ? Theme.success_border : (item.status == "Failed" ? Theme.error_border : Theme.inner_border);
-                                                    HorizontalLayout {
-                                                        padding-left: 6px; padding-right: 6px; alignment: center;
-                                                        Text {
-                                                            text: item.status;
-                                                            color: item.status == "Completed" ? Theme.success_text : (item.status == "Failed" ? Theme.error_text : Theme.text_secondary);
-                                                            font-size: 10px;
-                                                            font-weight: 700;
-                                                            vertical-alignment: center;
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    Rectangle {
+                                                        horizontal-stretch: 0;
+                                                        height: 18px;
+                                                        border-radius: 3px;
+                                                        border-width: 1px;
+                                                        background: item.status == "Completed" ? Theme.success_bg : (item.status == "Failed" ? Theme.error_bg : Theme.inner_bg);
+                                                        border-color: item.status == "Completed" ? Theme.success_border : (item.status == "Failed" ? Theme.error_border : Theme.inner_border);
+                                                        HorizontalLayout {
+                                                            padding-left: 6px; padding-right: 6px; alignment: center;
+                                                            Text {
+                                                                text: item.status;
+                                                                color: item.status == "Completed" ? Theme.success_text : (item.status == "Failed" ? Theme.error_text : Theme.text_secondary);
+                                                                font-size: 10px;
+                                                                font-weight: 700;
+                                                                vertical-alignment: center;
+                                                            }
                                                         }
                                                     }
                                                 }

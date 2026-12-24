@@ -112,35 +112,39 @@ export component NetworkDiagnosticModal inherits Rectangle {
                                 }
 
                                 // Status Badge
-                                Rectangle {
-                                    background: root.overall_status == "Optimal" ? (Theme.is_dark ? #064e3b : #dcfce7) :
-                                                root.overall_status == "Good" ? (Theme.is_dark ? #172554 : #dbeafe) :
-                                                root.overall_status == "Degraded" ? (Theme.is_dark ? #78350f : #fef3c7) :
-                                                root.overall_status == "Unreachable" ? (Theme.is_dark ? #7f1d1d : #fee2e2) :
-                                                (Theme.is_dark ? #1e293b : #e2e8f0);
-                                    border-radius: 4px;
-                                    border-width: 1px;
-                                    border-color: root.overall_status == "Optimal" ? (Theme.is_dark ? #059669 : #86efac) :
-                                                  root.overall_status == "Good" ? (Theme.is_dark ? #2563eb : #93c5fd) :
-                                                  root.overall_status == "Degraded" ? (Theme.is_dark ? #d97706 : #fde68a) :
-                                                  root.overall_status == "Unreachable" ? (Theme.is_dark ? #dc2626 : #fca5a5) :
-                                                  Theme.inner_border;
-                                    height: 20px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        horizontal-stretch: 0;
+                                        background: root.overall_status == "Optimal" ? (Theme.is_dark ? #064e3b : #dcfce7) :
+                                                    root.overall_status == "Good" ? (Theme.is_dark ? #172554 : #dbeafe) :
+                                                    root.overall_status == "Degraded" ? (Theme.is_dark ? #78350f : #fef3c7) :
+                                                    root.overall_status == "Unreachable" ? (Theme.is_dark ? #7f1d1d : #fee2e2) :
+                                                    (Theme.is_dark ? #1e293b : #e2e8f0);
+                                        border-radius: 4px;
+                                        border-width: 1px;
+                                        border-color: root.overall_status == "Optimal" ? (Theme.is_dark ? #059669 : #86efac) :
+                                                      root.overall_status == "Good" ? (Theme.is_dark ? #2563eb : #93c5fd) :
+                                                      root.overall_status == "Degraded" ? (Theme.is_dark ? #d97706 : #fde68a) :
+                                                      root.overall_status == "Unreachable" ? (Theme.is_dark ? #dc2626 : #fca5a5) :
+                                                      Theme.inner_border;
+                                        height: 20px;
 
-                                    HorizontalLayout {
-                                        padding-left: 7px;
-                                        padding-right: 7px;
-                                        alignment: center;
-                                        Text {
-                                            text: root.overall_status;
-                                            color: root.overall_status == "Optimal" ? (Theme.is_dark ? #34d399 : #166534) :
-                                                   root.overall_status == "Good" ? (Theme.is_dark ? #60a5fa : #1d4ed8) :
-                                                   root.overall_status == "Degraded" ? (Theme.is_dark ? #fbbf24 : #92400e) :
-                                                   root.overall_status == "Unreachable" ? (Theme.is_dark ? #f87171 : #991b1b) :
-                                                   Theme.text_secondary;
-                                            font-size: 11px;
-                                            font-weight: 700;
-                                            vertical-alignment: center;
+                                        HorizontalLayout {
+                                            padding-left: 7px;
+                                            padding-right: 7px;
+                                            alignment: center;
+                                            Text {
+                                                text: root.overall_status;
+                                                color: root.overall_status == "Optimal" ? (Theme.is_dark ? #34d399 : #166534) :
+                                                       root.overall_status == "Good" ? (Theme.is_dark ? #60a5fa : #1d4ed8) :
+                                                       root.overall_status == "Degraded" ? (Theme.is_dark ? #fbbf24 : #92400e) :
+                                                       root.overall_status == "Unreachable" ? (Theme.is_dark ? #f87171 : #991b1b) :
+                                                       Theme.text_secondary;
+                                                font-size: 11px;
+                                                font-weight: 700;
+                                                vertical-alignment: center;
+                                            }
                                         }
                                     }
                                 }
@@ -325,7 +329,9 @@ export component NetworkDiagnosticModal inherits Rectangle {
 
             // Results Body Area
             ScrollView {
+                vertical-stretch: 1;
                 VerticalLayout {
+                    alignment: start;
                     padding: 14px;
                     spacing: 16px;
 
@@ -480,6 +486,7 @@ export component NetworkDiagnosticModal inherits Rectangle {
 
                     // Diagnostic Summary & Report Card
                     Rectangle {
+                        vertical-stretch: 0;
                         background: Theme.is_dark ? #151c2e : #f8fafc;
                         border-radius: 10px;
                         border-width: 1px;
