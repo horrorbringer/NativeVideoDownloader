@@ -496,7 +496,13 @@ fn run_url_analysis(
                     format!("Format: {}", res_str)
                 };
 
-                let has_subs = metadata.has_subtitles || is_playlist;
+                let explicitly_no_subs = !metadata.has_subtitles
+                    && metadata.subtitles_summary.eq_ignore_ascii_case("No subtitles");
+                let has_subs = if explicitly_no_subs {
+                    false
+                } else {
+                    metadata.has_subtitles || is_playlist
+                };
                 let subs_summary = if !metadata.subtitles_summary.is_empty() {
                     metadata.subtitles_summary.clone()
                 } else if is_playlist {
@@ -699,9 +705,7 @@ fn run_url_analysis(
                     window.set_playlist_count(playlist_count);
                     window.set_has_subtitles(has_subs);
                     window.set_subtitles_summary(subs_summary.into());
-                    if has_subs {
-                        window.set_download_subtitles(true);
-                    }
+                    window.set_download_subtitles(has_subs);
                     window.set_video_title(title.into());
                     window.set_video_resolution(format_display.into());
                     window.set_video_duration(details_str.into());
@@ -800,11 +804,18 @@ fn is_valid_slinted_image_bytes(bytes: &[u8]) -> bool {
         || bytes.starts_with(b"BM") // BMP
 }
 
-fn is_webp_avif_heic(bytes: &[u8], url: &str) -> (bool, bool, bool) {
+fn is_webp_avif_heic_magic(bytes: &[u8]) -> (bool, bool, bool) {
     let is_webp = bytes.starts_with(b"RIFF") && bytes.len() > 12 && &bytes[8..12] == b"WEBP";
-    let is_avif = (bytes.len() > 12 && (&bytes[4..12] == b"ftypavif" || &bytes[4..12] == b"ftypavis"))
-        || url.to_lowercase().contains(".avif");
+    let is_avif = bytes.len() > 12 && (&bytes[4..12] == b"ftypavif" || &bytes[4..12] == b"ftypavis");
     let is_heic = bytes.len() > 12 && (&bytes[4..12] == b"ftypheic" || &bytes[4..12] == b"ftypmif1");
+    (is_webp, is_avif, is_heic)
+}
+
+fn is_webp_avif_heic(bytes: &[u8], url: &str) -> (bool, bool, bool) {
+    let (is_webp, mut is_avif, is_heic) = is_webp_avif_heic_magic(bytes);
+    if !is_avif && url.to_lowercase().contains(".avif") {
+        is_avif = true;
+    }
     (is_webp, is_avif, is_heic)
 }
 
@@ -844,6 +855,84 @@ pub fn get_cached_thumbnail_path_for_url(url: &str) -> Option<std::path::PathBuf
     None
 }
 
+/// Fetches thumbnail bytes with Happy-Eyeballs-style staggered multi-IP fallback.
+/// Healthy hosts finish on the first resolved IP before any backup connection starts,
+/// while CDNs with dead/blackholed edge nodes recover in under a second.
+async fn fetch_thumbnail_bytes_resilient(url: &str) -> Option<Vec<u8>> {
+    const THUMB_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+
+    let parsed = reqwest::Url::parse(url).ok()?;
+    let host = parsed.host_str()?.to_string();
+    let port = parsed.port_or_known_default().unwrap_or(443);
+
+    let mut unique_addrs: Vec<std::net::SocketAddr> = Vec::new();
+    if let Ok(resolved) = tokio::net::lookup_host((host.as_str(), port)).await {
+        for addr in resolved {
+            if !unique_addrs.iter().any(|a| a.ip() == addr.ip()) {
+                unique_addrs.push(addr);
+                if unique_addrs.len() >= 6 {
+                    break;
+                }
+            }
+        }
+    }
+
+    if unique_addrs.len() <= 1 {
+        let client = reqwest::Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(6))
+            .timeout(std::time::Duration::from_secs(12))
+            .user_agent(THUMB_UA)
+            .build()
+            .ok()?;
+        let resp = client.get(url).send().await.ok()?;
+        if !resp.status().is_success() {
+            warn!("Thumbnail HTTP fetch returned status: {}", resp.status());
+            return None;
+        }
+        return resp.bytes().await.ok().map(|b| b.to_vec());
+    }
+
+    let url_owned = url.to_string();
+    let tasks: Vec<_> = unique_addrs
+        .into_iter()
+        .enumerate()
+        .map(|(idx, addr)| {
+            let host = host.clone();
+            let url_owned = url_owned.clone();
+            Box::pin(async move {
+                if idx > 0 {
+                    // Let the primary IP finish alone on healthy CDNs before probing backups
+                    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+                }
+                let client = reqwest::Client::builder()
+                    .resolve(&host, addr)
+                    .connect_timeout(std::time::Duration::from_secs(4))
+                    .timeout(std::time::Duration::from_secs(8))
+                    .user_agent(THUMB_UA)
+                    .build()
+                    .map_err(|e| e.to_string())?;
+                let resp = client.get(&url_owned).send().await.map_err(|e| e.to_string())?;
+                if !resp.status().is_success() {
+                    return Err(format!("HTTP {}", resp.status()));
+                }
+                let bytes = resp.bytes().await.map_err(|e| e.to_string())?;
+                if bytes.is_empty() {
+                    return Err("empty thumbnail body".to_string());
+                }
+                Ok::<Vec<u8>, String>(bytes.to_vec())
+            })
+        })
+        .collect();
+
+    match futures::future::select_ok(tasks).await {
+        Ok((bytes, _remaining)) => Some(bytes),
+        Err(err) => {
+            warn!("Thumbnail HTTP fetch failed across all resolved IPs for {}: {}", url, err);
+            None
+        }
+    }
+}
+
 /// Downloads a remote thumbnail image to a temporary file for rendering in the UI thread.
 /// Automatically handles and converts AVIF, WebP, and HEIC images to standard PNG format,
 /// and decrypts AES-128-CBC protected thumbnails when applicable.
@@ -857,20 +946,10 @@ async fn download_thumbnail_to_cache(url: &str) -> Option<std::path::PathBuf> {
     }
 
     info!("Fetching thumbnail image preview from: {}", url);
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(8))
-        .user_agent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
-        .build()
-        .ok()?;
-    let resp = client.get(url).send().await.ok()?;
-    if !resp.status().is_success() {
-        warn!("Thumbnail HTTP fetch returned status: {}", resp.status());
-        return None;
-    }
-    let mut bytes = resp.bytes().await.ok()?.to_vec();
+    let mut bytes = fetch_thumbnail_bytes_resilient(url).await?;
 
-    // If raw bytes are not a recognized image (e.g. AES-encrypted pic.qnlycc.cn thumbnails), try decrypting
-    let (w0, a0, h0) = is_webp_avif_heic(&bytes, url);
+    // If raw bytes are not a recognized image (e.g. AES-encrypted Huangguoai CDN thumbnails), try decrypting
+    let (w0, a0, h0) = is_webp_avif_heic_magic(&bytes);
     if !is_valid_slinted_image_bytes(&bytes) && !(w0 || a0 || h0) {
         if let Some(decrypted) = crate::downloader::huangguoai::decrypt_huangguoai_image(&bytes) {
             bytes = decrypted;

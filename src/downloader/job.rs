@@ -151,6 +151,8 @@ impl DownloadJob {
             if !ph.is_empty() {
                 self.phase = Some(ph.clone());
             }
+        } else if progress.downloaded_bytes > 0 || progress.fragment_index.is_some() {
+            self.phase = None;
         }
     }
 

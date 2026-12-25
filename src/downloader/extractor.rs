@@ -4127,6 +4127,21 @@ where
         .arg("--progress-template")
         .arg("postprocess:POST:%(progress.status)s|%(progress.postprocessor)s");
 
+    if !url.contains(".m3u8") && !url.contains(".mp4") && !is_streaming_platform(url) {
+        on_progress(DownloadProgress {
+            downloaded_bytes: 0,
+            total_bytes: None,
+            speed_bytes_sec: 0.0,
+            eta_seconds: None,
+            progress_ratio: 0.0,
+            fragment_index: None,
+            fragment_count: None,
+            format_note: None,
+            resolution: None,
+            phase: Some("Resolving media stream...".to_string()),
+        });
+    }
+
     let target_url = resolve_playable_stream_url(url, proxy).await;
     info!("Target URL for extractor download resolved: {} -> {}", url, target_url);
 
@@ -4278,37 +4293,116 @@ where
     })?;
     let stderr = child.stderr.take();
 
+    let (stderr_tx, mut stderr_rx) = tokio::sync::mpsc::unbounded_channel::<DownloadProgress>();
     let stderr_task = tokio::spawn(async move {
         let mut err_str = String::new();
+        let mut parser = FfmpegProgressParser::new();
         if let Some(mut err_pipe) = stderr {
-            let _ = err_pipe.read_to_string(&mut err_str).await;
+            let mut chunk = [0u8; 4096];
+            let mut pending = Vec::new();
+            loop {
+                match err_pipe.read(&mut chunk).await {
+                    Ok(0) => break,
+                    Ok(n) => {
+                        for &b in &chunk[..n] {
+                            if b == b'\r' || b == b'\n' {
+                                if !pending.is_empty() {
+                                    let line = String::from_utf8_lossy(&pending);
+                                    let trimmed = line.trim();
+                                    if let Some(progress) = parser.feed_line(trimmed) {
+                                        let _ = stderr_tx.send(progress);
+                                    }
+                                    if !trimmed.is_empty()
+                                        && !is_ffmpeg_progress_ticker(trimmed)
+                                        && err_str.len() < 65_536
+                                    {
+                                        err_str.push_str(trimmed);
+                                        err_str.push('\n');
+                                    }
+                                    pending.clear();
+                                }
+                            } else {
+                                pending.push(b);
+                            }
+                        }
+                    }
+                    Err(_) => break,
+                }
+            }
+            if !pending.is_empty() {
+                let line = String::from_utf8_lossy(&pending);
+                let trimmed = line.trim();
+                if let Some(progress) = parser.feed_line(trimmed) {
+                    let _ = stderr_tx.send(progress);
+                }
+                if !trimmed.is_empty()
+                    && !is_ffmpeg_progress_ticker(trimmed)
+                    && err_str.len() < 65_536
+                {
+                    err_str.push_str(trimmed);
+                    err_str.push('\n');
+                }
+            }
         }
         err_str
     });
 
     let mut reader = BufReader::new(stdout).lines();
+    let mut stdout_done = false;
+    let mut stderr_done = false;
+    let mut saw_bytes = false;
 
-    loop {
+    while !stdout_done || !stderr_done {
         tokio::select! {
             _ = cancel_token.cancelled() => {
                 warn!("Stream download cancelled by user or paused: terminating yt-dlp process");
                 let _ = child.kill().await;
                 return Err(AppError::Cancelled);
             }
-            line_res = reader.next_line() => {
+            line_res = reader.next_line(), if !stdout_done => {
                 match line_res {
                     Ok(Some(line)) => {
                         if let Some(progress) = parse_extractor_progress_line(&line) {
+                            if progress.downloaded_bytes > 0 || progress.fragment_index.is_some() {
+                                saw_bytes = true;
+                            }
                             on_progress(progress);
+                        } else if !saw_bytes {
+                            if let Some(phase) = parse_extractor_startup_phase(&line) {
+                                on_progress(DownloadProgress {
+                                    downloaded_bytes: 0,
+                                    total_bytes: None,
+                                    speed_bytes_sec: 0.0,
+                                    eta_seconds: None,
+                                    progress_ratio: 0.0,
+                                    fragment_index: None,
+                                    fragment_count: None,
+                                    format_note: None,
+                                    resolution: None,
+                                    phase: Some(phase),
+                                });
+                            }
                         }
                     }
                     Ok(None) => {
-                        // EOF reached
-                        break;
+                        stdout_done = true;
                     }
                     Err(err) => {
                         warn!("Error reading stdout from extractor: {}", err);
-                        break;
+                        stdout_done = true;
+                    }
+                }
+            }
+            maybe_progress = stderr_rx.recv(), if !stderr_done => {
+                match maybe_progress {
+                    Some(progress) => {
+                        if progress.downloaded_bytes > 0 {
+                            saw_bytes = true;
+                        }
+                        on_progress(progress);
+                    }
+                    None => {
+                        stderr_done = true;
                     }
                 }
             }
@@ -4424,6 +4518,260 @@ where
     }
 
     Ok(destination_path.to_path_buf())
+}
+
+fn parse_extractor_startup_phase(line: &str) -> Option<String> {
+    if line.contains("Downloading m3u8") {
+        Some("Loading HLS playlist...".to_string())
+    } else if line.contains("[download] Destination:") {
+        Some("Starting media download...".to_string())
+    } else {
+        None
+    }
+}
+
+fn is_ffmpeg_progress_ticker(line: &str) -> bool {
+    (line.contains("size=") || line.contains("Lsize=")) && line.contains("time=")
+}
+
+fn parse_hms_seconds(token: &str) -> Option<f64> {
+    let trimmed = token.trim().trim_end_matches(',');
+    if trimmed.is_empty() || trimmed.starts_with('-') || trimmed.eq_ignore_ascii_case("n/a") {
+        return None;
+    }
+    let parts: Vec<&str> = trimmed.split(':').collect();
+    if parts.len() != 3 {
+        return None;
+    }
+    let h: f64 = parts[0].parse().ok()?;
+    let m: f64 = parts[1].parse().ok()?;
+    let s: f64 = parts[2].parse().ok()?;
+    let total = h * 3600.0 + m * 60.0 + s;
+    if total.is_finite() && total >= 0.0 {
+        Some(total)
+    } else {
+        None
+    }
+}
+
+fn parse_ffmpeg_size_bytes(line: &str) -> Option<u64> {
+    let after = line
+        .find("Lsize=")
+        .map(|i| &line[i + 6..])
+        .or_else(|| line.find("size=").map(|i| &line[i + 5..]))?;
+    let tok = after.trim_start().split_whitespace().next()?;
+    let num_end = tok
+        .find(|c: char| !c.is_ascii_digit() && c != '.')
+        .unwrap_or(tok.len());
+    let val: f64 = tok[..num_end].parse().ok()?;
+    if !val.is_finite() || val < 0.0 {
+        return None;
+    }
+    let unit = tok[num_end..].to_ascii_lowercase();
+    let mult = match unit.as_str() {
+        "kib" | "kb" => 1024.0,
+        "mib" | "mb" => 1024.0 * 1024.0,
+        "gib" | "gb" => 1024.0 * 1024.0 * 1024.0,
+        "b" | "" => 1.0,
+        _ => 1024.0,
+    };
+    Some((val * mult).round() as u64)
+}
+
+fn parse_ffmpeg_bitrate_bytes_per_sec(line: &str) -> Option<f64> {
+    let idx = line.find("bitrate=")?;
+    let tok = line[idx + 8..].trim_start().split_whitespace().next()?;
+    if tok.eq_ignore_ascii_case("n/a") {
+        return None;
+    }
+    let num_end = tok
+        .find(|c: char| !c.is_ascii_digit() && c != '.')
+        .unwrap_or(tok.len());
+    let val: f64 = tok[..num_end].parse().ok()?;
+    if !val.is_finite() || val <= 0.0 {
+        return None;
+    }
+    let unit = tok[num_end..].to_ascii_lowercase();
+    let bps = if unit.starts_with("mbit") {
+        val * 1_000_000.0 / 8.0
+    } else if unit.starts_with("kbit") {
+        val * 1_000.0 / 8.0
+    } else if unit.starts_with("bit") {
+        val / 8.0
+    } else {
+        val * 1_000.0 / 8.0
+    };
+    Some(bps)
+}
+
+fn parse_ffmpeg_speed_mult(line: &str) -> Option<f64> {
+    let idx = line.find("speed=")?;
+    let tok = line[idx + 6..].trim_start().split_whitespace().next()?;
+    let val: f64 = tok.trim_end_matches('x').parse().ok()?;
+    if val.is_finite() && val > 0.0 {
+        Some(val)
+    } else {
+        None
+    }
+}
+
+fn parse_ffmpeg_video_resolution(line: &str) -> Option<String> {
+    if !line.contains("Stream #") || !line.contains("Video:") {
+        return None;
+    }
+    for part in line.split(',') {
+        let tok = part.trim().split_whitespace().next().unwrap_or("");
+        if let Some((w, h)) = tok.split_once('x') {
+            if let (Ok(wn), Ok(hn)) = (w.parse::<u32>(), h.parse::<u32>()) {
+                if wn >= 100 && hn >= 100 && wn <= 10_000 && hn <= 10_000 {
+                    return Some(format!("{}x{}", wn, hn));
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Stateful parser for `ffmpeg` stderr progress output when `yt-dlp` delegates
+/// AES-128 HLS or live/muxed downloads to `ffmpeg` (which emits no `RAW:` lines on stdout).
+pub(crate) struct FfmpegProgressParser {
+    total_duration_secs: Option<f64>,
+    resolution: Option<String>,
+    last_bytes: u64,
+    last_sample: Option<std::time::Instant>,
+    smoothed_speed_bps: f64,
+    emitted_bytes: bool,
+}
+
+impl FfmpegProgressParser {
+    pub(crate) fn new() -> Self {
+        Self {
+            total_duration_secs: None,
+            resolution: None,
+            last_bytes: 0,
+            last_sample: None,
+            smoothed_speed_bps: 0.0,
+            emitted_bytes: false,
+        }
+    }
+
+    pub(crate) fn feed_line(&mut self, line: &str) -> Option<DownloadProgress> {
+        if let Some(idx) = line.find("Duration:") {
+            if let Some(tok) = line[idx + 9..].trim_start().split_whitespace().next() {
+                if let Some(dur) = parse_hms_seconds(tok) {
+                    if dur > 0.0 {
+                        self.total_duration_secs = Some(dur);
+                    }
+                }
+            }
+            return None;
+        }
+
+        if self.resolution.is_none() {
+            if let Some(res) = parse_ffmpeg_video_resolution(line) {
+                self.resolution = Some(res);
+            }
+        }
+
+        if !self.emitted_bytes && line.starts_with("Input #0, hls") {
+            return Some(DownloadProgress {
+                downloaded_bytes: 0,
+                total_bytes: None,
+                speed_bytes_sec: 0.0,
+                eta_seconds: None,
+                progress_ratio: 0.0,
+                fragment_index: None,
+                fragment_count: None,
+                format_note: None,
+                resolution: self.resolution.clone(),
+                phase: Some("Starting HLS stream...".to_string()),
+            });
+        }
+
+        if !is_ffmpeg_progress_ticker(line) {
+            return None;
+        }
+
+        let downloaded_bytes = parse_ffmpeg_size_bytes(line)?;
+        let cur_time_secs = line
+            .find("time=")
+            .and_then(|i| line[i + 5..].trim_start().split_whitespace().next())
+            .and_then(parse_hms_seconds)
+            .unwrap_or(0.0);
+
+        let speed_mult = parse_ffmpeg_speed_mult(line);
+        let bitrate_bps = parse_ffmpeg_bitrate_bytes_per_sec(line);
+
+        let now = std::time::Instant::now();
+        let mut speed_bytes_sec = self.smoothed_speed_bps;
+        if let Some(prev_t) = self.last_sample {
+            let dt = now.duration_since(prev_t).as_secs_f64();
+            if dt >= 0.35 && downloaded_bytes > self.last_bytes {
+                let instant = (downloaded_bytes - self.last_bytes) as f64 / dt;
+                speed_bytes_sec = if self.smoothed_speed_bps > 0.0 {
+                    self.smoothed_speed_bps * 0.4 + instant * 0.6
+                } else {
+                    instant
+                };
+                self.smoothed_speed_bps = speed_bytes_sec;
+                self.last_bytes = downloaded_bytes;
+                self.last_sample = Some(now);
+            }
+        } else {
+            self.last_bytes = downloaded_bytes;
+            self.last_sample = Some(now);
+        }
+
+        if speed_bytes_sec <= 0.0 {
+            if let (Some(bps), Some(mult)) = (bitrate_bps, speed_mult) {
+                speed_bytes_sec = bps * mult;
+                self.smoothed_speed_bps = speed_bytes_sec;
+            }
+        }
+
+        let progress_ratio = match self.total_duration_secs {
+            Some(total_dur) if total_dur > 0.0 && cur_time_secs > 0.0 => {
+                (cur_time_secs / total_dur).clamp(0.0, 0.995)
+            }
+            _ => 0.0,
+        };
+
+        let total_bytes = if downloaded_bytes > 0 && progress_ratio >= 0.005 {
+            Some(((downloaded_bytes as f64) / progress_ratio).round() as u64)
+                .map(|est| est.max(downloaded_bytes))
+        } else {
+            None
+        };
+
+        let eta_seconds = match (self.total_duration_secs, speed_mult) {
+            (Some(total_dur), Some(mult)) if total_dur > cur_time_secs && mult > 0.01 => {
+                Some(((total_dur - cur_time_secs) / mult).round() as u64)
+            }
+            _ => match total_bytes {
+                Some(total) if total > downloaded_bytes && speed_bytes_sec > 0.0 => {
+                    Some(((total - downloaded_bytes) as f64 / speed_bytes_sec).round() as u64)
+                }
+                _ => None,
+            },
+        };
+
+        if downloaded_bytes > 0 {
+            self.emitted_bytes = true;
+        }
+
+        Some(DownloadProgress {
+            downloaded_bytes,
+            total_bytes,
+            speed_bytes_sec,
+            eta_seconds,
+            progress_ratio: progress_ratio as f32,
+            fragment_index: None,
+            fragment_count: None,
+            format_note: None,
+            resolution: self.resolution.clone(),
+            phase: None,
+        })
+    }
 }
 
 /// Parses raw progress line emitted by yt-dlp `--progress-template`
@@ -4702,6 +5050,33 @@ mod tests {
         let post_line = "POST:finished|Merger";
         let p5 = parse_extractor_progress_line(post_line).unwrap();
         assert_eq!(p5.phase, Some("Merging video & audio streams...".to_string()));
+    }
+
+    #[test]
+    fn test_ffmpeg_progress_parser() {
+        let mut parser = FfmpegProgressParser::new();
+
+        // Header lines capture total duration and video resolution
+        assert!(parser.feed_line("  Duration: 00:05:39.27, start: 1.400000, bitrate: 0 kb/s").is_none());
+        assert!(parser.feed_line("  Stream #0:0[0x0]: Video: h264 (High), yuv420p(tv, bt709), 1080x1922, 30 fps").is_none());
+
+        // Progress ticker emits bytes, progress ratio, estimated total, speed, ETA, and resolution
+        let p = parser
+            .feed_line("frame=  531 fps= 66 q=-1.0 size=    9472KiB time=00:00:17.72 bitrate=4378.6kbits/s speed=2.21x elapsed=0:00:08.00")
+            .expect("should parse ffmpeg stderr progress line");
+        assert_eq!(p.downloaded_bytes, 9472 * 1024);
+        assert!(p.total_bytes.unwrap() > p.downloaded_bytes);
+        assert!((p.progress_ratio - (17.72_f32 / 339.27_f32)).abs() < 0.002);
+        assert!(p.speed_bytes_sec > 1_000_000.0);
+        assert_eq!(p.eta_seconds, Some(((339.27_f64 - 17.72) / 2.21).round() as u64));
+        assert_eq!(p.resolution, Some("1080x1922".to_string()));
+        assert!(p.phase.is_none());
+
+        // Final Lsize ticker also parses cleanly
+        let p_final = parser
+            .feed_line("frame=  634 fps= 67 q=-1.0 Lsize=   11518KiB time=00:00:21.15 bitrate=4460.4kbits/s speed=2.22x")
+            .expect("should parse ffmpeg Lsize line");
+        assert_eq!(p_final.downloaded_bytes, 11518 * 1024);
     }
 
     #[test]

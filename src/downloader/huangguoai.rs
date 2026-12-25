@@ -371,16 +371,81 @@ pub async fn resolve_huangguoai_stream(url: &str, proxy: Option<&str>) -> Result
     }))
 }
 
-/// Extracts `<script id="videoInitialData" type="application/json">...</script>` from HTML.
-pub fn extract_video_initial_data(html: &str) -> Option<serde_json::Value> {
-    let marker = "id=\"videoInitialData\"";
-    let pos = html.find(marker)?;
+/// Extracts `<script id="{id}" ...>...</script>` JSON payload from HTML.
+fn extract_script_json_by_id(html: &str, id: &str) -> Option<serde_json::Value> {
+    let marker = format!("id=\"{}\"", id);
+    let pos = html.find(&marker)?;
     let after_marker = &html[pos..];
     let gt = after_marker.find('>')?;
     let json_start = &after_marker[gt + 1..];
     let end = json_start.find("</script>")?;
     let raw_json = json_start[..end].trim();
     serde_json::from_str(raw_json).ok()
+}
+
+/// Extracts `<script id="videoInitialData" type="application/json">...</script>` from HTML.
+pub fn extract_video_initial_data(html: &str) -> Option<serde_json::Value> {
+    extract_script_json_by_id(html, "videoInitialData")
+}
+
+/// Rewrites an encrypted `coverSrc` image URL to the page's fast WebP CDN mirror
+/// (`#crypto-image-config` -> `cdn.webp`) using the same rules as `CryptoImageRules.webpUrl`.
+/// Falls back to `raw_cover` unchanged when WebP rewriting is disabled or inapplicable.
+pub fn resolve_huangguoai_thumbnail_url(html: &str, raw_cover: &str, page_origin: &str) -> String {
+    let Some(cfg) = extract_script_json_by_id(html, "crypto-image-config") else {
+        return raw_cover.to_string();
+    };
+    let Some(webp) = cfg.get("cdn").and_then(|c| c.get("webp")) else {
+        return raw_cover.to_string();
+    };
+    if webp.get("enabled").and_then(|v| v.as_bool()) != Some(true) {
+        return raw_cover.to_string();
+    }
+    let Some(base_raw) = webp.get("base").and_then(|v| v.as_str()).map(str::trim) else {
+        return raw_cover.to_string();
+    };
+    if !(base_raw.starts_with("http://") || base_raw.starts_with("https://")) {
+        return raw_cover.to_string();
+    }
+    let base = base_raw.trim_end_matches('/');
+    let Some(hosts) = webp.get("hosts").and_then(|v| v.as_array()) else {
+        return raw_cover.to_string();
+    };
+    let Ok(parsed) = reqwest::Url::parse(raw_cover) else {
+        return raw_cover.to_string();
+    };
+    if !matches!(parsed.scheme(), "http" | "https")
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+    {
+        return raw_cover.to_string();
+    }
+    let Some(host) = parsed.host_str().map(|h| h.to_ascii_lowercase()) else {
+        return raw_cover.to_string();
+    };
+    let host_allowed = hosts
+        .iter()
+        .filter_map(|v| v.as_str())
+        .any(|h| h.trim().eq_ignore_ascii_case(&host));
+    if !host_allowed {
+        return raw_cover.to_string();
+    }
+    let path = parsed.path();
+    let lower_path = path.to_ascii_lowercase();
+    let supported_ext = lower_path.ends_with(".jpg")
+        || lower_path.ends_with(".jpeg")
+        || lower_path.ends_with(".png")
+        || lower_path.ends_with(".bmp");
+    if !supported_ext || path.starts_with("/static/") {
+        return raw_cover.to_string();
+    }
+    let cover_origin = format!("{}://{}", parsed.scheme(), host);
+    if cover_origin.eq_ignore_ascii_case(page_origin.trim_end_matches('/'))
+        && path.starts_with("/upload/")
+    {
+        return raw_cover.to_string();
+    }
+    format!("{}{}.webp", base, path)
 }
 
 /// Inspects a huangguoai.com video or series page and returns `VideoMetadata`.
@@ -420,7 +485,8 @@ pub async fn inspect_huangguoai(url: &str, proxy: Option<&str>) -> Result<VideoM
                 .and_then(|t| t.as_str())
         })
         .map(|s| s.trim().to_string())
-        .filter(|s| s.starts_with("http"));
+        .filter(|s| s.starts_with("http"))
+        .map(|raw| resolve_huangguoai_thumbnail_url(&html, &raw, &origin));
 
     let duration_seconds = initial
         .as_ref()
@@ -586,6 +652,27 @@ mod tests {
         assert_eq!(data["tracking"]["total_episode"], 3);
     }
 
+    #[test]
+    fn test_resolve_huangguoai_thumbnail_url() {
+        let html = r#"<script id="crypto-image-config" type="application/json">{"cdn":{"webp":{"enabled":true,"base":"https://new2.bnghgs.cn","hosts":["pic.bnghgs.cn","huangguoai.com"]}}}</script>"#;
+        let resolved = resolve_huangguoai_thumbnail_url(
+            html,
+            "https://pic.bnghgs.cn/upload_01/upload/20261205/2026120515482545474.jpeg?auth_key=abc",
+            "https://huangguoai.com",
+        );
+        assert_eq!(
+            resolved,
+            "https://new2.bnghgs.cn/upload_01/upload/20261205/2026120515482545474.jpeg.webp"
+        );
+
+        let untouched = resolve_huangguoai_thumbnail_url(
+            html,
+            "https://other.example.com/poster.jpg",
+            "https://huangguoai.com",
+        );
+        assert_eq!(untouched, "https://other.example.com/poster.jpg");
+    }
+
     #[tokio::test]
     #[ignore]
     async fn test_inspect_huangguoai_localized_live() {
@@ -595,17 +682,31 @@ mod tests {
         let meta_default = inspect_huangguoai("https://huangguoai.com/video/21245", None)
             .await
             .expect("default url should inspect");
+        let meta_series = inspect_huangguoai("https://huangguoai.com/en/video/17747", None)
+            .await
+            .expect("series url should inspect");
         assert!(meta_en.url.starts_with("http"));
         assert!(meta_en.url.contains(".m3u8"));
         assert!(meta_default.url.contains(".m3u8"));
         assert_eq!(meta_en.duration_seconds, meta_default.duration_seconds);
-        println!(
-            "EN: title={:?}, duration={:?}, stream={}",
-            meta_en.title, meta_en.duration_seconds, meta_en.url
+        assert!(meta_series.is_playlist);
+        assert_eq!(meta_series.playlist_count, 3);
+        let thumb_url = meta_series
+            .thumbnail_url
+            .as_deref()
+            .expect("series should have thumbnail_url");
+        assert!(
+            thumb_url.ends_with(".webp"),
+            "expected fast webp mirror URL, got: {}",
+            thumb_url
         );
+        let cached = crate::download_thumbnail_to_cache(thumb_url)
+            .await
+            .expect("series thumbnail should download, decrypt, and convert to PNG");
+        assert!(cached.is_file(), "cached thumbnail file should exist");
         println!(
-            "DEFAULT: title={:?}, duration={:?}, stream={}",
-            meta_default.title, meta_default.duration_seconds, meta_default.url
+            "SERIES: title={:?}, eps={}, thumb_url={}, cached={:?}",
+            meta_series.title, meta_series.playlist_count, thumb_url, cached
         );
     }
 }

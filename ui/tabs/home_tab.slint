@@ -849,6 +849,19 @@ export component HomeTab inherits ScrollView {
                                 spacing: 6px;
                                 alignment: start;
 
+                                if root.is_playlist: Rectangle {
+                                    horizontal-stretch: 0;
+                                    background: Theme.info_bg;
+                                    border-radius: 3px;
+                                    border-width: 1px;
+                                    border-color: Theme.info_border;
+                                    height: 20px;
+                                    HorizontalLayout {
+                                        padding-left: 7px; padding-right: 7px; alignment: center;
+                                        Text { text: root.playlist_count + " Episodes"; color: Theme.info_text; font-size: 10.5px; font-weight: 600; vertical-alignment: center; }
+                                    }
+                                }
+
                                 if !root.is_playlist && root.video_resolution != "": Rectangle {
                                     horizontal-stretch: 0;
                                     background: Theme.inner_bg;
@@ -862,7 +875,7 @@ export component HomeTab inherits ScrollView {
                                     }
                                 }
 
-                                if !root.is_playlist && root.video_fps_text != "": Rectangle {
+                                if root.video_fps_text != "": Rectangle {
                                     horizontal-stretch: 0;
                                     background: Theme.inner_bg;
                                     border-radius: 3px;
@@ -901,7 +914,7 @@ export component HomeTab inherits ScrollView {
                                     }
                                 }
 
-                                if !root.is_playlist && root.video_codecs_text != "": Rectangle {
+                                if root.video_codecs_text != "": Rectangle {
                                     horizontal-stretch: 0;
                                     background: Theme.inner_bg;
                                     border-radius: 3px;
@@ -935,20 +948,23 @@ export component HomeTab inherits ScrollView {
                                     font-weight: 700;
                                     vertical-alignment: center;
                                 }
-                                Rectangle {
-                                    background: root.selected_episodes_count > 0 ? Theme.info_bg : Theme.error_bg;
-                                    border-radius: 3px;
-                                    border-width: 1px;
-                                    border-color: root.selected_episodes_count > 0 ? Theme.info_border : Theme.error_border;
-                                    height: 20px;
-                                    HorizontalLayout {
-                                        padding-left: 7px; padding-right: 7px; alignment: center;
-                                        Text {
-                                            text: root.selected_episodes_count + " / " + root.playlist_episodes.length;
-                                            color: root.selected_episodes_count > 0 ? Theme.info_text : Theme.error_text;
-                                            font-size: 10.5px;
-                                            font-weight: 700;
-                                            vertical-alignment: center;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        background: root.selected_episodes_count > 0 ? Theme.info_bg : Theme.error_bg;
+                                        border-radius: 3px;
+                                        border-width: 1px;
+                                        border-color: root.selected_episodes_count > 0 ? Theme.info_border : Theme.error_border;
+                                        height: 20px;
+                                        HorizontalLayout {
+                                            padding-left: 7px; padding-right: 7px; alignment: center;
+                                            Text {
+                                                text: root.selected_episodes_count + " / " + root.playlist_episodes.length;
+                                                color: root.selected_episodes_count > 0 ? Theme.info_text : Theme.error_text;
+                                                font-size: 10.5px;
+                                                font-weight: 700;
+                                                vertical-alignment: center;
+                                            }
                                         }
                                     }
                                 }
@@ -986,11 +1002,12 @@ export component HomeTab inherits ScrollView {
                         }
 
                         Rectangle {
+                            vertical-stretch: 0;
                             background: Theme.inner_bg;
                             border-radius: 4px;
                             border-width: 1px;
                             border-color: Theme.inner_border;
-                            height: root.episodes_expanded ? 240px : 132px;
+                            height: root.episodes_expanded ? 240px : min(132px, root.playlist_episodes.length * 30px + 8px);
                             animate height { duration: 130ms; }
                             clip: true;
 
@@ -1064,13 +1081,16 @@ export component HomeTab inherits ScrollView {
                                                 }
                                             }
 
-                                            ActionButton {
-                                                text: "Play";
-                                                icon: @image-url("../icons/play.svg");
-                                                has_icon: true;
-                                                subtle: true;
-                                                height: 20px;
-                                                clicked => { root.preview_episode_stream(ep.index); }
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: "Play";
+                                                    icon: @image-url("../icons/play.svg");
+                                                    has_icon: true;
+                                                    subtle: true;
+                                                    height: 20px;
+                                                    clicked => { root.preview_episode_stream(ep.index); }
+                                                }
                                             }
                                         }
                                     }
