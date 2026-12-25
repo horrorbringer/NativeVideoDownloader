@@ -941,6 +941,7 @@ pub async fn inspect_video_with_options(
         || url.contains("goodshort")
         || url.contains("kalos")
         || url.contains("kuaikaw.cn")
+        || super::huangguoai::is_huangguoai_url(url)
     {
         return scrape_page_for_media_with_proxy(url, proxy).await;
     }

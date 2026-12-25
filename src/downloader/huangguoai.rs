@@ -42,10 +42,12 @@ pub fn is_huangguoai_url(url: &str) -> bool {
 }
 
 /// Parses a huangguoai.com video URL into `(video_id, optional_episode_number, origin)`.
-/// Supports:
+/// Supports canonical and locale-prefixed paths:
 /// - `https://huangguoai.com/video/15469`
 /// - `https://huangguoai.com/video/15469/`
 /// - `https://huangguoai.com/video/15469/ep-3/`
+/// - `https://huangguoai.com/en/video/21245`
+/// - `https://huangguoai.com/en/video/21245/ep-3/`
 pub fn parse_huangguoai_url(url: &str) -> Option<(String, Option<u32>, String)> {
     let trimmed = url.trim();
     let scheme_end = trimmed.find("://")?;
@@ -62,15 +64,34 @@ pub fn parse_huangguoai_url(url: &str) -> Option<(String, Option<u32>, String)> 
     let path = path_and_query.split(&['?', '#'][..]).next().unwrap_or(path_and_query);
     let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
 
-    if segments.len() >= 2 && segments[0] == "video" {
-        let video_id = segments[1].to_string();
+    let video_idx = if segments.first().is_some_and(|s| s.eq_ignore_ascii_case("video")) {
+        0
+    } else if segments.len() >= 3
+        && segments[1].eq_ignore_ascii_case("video")
+        && segments[0].len() <= 10
+        && segments[0]
+            .chars()
+            .all(|c| c.is_ascii_alphabetic() || c == '-' || c == '_')
+    {
+        1
+    } else {
+        return None;
+    };
+
+    if segments.len() > video_idx + 1 {
+        let video_id = segments[video_idx + 1].to_string();
         if video_id.is_empty() || !video_id.chars().all(|c| c.is_ascii_alphanumeric()) {
             return None;
         }
         let ep = segments
-            .get(2)
-            .and_then(|s| s.strip_prefix("ep-"))
-            .and_then(|n| n.parse::<u32>().ok());
+            .get(video_idx + 2)
+            .and_then(|s| {
+                if s.len() > 3 && s[..3].eq_ignore_ascii_case("ep-") {
+                    s[3..].parse::<u32>().ok()
+                } else {
+                    None
+                }
+            });
         return Some((video_id, ep, origin));
     }
 
@@ -521,7 +542,40 @@ mod tests {
                 "https://huangguoai.com".to_string()
             ))
         );
+        assert_eq!(
+            parse_huangguoai_url("https://huangguoai.com/en/video/21245"),
+            Some((
+                "21245".to_string(),
+                None,
+                "https://huangguoai.com".to_string()
+            ))
+        );
+        assert_eq!(
+            parse_huangguoai_url("https://huangguoai.com/en/video/21245/"),
+            Some((
+                "21245".to_string(),
+                None,
+                "https://huangguoai.com".to_string()
+            ))
+        );
+        assert_eq!(
+            parse_huangguoai_url("https://huangguoai.com/en/video/21245/ep-3/?autoRecommend=1"),
+            Some((
+                "21245".to_string(),
+                Some(3),
+                "https://huangguoai.com".to_string()
+            ))
+        );
+        assert_eq!(
+            parse_huangguoai_url("https://huangguoai.com/zh-cn/video/21245/EP-4"),
+            Some((
+                "21245".to_string(),
+                Some(4),
+                "https://huangguoai.com".to_string()
+            ))
+        );
         assert_eq!(parse_huangguoai_url("https://example.com/video/15469"), None);
+        assert_eq!(parse_huangguoai_url("https://example.com/en/video/21245"), None);
     }
 
     #[test]
@@ -530,5 +584,28 @@ mod tests {
         let data = extract_video_initial_data(html).expect("should parse initial data");
         assert_eq!(data["title"], "Test Drama");
         assert_eq!(data["tracking"]["total_episode"], 3);
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn test_inspect_huangguoai_localized_live() {
+        let meta_en = inspect_huangguoai("https://huangguoai.com/en/video/21245", None)
+            .await
+            .expect("en url should inspect");
+        let meta_default = inspect_huangguoai("https://huangguoai.com/video/21245", None)
+            .await
+            .expect("default url should inspect");
+        assert!(meta_en.url.starts_with("http"));
+        assert!(meta_en.url.contains(".m3u8"));
+        assert!(meta_default.url.contains(".m3u8"));
+        assert_eq!(meta_en.duration_seconds, meta_default.duration_seconds);
+        println!(
+            "EN: title={:?}, duration={:?}, stream={}",
+            meta_en.title, meta_en.duration_seconds, meta_en.url
+        );
+        println!(
+            "DEFAULT: title={:?}, duration={:?}, stream={}",
+            meta_default.title, meta_default.duration_seconds, meta_default.url
+        );
     }
 }

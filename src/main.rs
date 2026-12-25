@@ -157,6 +157,12 @@ fn resolve_batch_item_title_and_referer(url: &str) -> (String, Option<String>) {
     } else if url.contains("facebook.com") || url.contains("fb.watch") {
         let id = url.split('/').last().unwrap_or("video").split('?').next().unwrap_or("video");
         (format!("Facebook Video {}", id), Some("https://www.facebook.com/".to_string()))
+    } else if let Some((video_id, ep_opt, origin)) = crate::downloader::huangguoai::parse_huangguoai_url(url) {
+        let title = match ep_opt {
+            Some(ep) => format!("Huangguoai Video {} - EP {:02}", video_id, ep),
+            None => format!("Huangguoai Video {}", video_id),
+        };
+        (title, Some(format!("{}/", origin)))
     } else {
         let default_title = url
             .split('/')
@@ -5050,6 +5056,10 @@ mod tests {
         let (title_dy, ref_dy) = resolve_batch_item_title_and_referer("https://www.douyin.com/video/71234567890");
         assert_eq!(title_dy, "Douyin Video 71234567890");
         assert_eq!(ref_dy, Some("https://www.douyin.com/".to_string()));
+
+        let (title_hg, ref_hg) = resolve_batch_item_title_and_referer("https://huangguoai.com/en/video/21245");
+        assert_eq!(title_hg, "Huangguoai Video 21245");
+        assert_eq!(ref_hg, Some("https://huangguoai.com/".to_string()));
 
         let (title_tt, ref_tt) = resolve_batch_item_title_and_referer("https://www.tiktok.com/@user/video/987654321");
         assert_eq!(title_tt, "TikTok Video 987654321");
