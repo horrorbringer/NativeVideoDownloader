@@ -2,7 +2,42 @@ use std::path::{Path, PathBuf};
 use tracing::info;
 use crate::error::Result;
 
-/// Sanitizes a filename, preventing directory traversal and removing illegal characters.
+/// Maximum UTF-8 byte length for a sanitized filename stem (or folder segment).
+/// Leaves ample headroom under POSIX/APFS/NTFS 255-byte `NAME_MAX` for extensions,
+/// duplicate counters (` (1)`), and yt-dlp temp suffixes (e.g. `.f1891277165203036v.mp4.part`).
+pub const MAX_FILENAME_STEM_BYTES: usize = 180;
+
+/// Truncates `s` to at most `max_bytes` UTF-8 bytes on a clean character (and preferably word)
+/// boundary, avoiding trailing dots, spaces, or dangling emoji/Khmer joiners.
+pub fn truncate_utf8_bytes(s: &str, max_bytes: usize) -> &str {
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut end = max_bytes;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    let prefix = &s[..end];
+    let candidate = match prefix.rfind(|c: char| c.is_whitespace()) {
+        Some(ws_idx) if ws_idx >= max_bytes / 2 => &prefix[..ws_idx],
+        _ => prefix,
+    };
+    let cleaned = candidate.trim_end_matches(|c: char| {
+        c.is_whitespace()
+            || c == '.'
+            || c == '\u{200d}' // Zero-Width Joiner (emoji sequences)
+            || c == '\u{fe0f}' // Variation Selector-16
+            || c == '\u{17d2}' // Khmer Coeng (subscript joiner)
+    });
+    if cleaned.is_empty() {
+        prefix
+    } else {
+        cleaned
+    }
+}
+
+/// Sanitizes a filename, preventing directory traversal, removing illegal characters,
+/// and enforcing a safe UTF-8 byte limit so multibyte titles never hit OS `ENAMETOOLONG`.
 pub fn sanitize_filename(name: &str) -> String {
     let clean: String = name
         .chars()
@@ -17,9 +52,21 @@ pub fn sanitize_filename(name: &str) -> String {
     let clean = clean.replace("..", "__");
     let trimmed = clean.trim_matches(|c| c == '.' || c == ' ');
     if trimmed.is_empty() || trimmed.chars().all(|c| c == '_') {
-        "downloaded_media".to_string()
+        return "downloaded_media".to_string();
+    }
+
+    let (stem, ext_opt) = split_stem_and_ext(trimmed);
+    let truncated_stem = truncate_utf8_bytes(stem, MAX_FILENAME_STEM_BYTES)
+        .trim_matches(|c| c == '.' || c == ' ');
+    let safe_stem = if truncated_stem.is_empty() || truncated_stem.chars().all(|c| c == '_') {
+        "downloaded_media"
     } else {
-        trimmed.to_string()
+        truncated_stem
+    };
+
+    match ext_opt {
+        Some(ext) => format!("{}.{}", safe_stem, ext),
+        None => safe_stem.to_string(),
     }
 }
 
@@ -1684,6 +1731,25 @@ mod tests {
         assert_eq!(sanitize_filename("../../etc/passwd"), "______etc_passwd");
         assert_eq!(sanitize_filename("video: test? <1>.mp4"), "video_ test_ _1_.mp4");
         assert_eq!(sanitize_filename("..."), "downloaded_media");
+
+        // Multibyte Khmer + emoji Facebook title must stay safely under 255 bytes
+        // even with yt-dlp's `.f1891277165203036v.mp4.part` temporary suffix appended.
+        let long_khmer = "មួយរឿងចប់ Season 1 #ឆ្លងពេលវេលាក្លាយជាទាហានធម្មតា ❤️\u{200d}🔥 👉តាមដានរឿងថ្មីៗ https://t.me/ccommunityvip 👉 តាមដានរឿងថ្មីៗ https://t.me/Communityvipup ❤️ ទាក់ទង Admin ឥឡូវនេះ! https://t.me/PHSA_REUNG 🙏 សូមជួយចុច Like ❤️ Share និង Follow Page ម្នាក់មួយផង ដើម្បីគាំទ្រ Admin #ផ្សាររឿង | ផ្សារ រឿង-Community.mp4";
+        let safe = sanitize_filename(long_khmer);
+        assert!(safe.ends_with(".mp4"), "should preserve .mp4 extension: {}", safe);
+        let stem = safe.strip_suffix(".mp4").unwrap();
+        assert!(
+            stem.len() <= MAX_FILENAME_STEM_BYTES,
+            "stem byte length {} exceeds {}",
+            stem.len(),
+            MAX_FILENAME_STEM_BYTES
+        );
+        let ytdlp_part_name = format!("{}.f1891277165203036v.mp4.part", stem);
+        assert!(
+            ytdlp_part_name.len() <= 255,
+            "yt-dlp .part filename {} bytes exceeds NAME_MAX (255)",
+            ytdlp_part_name.len()
+        );
     }
 
     #[test]

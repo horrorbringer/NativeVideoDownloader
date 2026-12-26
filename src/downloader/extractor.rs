@@ -4100,7 +4100,7 @@ where
         .and_then(|s| s.to_str())
         .unwrap_or("downloaded_media");
 
-    let filename_stem = match raw_name.rsplit_once('.') {
+    let raw_stem = match raw_name.rsplit_once('.') {
         Some((stem, ext))
             if ["mp4", "webm", "mkv", "avi", "mov", "m4a", "mp3", "part", "flac", "wav", "opus", "aac"]
                 .contains(&ext.to_lowercase().as_str()) =>
@@ -4109,6 +4109,10 @@ where
         }
         _ => raw_name,
     };
+    let filename_stem = crate::filesystem::files::truncate_utf8_bytes(
+        raw_stem,
+        crate::filesystem::files::MAX_FILENAME_STEM_BYTES,
+    );
 
     let output_template = parent.join(format!("{}.%(ext)s", filename_stem));
 
