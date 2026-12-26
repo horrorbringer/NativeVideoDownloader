@@ -3395,7 +3395,7 @@ dependencies = [
 
 [[package]]
 name = "native_video_downloader"
-version = "0.2.17"
+version = "0.2.18"
 dependencies = [
  "aes",
  "aes-gcm",
