@@ -356,7 +356,7 @@ pub fn is_candidate_media_url(text: &str) -> bool {
         "/video/", "/play/", "/watch", "/item/", "/episode/", "/episodes/",
         "/movie/", "/drama/", "/series/", "/stream", "m3u8", ".mp4", "/shorts/",
         "/reel/", "/status/", "anyreel", "dramabox", "shortmax", "reelshort",
-        "goodshort", "kalos", "shortdrama", "vod", "kisskh"
+        "goodshort", "kalos", "shortdrama", "vod", "kisskh", "hongguoduanju.com", "huangguoai.com"
     ];
     for kw in &video_keywords {
         if lower.contains(kw) {
@@ -942,6 +942,7 @@ pub async fn inspect_video_with_options(
         || url.contains("kalos")
         || url.contains("kuaikaw.cn")
         || super::huangguoai::is_huangguoai_url(url)
+        || super::hongguoduanju::is_hongguoduanju_url(url)
     {
         return scrape_page_for_media_with_proxy(url, proxy).await;
     }
@@ -1588,6 +1589,9 @@ pub async fn scrape_page_for_media_with_proxy(page_url: &str, proxy: Option<&str
     info!("Universal media sniffer analyzing page: {} (proxy: {:?})", page_url, proxy);
     if super::huangguoai::is_huangguoai_url(page_url) {
         return super::huangguoai::inspect_huangguoai(page_url, proxy).await;
+    }
+    if super::hongguoduanju::is_hongguoduanju_url(page_url) {
+        return super::hongguoduanju::inspect_hongguoduanju(page_url, proxy).await;
     }
     let mut builder = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
@@ -3875,6 +3879,14 @@ pub async fn resolve_playable_stream_url(url: &str, proxy: Option<&str>) -> Stri
     if super::huangguoai::is_huangguoai_url(url) {
         if let Ok(stream) = super::huangguoai::resolve_huangguoai_stream(url, proxy).await {
             info!("Resolved Huangguoai playable stream: {} -> {}", url, stream);
+            return stream;
+        }
+    }
+
+    // Fast path: Hongguoduanju (红果短剧) public MP4 stream resolution
+    if super::hongguoduanju::is_hongguoduanju_url(url) {
+        if let Ok(stream) = super::hongguoduanju::resolve_hongguoduanju_stream(url, proxy).await {
+            info!("Resolved Hongguoduanju playable stream: {} -> {}", url, stream);
             return stream;
         }
     }

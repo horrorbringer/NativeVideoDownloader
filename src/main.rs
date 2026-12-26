@@ -163,6 +163,18 @@ fn resolve_batch_item_title_and_referer(url: &str) -> (String, Option<String>) {
             None => format!("Huangguoai Video {}", video_id),
         };
         (title, Some(format!("{}/", origin)))
+    } else if let Some(target) = crate::downloader::hongguoduanju::parse_hongguoduanju_url(url) {
+        match target {
+            crate::downloader::hongguoduanju::HongguoTarget::Series { series_id, origin } => {
+                (format!("Hongguo Drama {}", series_id), Some(format!("{}/player/{}", origin, series_id)))
+            }
+            crate::downloader::hongguoduanju::HongguoTarget::Episode { series_id, vid, origin } => {
+                (format!("Hongguo Drama {} {}", series_id, vid), Some(format!("{}/player/{}/{}", origin, series_id, vid)))
+            }
+            crate::downloader::hongguoduanju::HongguoTarget::DirectVideo { vid, origin, .. } => {
+                (format!("Hongguo Drama {}", vid), Some(format!("{}/", origin)))
+            }
+        }
     } else {
         let default_title = url
             .split('/')
@@ -5146,6 +5158,10 @@ mod tests {
         let (title_hg, ref_hg) = resolve_batch_item_title_and_referer("https://huangguoai.com/en/video/21245");
         assert_eq!(title_hg, "Huangguoai Video 21245");
         assert_eq!(ref_hg, Some("https://huangguoai.com/".to_string()));
+
+        let (title_hgdj, ref_hgdj) = resolve_batch_item_title_and_referer("https://hongguoduanju.com/detail?series_id=7709066952097926168");
+        assert_eq!(title_hgdj, "Hongguo Drama 7709066952097926168");
+        assert_eq!(ref_hgdj, Some("https://hongguoduanju.com/player/7709066952097926168".to_string()));
 
         let (title_tt, ref_tt) = resolve_batch_item_title_and_referer("https://www.tiktok.com/@user/video/987654321");
         assert_eq!(title_tt, "TikTok Video 987654321");

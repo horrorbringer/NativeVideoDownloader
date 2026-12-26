@@ -180,6 +180,10 @@ impl DownloadJob {
             "Dailymotion".to_string()
         } else if s.contains("reddit.com") {
             "Reddit".to_string()
+        } else if s.contains("hongguoduanju.com") {
+            "Hongguo".to_string()
+        } else if s.contains("huangguoai.com") {
+            "Huangguoai".to_string()
         } else if let Ok(parsed) = reqwest::Url::parse(&self.url) {
             if let Some(host) = parsed.host_str() {
                 host.trim_start_matches("www.").to_string()
