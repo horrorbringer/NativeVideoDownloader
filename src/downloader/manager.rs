@@ -432,7 +432,9 @@ impl DownloadManager {
             series,
             index,
             date: None,
-            group_subtitles: download_subtitles && series.is_none() && !is_audio_only,
+            // Defer asset folder grouping to post-download `organize_media_assets_with_mode`
+            // so the user's AssetOrganizationMode setting is respected and empty wrapper folders are never created.
+            group_subtitles: false,
         };
 
         let policy = self.get_file_conflict_policy().await;
@@ -894,7 +896,7 @@ impl DownloadManager {
 
                 match download_res {
                     Ok(()) => {
-                        let (final_size, out_path) = {
+                        let (reported_size, out_path) = {
                             let mut queue = manager.queue.lock().await;
                             if let Some(j) = queue.get_job_mut(id) {
                                 (j.downloaded_bytes, j.output_path.clone())
@@ -903,7 +905,15 @@ impl DownloadManager {
                             }
                         };
 
-                        // Auto-cleaner: If downloaded file is 0 bytes, discard and fail
+                        // Prefer actual file size on disk so fast/short downloads that complete
+                        // before yt-dlp emits its first progress line are never falsely deleted.
+                        let disk_size = tokio::fs::metadata(&out_path)
+                            .await
+                            .map(|m| m.len())
+                            .unwrap_or(0);
+                        let final_size = if disk_size > 0 { disk_size } else { reported_size };
+
+                        // Auto-cleaner: If downloaded file is 0 bytes on disk and reported 0 bytes, discard and fail
                         if final_size == 0 {
                             warn!("Job {} resulted in 0 bytes; cleaning up corrupt file {:?}", id, out_path);
                             let _ = tokio::fs::remove_file(&out_path).await;
@@ -921,7 +931,7 @@ impl DownloadManager {
                             break;
                         }
 
-                        // If thumbnail downloading is enabled, ensure companion image is saved
+                        // If thumbnail downloading is enabled, ensure companion image is saved with real format
                         if download_thumbnail {
                             let parent = out_path.parent().unwrap_or(Path::new("."));
                             let stem = out_path.file_stem().and_then(|s| s.to_str()).unwrap_or("thumb");
@@ -930,10 +940,32 @@ impl DownloadManager {
                             });
                             if !has_thumb {
                                 if let Some(ref thumb_url) = thumbnail_url {
-                                    if let Ok(bytes) = manager.network_client.download_image_bytes(thumb_url).await {
-                                        let thumb_path = parent.join(format!("{}.jpg", stem));
-                                        let _ = tokio::fs::write(&thumb_path, &bytes).await;
-                                        info!("Saved companion thumbnail to {:?}", thumb_path);
+                                    if let Ok(mut bytes) = manager.network_client.download_image_bytes(thumb_url).await {
+                                        let detect_ext = |b: &[u8]| -> Option<&'static str> {
+                                            if b.starts_with(&[0xFF, 0xD8, 0xFF]) {
+                                                Some("jpg")
+                                            } else if b.starts_with(b"\x89PNG\r\n\x1a\n") {
+                                                Some("png")
+                                            } else if b.starts_with(b"RIFF") && b.len() > 12 && &b[8..12] == b"WEBP" {
+                                                Some("webp")
+                                            } else if b.starts_with(b"GIF8") {
+                                                Some("gif")
+                                            } else if b.len() > 12 && (&b[4..12] == b"ftypavif" || &b[4..12] == b"ftypavis") {
+                                                Some("avif")
+                                            } else {
+                                                None
+                                            }
+                                        };
+                                        if detect_ext(&bytes).is_none() {
+                                            if let Some(dec) = crate::downloader::huangguoai::decrypt_huangguoai_image(&bytes) {
+                                                bytes = dec;
+                                            }
+                                        }
+                                        if let Some(img_ext) = detect_ext(&bytes) {
+                                            let thumb_path = parent.join(format!("{}.{}", stem, img_ext));
+                                            let _ = tokio::fs::write(&thumb_path, &bytes).await;
+                                            info!("Saved companion thumbnail to {:?}", thumb_path);
+                                        }
                                     }
                                 }
                             }

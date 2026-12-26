@@ -4427,10 +4427,10 @@ where
                 info!("Extractor completed output resolved to: {:?}", p);
             }
 
-            // If KissKH media download and subtitles requested, fetch and organize subtitles
+            // If KissKH media download and subtitles requested, fetch companion subtitles alongside the video.
+            // Asset folder organization is handled afterward by `manager.rs` using the user's AssetOrganizationMode.
             if download_subtitles && (url.contains("kisskh.") || target_url.contains("cdnvideo")) {
                 let _ = download_kisskh_subtitles_for_file(url, &p, subtitle_language, proxy).await;
-                let _ = crate::filesystem::files::organize_subtitles(&p).await;
             }
 
             return Ok(p);

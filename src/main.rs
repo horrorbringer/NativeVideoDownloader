@@ -3289,6 +3289,10 @@ fn get_selected_sub_langs_indices(window: &AppWindow) -> Vec<i32> {
         let audio_format = if is_audio_only { Some(map_audio_format(audio_fmt_idx).to_string()) } else { None };
         let audio_bitrate = if is_audio_only { Some(map_audio_bitrate(audio_br_idx).to_string()) } else { None };
         let sub_lang = window_weak_batch.upgrade().map(|win| get_selected_sub_langs(&win));
+        let download_subs = window_weak_batch
+            .upgrade()
+            .map(|win| win.get_download_subtitles())
+            .unwrap_or(false);
         let weak = window_weak_batch.clone();
         let mgr = mgr_clone_batch.clone();
         let dir_lock = current_dir_batch.clone();
@@ -3324,7 +3328,10 @@ fn get_selected_sub_langs_indices(window: &AppWindow) -> Vec<i32> {
             });
 
             for url in normalized_links {
-                let is_extractor = downloader::is_streaming_platform(&url);
+                let lower_url = url.to_ascii_lowercase();
+                let is_extractor = !downloader::is_direct_media_url(&url)
+                    || lower_url.contains(".m3u8")
+                    || lower_url.contains(".mpd");
                 let (title, referer) = resolve_batch_item_title_and_referer(&url);
 
                 if let Ok(_) = mgr
@@ -3336,7 +3343,7 @@ fn get_selected_sub_langs_indices(window: &AppWindow) -> Vec<i32> {
                         is_extractor,
                         is_audio_only,
                         quality.clone(),
-                        true,
+                        download_subs,
                         sub_lang.clone(),
                         download_thumb,
                         None,

@@ -530,16 +530,36 @@ pub fn apply_filename_template(template: &str, ctx: &FilenameContext) -> PathBuf
         final_path = PathBuf::from(format!("downloaded_media.{}", ext_clean));
     }
 
+    // Automatically group multi-episode series into `<series>/` when the template
+    // doesn't already place `{series}` or `{playlist}` in a folder segment.
+    let template_has_series = clean_template.contains("{series}") || clean_template.contains("{playlist}");
+    if !series_clean.is_empty() && !template_has_series {
+        let already_in_series_folder = final_path
+            .parent()
+            .and_then(|p| p.file_name())
+            .and_then(|s| s.to_str())
+            .map(|name| name == series_clean)
+            .unwrap_or(false);
+        if !already_in_series_folder {
+            final_path = PathBuf::from(&series_clean).join(&final_path);
+        }
+    }
+
     if ctx.group_subtitles && ctx.series.is_none() {
-        let group_folder = if !title_clean.is_empty() {
-            title_clean
-        } else {
-            final_path
-                .file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or("media")
-                .to_string()
-        };
+        // Match the actual rendered file stem so templates like `{title} [{resolution}].{ext}`
+        // never trigger a second nested folder in `DedicatedVideoFolder` mode.
+        let group_folder = final_path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| {
+                if !title_clean.is_empty() {
+                    title_clean
+                } else {
+                    "media".to_string()
+                }
+            });
 
         let already_in_group_folder = final_path
             .parent()
@@ -682,13 +702,16 @@ pub fn has_completed_file(dir: &Path, stem: &str, ext: Option<&str>) -> bool {
     }
 }
 
-/// Checks whether an incomplete partial download (.part or .ytdl) exists on disk
+/// Checks whether an incomplete partial download (`.part`, `.ytdl`, or yt-dlp's `.f<id>.<ext>.part`) exists on disk
 pub fn has_incomplete_part(dir: &Path, stem: &str, ext: Option<&str>) -> bool {
     match ext {
         Some(ext_str) => {
             let clean_ext = ext_str.trim_start_matches('.');
-            dir.join(format!("{}.{}.part", stem, clean_ext)).exists()
+            if dir.join(format!("{}.{}.part", stem, clean_ext)).exists()
                 || dir.join(format!("{}.{}.ytdl", stem, clean_ext)).exists()
+            {
+                return true;
+            }
         }
         None => {
             if dir.join(format!("{}.part", stem)).exists()
@@ -703,7 +726,50 @@ pub fn has_incomplete_part(dir: &Path, stem: &str, ext: Option<&str>) -> bool {
                     return true;
                 }
             }
-            false
+        }
+    }
+
+    // Also catch yt-dlp format-tagged partials like `<stem>.f137.mp4.part` or `<stem>.f251.webm.ytdl`
+    let fmt_prefix = format!("{}.f", stem);
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            if let Some(name) = entry.file_name().to_str() {
+                if name.starts_with(&fmt_prefix) && (name.ends_with(".part") || name.ends_with(".ytdl")) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Removes any partial `.part` / `.ytdl` artifacts (including yt-dlp `.f<id>.*.part` files) for `stem` in `dir`.
+fn cleanup_incomplete_parts(dir: &Path, stem: &str, ext: Option<&str>) {
+    if let Some(ext_str) = ext {
+        let clean_ext = ext_str.trim_start_matches('.');
+        for suffix in &[".part", ".ytdl"] {
+            let p = dir.join(format!("{}.{}{}", stem, clean_ext, suffix));
+            if p.exists() {
+                let _ = std::fs::remove_file(p);
+            }
+        }
+    } else {
+        for suffix in &[".part", ".ytdl"] {
+            let p = dir.join(format!("{}{}", stem, suffix));
+            if p.exists() {
+                let _ = std::fs::remove_file(p);
+            }
+        }
+    }
+
+    let fmt_prefix = format!("{}.f", stem);
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            if let Some(name) = entry.file_name().to_str() {
+                if name.starts_with(&fmt_prefix) && (name.ends_with(".part") || name.ends_with(".ytdl")) {
+                    let _ = std::fs::remove_file(entry.path());
+                }
+            }
         }
     }
 }
@@ -724,19 +790,8 @@ pub fn resolve_path_with_policy(
 
     match policy {
         FileConflictPolicy::Overwrite => {
-            // Overwrite: clear any partial .part file so download starts cleanly from 0
-            if let Some(ext_str) = ext_opt {
-                let clean_ext = ext_str.trim_start_matches('.');
-                let part_file = dir.join(format!("{}.{}.part", stem, clean_ext));
-                if part_file.exists() {
-                    let _ = std::fs::remove_file(part_file);
-                }
-            } else {
-                let part_file = dir.join(format!("{}.part", stem));
-                if part_file.exists() {
-                    let _ = std::fs::remove_file(part_file);
-                }
-            }
+            // Overwrite: clear any partial .part / .ytdl / .f*.part files so download starts cleanly from 0
+            cleanup_incomplete_parts(dir, stem, ext_opt);
             ResolvedDestination {
                 path: dir.join(filename),
                 should_skip: false,
@@ -2029,6 +2084,17 @@ http://bilibili.com/video/BV1xx411c7mD, extra text
         let p_series_sub = apply_filename_template("{series}/{index} - {title}.{ext}", &ctx_series_sub);
         assert_eq!(p_series_sub, PathBuf::from("Arcane").join("01 - Episode 1.mp4"));
 
+        // 8b. Series with default `{title}.{ext}` template auto-groups into `<series>/` folder
+        let p_series_default = apply_filename_template("{title}.{ext}", &ctx_series_sub);
+        assert_eq!(p_series_default, PathBuf::from("Arcane").join("Episode 1.mp4"));
+
+        // 8c. group_subtitles with `{title} [{resolution}].{ext}` matches rendered stem (no double-nesting)
+        let p_sub_res = apply_filename_template("{title} [{resolution}].{ext}", &ctx_sub);
+        assert_eq!(
+            p_sub_res,
+            PathBuf::from("Tears of Steel [1080p]").join("Tears of Steel [1080p].mp4")
+        );
+
         // 9. Verify folder creation with resolve_template_destination_with_policy
         let temp_dir = std::env::temp_dir().join(format!("test_sub_group_{}", uuid::Uuid::new_v4()));
         let res_dest = resolve_template_destination_with_policy(
@@ -2099,6 +2165,16 @@ http://bilibili.com/video/BV1xx411c7mD, extra text
         assert!(!r_overwrite.is_resuming);
         assert!(!r_overwrite.should_skip);
         assert!(!temp_dir.join("video (1).mp4.part").exists()); // Cleaned up
+
+        // 6. yt-dlp format-tagged partial (.f137.mp4.part) and .ytdl detection + Overwrite cleanup
+        std::fs::write(temp_dir.join("clip.f137.mp4.part"), b"partial dash").unwrap();
+        std::fs::write(temp_dir.join("clip.mp4.ytdl"), b"{}").unwrap();
+        let r_dash_resume = resolve_path_with_policy(&temp_dir, "clip.mp4", FileConflictPolicy::AutoResumeOrRename);
+        assert_eq!(r_dash_resume.path, temp_dir.join("clip.mp4"));
+        assert!(r_dash_resume.is_resuming);
+        let _ = resolve_path_with_policy(&temp_dir, "clip.mp4", FileConflictPolicy::Overwrite);
+        assert!(!temp_dir.join("clip.f137.mp4.part").exists());
+        assert!(!temp_dir.join("clip.mp4.ytdl").exists());
 
         // Cleanup
         let _ = std::fs::remove_dir_all(&temp_dir);
