@@ -917,6 +917,15 @@ pub fn find_actual_path(path: &Path) -> PathBuf {
     path
 }
 
+/// Builds a `file://` URI for `org.freedesktop.FileManager1.ShowItems`, escaping commas
+/// so `dbus-send`'s `array:string:` syntax never splits filenames containing `,`.
+#[cfg(any(test, all(not(target_os = "macos"), not(target_os = "windows"))))]
+fn build_dbus_file_uri(path: &Path) -> Option<String> {
+    let canonical = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let url = reqwest::Url::from_file_path(&canonical).ok()?;
+    Some(url.as_str().replace(',', "%2C"))
+}
+
 /// Reveals the file or folder in Finder (or selects it in File Explorer / file manager)
 pub fn reveal_in_file_manager(path: &Path) -> Result<()> {
     let resolved = find_actual_path(path);
@@ -966,14 +975,77 @@ pub fn reveal_in_file_manager(path: &Path) -> Result<()> {
     }
     #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
     {
-        let target = if resolved.exists() {
-            &resolved
-        } else if parent.exists() {
-            parent
-        } else {
-            &default_download_dir()
-        };
-        let _ = std::process::Command::new("xdg-open").arg(target).spawn();
+        let resolved = resolved.clone();
+        let parent = parent.to_path_buf();
+        std::thread::spawn(move || {
+            if resolved.exists() && resolved.is_file() {
+                // 1. Standard Freedesktop D-Bus FileManager1.ShowItems (Folio, Nautilus, Dolphin, Thunar, Nemo, etc.)
+                //    Opens the containing folder and highlights/selects the exact file instead of playing it.
+                if let Some(uri) = build_dbus_file_uri(&resolved) {
+                    let dbus_ok = std::process::Command::new("dbus-send")
+                        .args([
+                            "--session",
+                            "--print-reply",
+                            "--dest=org.freedesktop.FileManager1",
+                            "/org/freedesktop/FileManager1",
+                            "org.freedesktop.FileManager1.ShowItems",
+                            &format!("array:string:{}", uri),
+                            "string:",
+                        ])
+                        .stdout(std::process::Stdio::null())
+                        .stderr(std::process::Stdio::null())
+                        .status()
+                        .map(|s| s.success())
+                        .unwrap_or(false);
+                    if dbus_ok {
+                        return;
+                    }
+
+                    let gdbus_uri = uri.replace('\'', "%27");
+                    let gdbus_ok = std::process::Command::new("gdbus")
+                        .args([
+                            "call",
+                            "--session",
+                            "--dest",
+                            "org.freedesktop.FileManager1",
+                            "--object-path",
+                            "/org/freedesktop/FileManager1",
+                            "--method",
+                            "org.freedesktop.FileManager1.ShowItems",
+                            &format!("['{}']", gdbus_uri),
+                            "",
+                        ])
+                        .stdout(std::process::Stdio::null())
+                        .stderr(std::process::Stdio::null())
+                        .status()
+                        .map(|s| s.success())
+                        .unwrap_or(false);
+                    if gdbus_ok {
+                        return;
+                    }
+                }
+
+                // 2. Fallback: open the containing folder (never the video file itself) via xdg-open
+                let folder = if parent.exists() {
+                    parent
+                } else {
+                    default_download_dir()
+                };
+                let _ = std::process::Command::new("xdg-open").arg(&folder).spawn();
+            } else if resolved.exists() && resolved.is_dir() {
+                let _ = std::process::Command::new("xdg-open").arg(&resolved).spawn();
+            } else {
+                if !parent.exists() {
+                    let _ = std::fs::create_dir_all(&parent);
+                }
+                let folder = if parent.exists() {
+                    parent
+                } else {
+                    default_download_dir()
+                };
+                let _ = std::process::Command::new("xdg-open").arg(&folder).spawn();
+            }
+        });
     }
 
     Ok(())
@@ -1750,6 +1822,16 @@ mod tests {
             "yt-dlp .part filename {} bytes exceeds NAME_MAX (255)",
             ytdlp_part_name.len()
         );
+    }
+
+    #[test]
+    fn test_build_dbus_file_uri() {
+        let p = PathBuf::from("/tmp/My Video, Ep #1 (Khmer មួយ).mp4");
+        let uri = build_dbus_file_uri(&p).expect("should build file URI");
+        assert!(uri.starts_with("file:///tmp/"));
+        assert!(!uri.contains(','), "comma must be percent-encoded for dbus-send: {}", uri);
+        assert!(!uri.contains(' '), "spaces must be percent-encoded: {}", uri);
+        assert!(!uri.contains('#'), "hash must be percent-encoded: {}", uri);
     }
 
     #[test]
