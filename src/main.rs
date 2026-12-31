@@ -93,7 +93,7 @@ fn extract_domain_from_url(url: &str) -> String {
 }
 
 fn resolve_batch_item_title_and_referer(url: &str) -> (String, Option<String>) {
-    if url.contains("kisskh.do") || url.contains("kisskh.") {
+    let (raw_title, referer) = if url.contains("kisskh.do") || url.contains("kisskh.") {
         let parts: Vec<&str> = url.split('/').collect();
         let drama_name = parts
             .iter()
@@ -184,7 +184,8 @@ fn resolve_batch_item_title_and_referer(url: &str) -> (String, Option<String>) {
             .unwrap_or("batch_media")
             .to_string();
         (default_title, None)
-    }
+    };
+    (downloader::append_url_id_to_title(&raw_title, url), referer)
 }
 
 fn matches_history_domain_filter(domain: &str, domain_filter: i32) -> bool {
@@ -1122,31 +1123,62 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     download_manager.set_speed_limit(manager_limit).await;
 
-    // Restore browser cookies authentication preference
+    // Restore browser cookies / custom cookies.txt authentication preference
     let initial_cookies_browser = if let Ok(Some(saved)) = db.get_setting("cookies_browser").await {
         saved
     } else {
         String::new()
     };
+    let initial_cookies_file_path = db
+        .get_setting("cookies_file_path")
+        .await
+        .unwrap_or(None)
+        .unwrap_or_default();
     let initial_cookies_idx = match initial_cookies_browser.as_str() {
         "chrome" => 1,
         "firefox" => 2,
         "safari" => 3,
         "brave" => 4,
         "edge" => 5,
+        "file" => 6,
         _ => 0,
     };
     main_window.set_selected_cookies_browser_index(initial_cookies_idx);
+    main_window.set_cookies_file_path(initial_cookies_file_path.clone().into());
     let manager_cookies = match initial_cookies_idx {
         1 => Some("chrome".to_string()),
         2 => Some("firefox".to_string()),
         3 => Some("safari".to_string()),
         4 => Some("brave".to_string()),
         5 => Some("edge".to_string()),
+        6 => {
+            if !initial_cookies_file_path.trim().is_empty() {
+                match network_client.set_cookies_file(Some(std::path::Path::new(&initial_cookies_file_path))) {
+                    Ok(Some((count, domains))) => {
+                        main_window.set_cookies_file_valid(true);
+                        main_window.set_cookies_file_status(
+                            format!("Loaded {} cookies across {} domain(s)", count, domains).into(),
+                        );
+                        Some(format!("{}{}", downloader::COOKIES_FILE_PREFIX, initial_cookies_file_path))
+                    }
+                    Ok(None) => None,
+                    Err(err) => {
+                        main_window.set_cookies_file_valid(false);
+                        main_window.set_cookies_file_status(format!("{}", err).into());
+                        None
+                    }
+                }
+            } else {
+                main_window.set_cookies_file_valid(false);
+                main_window.set_cookies_file_status("Select a Netscape cookies.txt file to enable.".into());
+                None
+            }
+        }
         _ => None,
     };
     download_manager.set_cookies_browser(manager_cookies.clone()).await;
     let current_cookies_browser = Arc::new(tokio::sync::RwLock::new(manager_cookies));
+    let current_cookies_file_path = Arc::new(tokio::sync::RwLock::new(initial_cookies_file_path));
 
     // Restore saved proxy settings
     let saved_proxy_enabled = db.get_setting("proxy_enabled").await.unwrap_or(None).map(|v| v == "true").unwrap_or(false);
@@ -4415,31 +4447,173 @@ fn get_selected_sub_langs_indices(window: &AppWindow) -> Vec<i32> {
         });
     });
 
-    // Callback: Set Browser Cookies Authentication
+    // Callback: Set Browser Cookies / cookies.txt Authentication
     let db_cookies = db.clone();
     let mgr_cookies = download_manager.clone();
+    let client_cookies = network_client.clone();
     let weak_cookies = main_window.as_weak();
     let cookies_lock = current_cookies_browser.clone();
+    let cookies_file_lock = current_cookies_file_path.clone();
     main_window.on_set_cookies_browser(move |idx| {
         let db = db_cookies.clone();
         let mgr = mgr_cookies.clone();
+        let client = client_cookies.clone();
         let weak = weak_cookies.clone();
         let lock = cookies_lock.clone();
+        let file_lock = cookies_file_lock.clone();
         tokio::spawn(async move {
-            let (setting_val, browser_opt, label) = match idx {
-                1 => ("chrome", Some("chrome".to_string()), "Google Chrome account"),
-                2 => ("firefox", Some("firefox".to_string()), "Mozilla Firefox account"),
-                3 => ("safari", Some("safari".to_string()), "Apple Safari account"),
-                4 => ("brave", Some("brave".to_string()), "Brave Browser account"),
-                5 => ("edge", Some("edge".to_string()), "Microsoft Edge account"),
-                _ => ("", None, "Guest mode (Public access)"),
+            let (setting_val, browser_opt, label, file_status): (&str, Option<String>, String, Option<(bool, String)>) = match idx {
+                1 => {
+                    let _ = client.set_cookies_file(None);
+                    ("chrome", Some("chrome".to_string()), "Google Chrome account".to_string(), None)
+                }
+                2 => {
+                    let _ = client.set_cookies_file(None);
+                    ("firefox", Some("firefox".to_string()), "Mozilla Firefox account".to_string(), None)
+                }
+                3 => {
+                    let _ = client.set_cookies_file(None);
+                    ("safari", Some("safari".to_string()), "Apple Safari account".to_string(), None)
+                }
+                4 => {
+                    let _ = client.set_cookies_file(None);
+                    ("brave", Some("brave".to_string()), "Brave Browser account".to_string(), None)
+                }
+                5 => {
+                    let _ = client.set_cookies_file(None);
+                    ("edge", Some("edge".to_string()), "Microsoft Edge account".to_string(), None)
+                }
+                6 => {
+                    let saved_path = file_lock.read().await.clone();
+                    if saved_path.trim().is_empty() {
+                        let _ = client.set_cookies_file(None);
+                        (
+                            "file",
+                            None,
+                            "cookies.txt (not selected)".to_string(),
+                            Some((false, "Select a Netscape cookies.txt file to enable.".to_string())),
+                        )
+                    } else {
+                        match client.set_cookies_file(Some(std::path::Path::new(&saved_path))) {
+                            Ok(Some((count, domains))) => (
+                                "file",
+                                Some(format!("{}{}", downloader::COOKIES_FILE_PREFIX, saved_path)),
+                                format!("cookies.txt ({} cookies)", count),
+                                Some((true, format!("Loaded {} cookies across {} domain(s)", count, domains))),
+                            ),
+                            Ok(None) => (
+                                "file",
+                                None,
+                                "cookies.txt (not selected)".to_string(),
+                                Some((false, "Select a Netscape cookies.txt file to enable.".to_string())),
+                            ),
+                            Err(err) => (
+                                "file",
+                                None,
+                                "cookies.txt (invalid)".to_string(),
+                                Some((false, format!("{}", err))),
+                            ),
+                        }
+                    }
+                }
+                _ => {
+                    let _ = client.set_cookies_file(None);
+                    ("", None, "Guest mode (Public access)".to_string(), None)
+                }
             };
             mgr.set_cookies_browser(browser_opt.clone()).await;
             *lock.write().await = browser_opt;
             let _ = db.set_setting("cookies_browser", setting_val).await;
-            info!("Updated browser account login: {}", label);
+            info!("Updated account cookie source: {}", label);
             let _ = weak.upgrade_in_event_loop(move |window| {
+                if let Some((valid, status_msg)) = file_status {
+                    window.set_cookies_file_valid(valid);
+                    window.set_cookies_file_status(status_msg.into());
+                }
                 window.set_status_message(format!("Account login: {}", label).into());
+            });
+        });
+    });
+
+    // Callback: Browse for Netscape cookies.txt File
+    let db_cookies_browse = db.clone();
+    let mgr_cookies_browse = download_manager.clone();
+    let client_cookies_browse = network_client.clone();
+    let weak_cookies_browse = main_window.as_weak();
+    let cookies_lock_browse = current_cookies_browser.clone();
+    let cookies_file_lock_browse = current_cookies_file_path.clone();
+    main_window.on_browse_cookies_file(move || {
+        let db = db_cookies_browse.clone();
+        let mgr = mgr_cookies_browse.clone();
+        let client = client_cookies_browse.clone();
+        let weak = weak_cookies_browse.clone();
+        let lock = cookies_lock_browse.clone();
+        let file_lock = cookies_file_lock_browse.clone();
+        tokio::spawn(async move {
+            if let Some(selected_path) = filesystem::pick_cookies_file().await {
+                let path_str = selected_path.to_string_lossy().to_string();
+                match client.set_cookies_file(Some(&selected_path)) {
+                    Ok(Some((count, domains))) => {
+                        let spec = format!("{}{}", downloader::COOKIES_FILE_PREFIX, path_str);
+                        mgr.set_cookies_browser(Some(spec.clone())).await;
+                        *lock.write().await = Some(spec);
+                        *file_lock.write().await = path_str.clone();
+                        let _ = db.set_setting("cookies_browser", "file").await;
+                        let _ = db.set_setting("cookies_file_path", &path_str).await;
+                        let status_msg = format!("Loaded {} cookies across {} domain(s)", count, domains);
+                        info!("Configured cookies.txt file '{}': {}", path_str, status_msg);
+                        let _ = weak.upgrade_in_event_loop(move |window| {
+                            window.set_selected_cookies_browser_index(6);
+                            window.set_cookies_file_path(path_str.into());
+                            window.set_cookies_file_valid(true);
+                            window.set_cookies_file_status(status_msg.clone().into());
+                            window.set_status_message(format!("Account cookies: {}", status_msg).into());
+                        });
+                    }
+                    Ok(None) => {}
+                    Err(err) => {
+                        let err_msg = format!("{}", err);
+                        warn!("Invalid cookies.txt file '{}': {}", path_str, err_msg);
+                        let _ = weak.upgrade_in_event_loop(move |window| {
+                            window.set_cookies_file_path(path_str.into());
+                            window.set_cookies_file_valid(false);
+                            window.set_cookies_file_status(err_msg.clone().into());
+                            window.set_status_message(format!("Cookies file error: {}", err_msg).into());
+                        });
+                    }
+                }
+            }
+        });
+    });
+
+    // Callback: Clear Custom cookies.txt File
+    let db_cookies_clear = db.clone();
+    let mgr_cookies_clear = download_manager.clone();
+    let client_cookies_clear = network_client.clone();
+    let weak_cookies_clear = main_window.as_weak();
+    let cookies_lock_clear = current_cookies_browser.clone();
+    let cookies_file_lock_clear = current_cookies_file_path.clone();
+    main_window.on_clear_cookies_file(move || {
+        let db = db_cookies_clear.clone();
+        let mgr = mgr_cookies_clear.clone();
+        let client = client_cookies_clear.clone();
+        let weak = weak_cookies_clear.clone();
+        let lock = cookies_lock_clear.clone();
+        let file_lock = cookies_file_lock_clear.clone();
+        tokio::spawn(async move {
+            let _ = client.set_cookies_file(None);
+            mgr.set_cookies_browser(None).await;
+            *lock.write().await = None;
+            file_lock.write().await.clear();
+            let _ = db.set_setting("cookies_file_path", "").await;
+            let _ = db.set_setting("cookies_browser", "").await;
+            info!("Cleared custom cookies.txt file and reverted to guest mode");
+            let _ = weak.upgrade_in_event_loop(move |window| {
+                window.set_selected_cookies_browser_index(0);
+                window.set_cookies_file_path("".into());
+                window.set_cookies_file_valid(false);
+                window.set_cookies_file_status("".into());
+                window.set_status_message("Account login: Guest mode (Public access)".into());
             });
         });
     });

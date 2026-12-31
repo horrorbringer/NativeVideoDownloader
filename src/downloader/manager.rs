@@ -112,6 +112,17 @@ impl DownloadManager {
     }
 
     pub async fn set_cookies_browser(&self, browser: Option<String>) {
+        if let Some(ref spec) = browser {
+            if let Some(file_path) = crate::downloader::cookies_file_path(spec) {
+                if let Err(err) = self.network_client.set_cookies_file(Some(Path::new(file_path))) {
+                    warn!("Failed to load cookies file '{}' into DownloadManager client: {}", file_path, err);
+                }
+            } else {
+                let _ = self.network_client.set_cookies_file(None);
+            }
+        } else {
+            let _ = self.network_client.set_cookies_file(None);
+        }
         let mut guard = self.cookies_browser.write().await;
         *guard = browser;
     }

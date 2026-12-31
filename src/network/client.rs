@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
-use reqwest::header::{ACCEPT_RANGES, CONTENT_LENGTH, CONTENT_TYPE, RANGE, REFERER};
+use reqwest::header::{ACCEPT_RANGES, CONTENT_LENGTH, CONTENT_TYPE, COOKIE, RANGE, REFERER};
 use tokio::io::AsyncWriteExt;
 use tokio_util::sync::CancellationToken;
 use tracing::{info, warn};
@@ -10,6 +10,7 @@ use crate::downloader::progress::ProgressCalculator;
 use crate::error::{AppError, Result};
 use crate::filesystem::{cleanup_part_file, finalize_part_file, part_path_for};
 use crate::models::{DownloadProgress, VideoMetadata};
+use crate::network::cookies::CookieJar;
 
 fn build_http_client(proxy_url: Option<&str>) -> reqwest::Client {
     let mut builder = reqwest::Client::builder()
@@ -60,6 +61,7 @@ pub struct NetworkDiagnosticReport {
 pub struct NetworkClient {
     client: Arc<RwLock<reqwest::Client>>,
     proxy_url: Arc<RwLock<Option<String>>>,
+    cookie_jar: Arc<RwLock<Option<CookieJar>>>,
 }
 
 impl NetworkClient {
@@ -67,7 +69,34 @@ impl NetworkClient {
         Self {
             client: Arc::new(RwLock::new(build_http_client(None))),
             proxy_url: Arc::new(RwLock::new(None)),
+            cookie_jar: Arc::new(RwLock::new(None)),
         }
+    }
+
+    /// Loads a Netscape `cookies.txt` file into the domain-scoped cookie jar, or clears it when `None`.
+    pub fn set_cookies_file(&self, path: Option<&Path>) -> Result<Option<(usize, usize)>> {
+        match path {
+            Some(p) => {
+                let jar = CookieJar::from_netscape_file(p)?;
+                let stats = (jar.len(), jar.domain_count());
+                *self.cookie_jar.write().unwrap() = Some(jar);
+                info!(
+                    "Loaded {} cookies across {} domains from {:?}",
+                    stats.0, stats.1, p
+                );
+                Ok(Some(stats))
+            }
+            None => {
+                *self.cookie_jar.write().unwrap() = None;
+                Ok(None)
+            }
+        }
+    }
+
+    /// Returns the `Cookie` header value matching `url` from the loaded cookie jar, if any.
+    pub fn cookie_header_for_url(&self, url: &str) -> Option<String> {
+        let guard = self.cookie_jar.read().unwrap();
+        guard.as_ref().and_then(|jar| jar.cookie_header_for_url(url))
     }
 
     /// Sets or clears the active proxy URL for all future network operations
@@ -265,25 +294,39 @@ impl NetworkClient {
     /// Inspects a media URL to fetch content length, content type, and range support
     pub async fn inspect_url(&self, url: &str) -> Result<VideoMetadata> {
         let client = self.client.read().unwrap().clone();
-        let resp_res = client.head(url).send().await;
+        let cookie_hdr = self.cookie_header_for_url(url);
+
+        let mut head_req = client.head(url);
+        if let Some(ref c) = cookie_hdr {
+            head_req = head_req.header(COOKIE, c);
+        }
+        let resp_res = head_req.send().await;
 
         let resp = match resp_res {
             Ok(r) if r.status().is_success() => r,
             _ => {
                 // Fallback: send GET with Range 0-0 in case HEAD is disallowed
-                client
-                    .get(url)
-                    .header(RANGE, "bytes=0-0")
-                    .send()
-                    .await?
+                let mut get_req = client.get(url).header(RANGE, "bytes=0-0");
+                if let Some(ref c) = cookie_hdr {
+                    get_req = get_req.header(COOKIE, c);
+                }
+                get_req.send().await?
             }
         };
 
         let status = resp.status();
         if !status.is_success() && status.as_u16() != 206 {
+            let msg = if status.as_u16() == 401 || status.as_u16() == 403 {
+                format!(
+                    "HTTP {}: Authentication required or session expired. Sign in and refresh your cookies.",
+                    status
+                )
+            } else {
+                format!("HTTP error: {}", status)
+            };
             return Err(AppError::Http {
                 status: status.as_u16(),
-                message: format!("HTTP error: {}", status),
+                message: msg,
             });
         }
 
@@ -305,14 +348,14 @@ impl NetworkClient {
             .map(|v| v.to_lowercase() == "bytes")
             .unwrap_or(false);
 
-        // Derive title from URL path or fallback
-        let title = url
+        // Derive title from URL path or fallback, appending any URL ID
+        let base_title = url
             .split('/')
             .last()
             .and_then(|s| s.split('?').next())
             .filter(|s| !s.is_empty())
-            .unwrap_or("media_video")
-            .to_string();
+            .unwrap_or("media_video");
+        let title = crate::downloader::append_url_id_to_title(base_title, url);
 
         Ok(VideoMetadata {
             url: url.to_string(),
@@ -370,6 +413,10 @@ impl NetworkClient {
         let client = self.client.read().unwrap().clone();
         let mut request_builder = client.get(url);
 
+        if let Some(cookie_hdr) = self.cookie_header_for_url(url) {
+            request_builder = request_builder.header(COOKIE, cookie_hdr);
+        }
+
         if let Some(ref_url) = referer {
             let trimmed = ref_url.trim();
             if !trimmed.is_empty() {
@@ -389,9 +436,17 @@ impl NetworkClient {
         let status = response.status();
 
         if !status.is_success() && status.as_u16() != 206 {
+            let msg = if status.as_u16() == 401 || status.as_u16() == 403 {
+                format!(
+                    "Download request failed ({}): Authentication required or session expired. Refresh your cookies and retry.",
+                    status
+                )
+            } else {
+                format!("Download request failed: {}", status)
+            };
             return Err(AppError::Http {
                 status: status.as_u16(),
-                message: format!("Download request failed: {}", status),
+                message: msg,
             });
         }
 

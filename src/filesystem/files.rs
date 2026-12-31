@@ -184,6 +184,55 @@ pub async fn pick_file() -> Option<PathBuf> {
     .flatten()
 }
 
+/// Prompts user with native desktop file chooser dialog for Netscape `cookies.txt` files
+pub async fn pick_cookies_file() -> Option<PathBuf> {
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    {
+        return rfd::AsyncFileDialog::new()
+            .set_title("Select Netscape cookies.txt File")
+            .add_filter("Netscape Cookies File", &["txt"])
+            .pick_file()
+            .await
+            .map(|handle| handle.path().to_path_buf());
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
+    tokio::task::spawn_blocking(|| {
+        #[cfg(target_os = "macos")]
+        {
+            let output = std::process::Command::new("osascript")
+                .arg("-e")
+                .arg("POSIX path of (choose file with prompt \"Select Netscape cookies.txt File:\")")
+                .output()
+                .ok()?;
+            if output.status.success() {
+                let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                if !path_str.is_empty() {
+                    return Some(PathBuf::from(path_str));
+                }
+            }
+        }
+        #[cfg(target_os = "windows")]
+        {
+            let script = "[System.Reflection.Assembly]::LoadWithPartialName('System.windows.forms') | Out-Null; $f = New-Object System.Windows.Forms.OpenFileDialog; $f.Title = 'Select Netscape cookies.txt File'; $f.Filter = 'Cookies Files (*.txt)|*.txt|All Files (*.*)|*.*'; if ($f.ShowDialog() -eq 'OK') { $f.FileName }";
+            let output = std::process::Command::new("powershell")
+                .args(["-NoProfile", "-Command", script])
+                .output()
+                .ok()?;
+            if output.status.success() {
+                let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                if !path_str.is_empty() {
+                    return Some(PathBuf::from(path_str));
+                }
+            }
+        }
+        None
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
 /// Prompts user with native desktop save file dialog
 pub async fn pick_save_file(default_filename: &str, prompt_title: &str) -> Option<PathBuf> {
     #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]

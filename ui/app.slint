@@ -147,6 +147,9 @@ export component AppWindow inherits Window {
     in-out property <int> selected_speed_limit_index: 0;
     in-out property <int> selected_concurrency: 3;
     in-out property <int> selected_cookies_browser_index: 0;
+    in-out property <string> cookies_file_path: "";
+    in-out property <string> cookies_file_status: "";
+    in-out property <bool> cookies_file_valid: false;
     in-out property <bool> clipboard_monitor_enabled: true;
     in-out property <string> filename_template: "{title}.{ext}";
     in-out property <int> selected_asset_org_mode: 0;
@@ -343,6 +346,8 @@ export component AppWindow inherits Window {
     callback run_network_diagnostics(string);
     callback set_max_concurrency(int);
     callback set_cookies_browser(int);
+    callback browse_cookies_file();
+    callback clear_cookies_file();
     callback test_notification();
     callback set_notifications_enabled(bool);
     callback set_notification_sound_enabled(bool);
@@ -967,6 +972,9 @@ export component AppWindow inherits Window {
                 selected_speed_limit_index <=> root.selected_speed_limit_index;
                 selected_concurrency <=> root.selected_concurrency;
                 selected_cookies_browser_index <=> root.selected_cookies_browser_index;
+                cookies_file_path <=> root.cookies_file_path;
+                cookies_file_status <=> root.cookies_file_status;
+                cookies_file_valid <=> root.cookies_file_valid;
                 clipboard_monitor_enabled <=> root.clipboard_monitor_enabled;
                 proxy_enabled <=> root.proxy_enabled;
                 proxy_url_input <=> root.proxy_url_input;
@@ -1010,6 +1018,8 @@ export component AppWindow inherits Window {
                 set_speed_limit(idx) => { root.set_speed_limit(idx); }
                 set_max_concurrency(c) => { root.set_max_concurrency(c); }
                 set_cookies_browser(b) => { root.set_cookies_browser(b); }
+                browse_cookies_file() => { root.browse_cookies_file(); }
+                clear_cookies_file() => { root.clear_cookies_file(); }
                 set_clipboard_monitor(e) => { root.set_clipboard_monitor(e); }
                 set_default_audio_format(fmt) => { root.set_default_audio_format(fmt); }
                 set_default_audio_bitrate(br) => { root.set_default_audio_bitrate(br); }

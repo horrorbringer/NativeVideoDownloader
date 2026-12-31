@@ -12,6 +12,9 @@ export component SettingsTab inherits HorizontalLayout {
     in-out property <int> selected_speed_limit_index: 0;
     in-out property <int> selected_concurrency: 3;
     in-out property <int> selected_cookies_browser_index: 0;
+    in-out property <string> cookies_file_path: "";
+    in-out property <string> cookies_file_status: "";
+    in-out property <bool> cookies_file_valid: false;
     in-out property <bool> clipboard_monitor_enabled: true;
 
     in-out property <bool> proxy_enabled: false;
@@ -84,6 +87,8 @@ export component SettingsTab inherits HorizontalLayout {
     callback set_speed_limit(int);
     callback set_max_concurrency(int);
     callback set_cookies_browser(int);
+    callback browse_cookies_file();
+    callback clear_cookies_file();
     callback set_concurrent_fragments(int);
     callback set_clipboard_monitor(bool);
     callback set_default_audio_format(int);
@@ -661,28 +666,88 @@ export component SettingsTab inherits HorizontalLayout {
 
                         Rectangle { height: 1px; background: Theme.divider; }
 
-                        // Browser Cookies
-                        HorizontalLayout {
-                            alignment: space-between;
-                            VerticalLayout {
-                                spacing: 1px;
-                                Text { text: "Browser Account Cookies"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
-                                Text { text: "Use browser login for member-only or age-restricted streams."; color: Theme.text_muted; font-size: 11px; }
-                            }
+                        // Browser Cookies & Custom cookies.txt
+                        VerticalLayout {
+                            spacing: 9px;
+
                             HorizontalLayout {
-                                spacing: 6px;
+                                alignment: space-between;
                                 VerticalLayout {
-                                    alignment: center;
-                                    Dropdown {
-                                        width: 146px;
-                                        options: ["Guest (Off)", "Chrome", "Firefox", "Safari", "Brave", "Edge"];
-                                        current_index <=> root.selected_cookies_browser_index;
-                                        selected(idx) => { root.set_cookies_browser(idx); }
+                                    spacing: 1px;
+                                    Text { text: "Account Cookies"; color: Theme.text_primary; font-size: 12.5px; font-weight: 700; }
+                                    Text { text: "Use your browser session or a Netscape cookies.txt file for authenticated streams."; color: Theme.text_muted; font-size: 11px; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Dropdown {
+                                            width: 156px;
+                                            options: ["Guest (Off)", "Chrome", "Firefox", "Safari", "Brave", "Edge", "cookies.txt File"];
+                                            current_index <=> root.selected_cookies_browser_index;
+                                            selected(idx) => { root.set_cookies_browser(idx); }
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        ActionButton { text: "Reset Cache"; height: 28px; clicked => { root.clear_cache(); } }
                                     }
                                 }
-                                VerticalLayout {
-                                    alignment: center;
-                                    ActionButton { text: "Reset Cache"; height: 28px; clicked => { root.clear_cache(); } }
+                            }
+
+                            if root.selected_cookies_browser_index == 6: VerticalLayout {
+                                spacing: 7px;
+
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                        height: 28px;
+                                        background: Theme.input_bg;
+                                        border-radius: 4px;
+                                        border-width: 1px;
+                                        border-color: Theme.input_border;
+                                        clip: true;
+
+                                        HorizontalLayout {
+                                            padding-left: 9px;
+                                            padding-right: 9px;
+                                            spacing: 6px;
+                                            alignment: start;
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                Image {
+                                                    source: @image-url("../icons/folder.svg");
+                                                    width: 12px;
+                                                    height: 12px;
+                                                    colorize: Theme.icon_default;
+                                                }
+                                            }
+                                            Text {
+                                                text: root.cookies_file_path != "" ? root.cookies_file_path : "No cookies.txt file selected...";
+                                                color: root.cookies_file_path != "" ? Theme.text_primary : Theme.text_muted;
+                                                font-size: 11px;
+                                                vertical-alignment: center;
+                                                overflow: elide;
+                                            }
+                                        }
+                                    }
+                                    ActionButton { text: "Browse..."; primary: true; height: 28px; clicked => { root.browse_cookies_file(); } }
+                                    if root.cookies_file_path != "": ActionButton { text: "Clear"; height: 28px; clicked => { root.clear_cookies_file(); } }
+                                }
+
+                                if root.cookies_file_status != "": Rectangle {
+                                    background: root.cookies_file_valid ? Theme.success_bg : Theme.error_bg;
+                                    border-radius: 4px;
+                                    border-width: 1px;
+                                    border-color: root.cookies_file_valid ? Theme.success_border : Theme.error_border;
+                                    height: 28px;
+                                    HorizontalLayout {
+                                        padding-left: 9px; padding-right: 9px; spacing: 6px; alignment: start;
+                                        VerticalLayout { alignment: center; Rectangle { width: 6px; height: 6px; border-radius: 3px; background: root.cookies_file_valid ? Theme.success_text : Theme.error_text; } }
+                                        Text { text: root.cookies_file_status; color: root.cookies_file_valid ? Theme.success_text : Theme.error_text; font-size: 11px; vertical-alignment: center; overflow: elide; }
+                                    }
                                 }
                             }
                         }

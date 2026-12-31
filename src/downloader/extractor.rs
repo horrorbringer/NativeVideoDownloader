@@ -495,11 +495,36 @@ fn create_ytdlp_cmd(ytdlp_bin: &Path) -> Command {
     cmd
 }
 
-/// Helper to configure browser cookies with an on-disk cache to prevent repeating expensive
+/// Prefix used in cookie preference strings when a custom Netscape `cookies.txt` file is selected.
+pub const COOKIES_FILE_PREFIX: &str = "file:";
+
+/// Extracts the filesystem path from a `file:<path>` cookie preference string.
+pub fn cookies_file_path(spec: &str) -> Option<&str> {
+    let trimmed = spec.trim();
+    let path = trimmed.strip_prefix(COOKIES_FILE_PREFIX)?.trim();
+    if path.is_empty() {
+        None
+    } else {
+        Some(path)
+    }
+}
+
+/// Helper to configure browser cookies (or a user-provided Netscape `cookies.txt` file)
+/// with an on-disk cache for browser extraction to prevent repeating expensive
 /// macOS Keychain unlocks and SQLite cookie decryptions on every single operation.
 pub fn apply_browser_cookies(cmd: &mut Command, browser: &str) {
     let trimmed = browser.trim();
     if trimmed.is_empty() {
+        return;
+    }
+    if let Some(file_path) = cookies_file_path(trimmed) {
+        let path = Path::new(file_path);
+        if path.is_file() {
+            info!("Applying user-provided cookies file from {:?}", path);
+            cmd.arg("--cookies").arg(path);
+        } else {
+            warn!("Configured cookies.txt file does not exist: {:?}", path);
+        }
         return;
     }
     let bin_dir = get_bin_dir();
@@ -924,6 +949,339 @@ fn is_browser_cookie_error(lower_err: &str) -> bool {
         || lower_err.contains("app-bound")
 }
 
+/// Priority query parameter names that carry a canonical media/series ID.
+const URL_ID_QUERY_KEYS: &[&str] = &[
+    "v",
+    "series_id",
+    "video_id",
+    "drama_id",
+    "item_id",
+    "vid",
+    "book_id",
+    "album_id",
+    "episode_id",
+    "bvid",
+    "aid",
+    "tvid",
+    "modal_id",
+    "list",
+    "id",
+];
+
+fn strip_common_url_ext(seg: &str) -> &str {
+    for ext in [
+        ".html", ".htm", ".php", ".aspx", ".jsp", ".mp4", ".m3u8", ".mpd", ".webm", ".mkv", ".mov",
+        ".flv", ".ts", ".m4a", ".mp3", ".jpg", ".jpeg", ".png", ".webp", ".gif",
+    ] {
+        if seg.len() > ext.len() && seg[seg.len() - ext.len()..].eq_ignore_ascii_case(ext) {
+            return &seg[..seg.len() - ext.len()];
+        }
+    }
+    seg
+}
+
+fn is_valid_id_chars(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 64
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+fn is_generic_route_segment(lower: &str) -> bool {
+    matches!(
+        lower,
+        "index"
+            | "home"
+            | "public"
+            | "video"
+            | "videos"
+            | "player"
+            | "play"
+            | "watch"
+            | "detail"
+            | "details"
+            | "drama"
+            | "dramas"
+            | "series"
+            | "movie"
+            | "movies"
+            | "show"
+            | "shows"
+            | "vod"
+            | "id"
+            | "list"
+            | "search"
+            | "category"
+            | "categories"
+            | "tag"
+            | "tags"
+            | "page"
+            | "episode"
+            | "episodes"
+            | "ep"
+            | "master"
+            | "playlist"
+            | "stream"
+            | "live"
+            | "shorts"
+            | "reel"
+            | "reels"
+            | "pin"
+            | "post"
+            | "posts"
+            | "status"
+            | "statuses"
+            | "comments"
+            | "embed"
+            | "clip"
+            | "clips"
+            | "en"
+            | "zh"
+            | "km"
+            | "th"
+            | "vi"
+            | "ja"
+            | "ko"
+    )
+}
+
+fn is_quality_or_episode_marker(lower: &str) -> bool {
+    if matches!(
+        lower,
+        "240p" | "360p" | "480p" | "540p" | "720p" | "1080p" | "1440p" | "2160p" | "4k" | "8k"
+    ) {
+        return true;
+    }
+    if let Some(rest) = lower
+        .strip_prefix("ep-")
+        .or_else(|| lower.strip_prefix("ep_"))
+        .or_else(|| lower.strip_prefix("episode-"))
+        .or_else(|| lower.strip_prefix("episode_"))
+        .or_else(|| lower.strip_prefix("ep"))
+    {
+        if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()) {
+            return true;
+        }
+    }
+    // Match s01e01 / s1e2 style episode tags
+    if let Some(rest) = lower.strip_prefix('s') {
+        if let Some((season, ep)) = rest.split_once('e') {
+            if !season.is_empty()
+                && !ep.is_empty()
+                && season.chars().all(|c| c.is_ascii_digit())
+                && ep.chars().all(|c| c.is_ascii_digit())
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn extract_trailing_slug_numeric_id(seg: &str) -> Option<&str> {
+    let (_, tail) = seg.rsplit_once('-')?;
+    if tail.len() >= 4 && tail.len() <= 32 && tail.chars().all(|c| c.is_ascii_digit()) {
+        Some(tail)
+    } else {
+        None
+    }
+}
+
+/// Extracts a canonical video/series/media ID from an arbitrary URL, if one is present.
+pub fn extract_id_from_url(url: &str) -> Option<String> {
+    let parsed = reqwest::Url::parse(url.trim()).ok()?;
+
+    // 1. Priority query parameters (e.g. ?v=..., ?series_id=..., ?id=...)
+    let query_pairs: Vec<(String, String)> = parsed
+        .query_pairs()
+        .map(|(k, v)| (k.to_ascii_lowercase(), v.trim().to_string()))
+        .collect();
+    for key in URL_ID_QUERY_KEYS {
+        if let Some((_, val)) = query_pairs.iter().find(|(k, _)| k == key) {
+            if is_valid_id_chars(val) {
+                return Some(val.clone());
+            }
+        }
+    }
+
+    let host = parsed.host_str().unwrap_or("").to_ascii_lowercase();
+    let segments: Vec<&str> = parsed
+        .path()
+        .split('/')
+        .filter(|s| !s.is_empty())
+        .collect();
+
+    // 2. Short-link hosts where the first path segment is the ID
+    if matches!(
+        host.as_str(),
+        "youtu.be"
+            | "b23.tv"
+            | "pin.it"
+            | "fb.watch"
+            | "v.douyin.com"
+            | "vm.tiktok.com"
+            | "vt.tiktok.com"
+    ) {
+        if let Some(first) = segments.first().map(|s| strip_common_url_ext(s)) {
+            let lower = first.to_ascii_lowercase();
+            if first.len() >= 2 && is_valid_id_chars(first) && !is_generic_route_segment(&lower) {
+                return Some(first.to_string());
+            }
+        }
+    }
+
+    // 3. Known labeled path patterns (e.g. /player/<series>/<vid>, /video/<id>, /reel/<id>, /id/<id>)
+    for (idx, seg) in segments.iter().enumerate() {
+        let lower = seg.to_ascii_lowercase();
+
+        if lower == "player" {
+            // Prefer /player/<series_id>/<vid> when an episode vid is present, else /player/<series_id>
+            if let Some(vid_raw) = segments.get(idx + 2) {
+                let vid = strip_common_url_ext(vid_raw);
+                let vid_lower = vid.to_ascii_lowercase();
+                if is_valid_id_chars(vid)
+                    && !is_generic_route_segment(&vid_lower)
+                    && !is_quality_or_episode_marker(&vid_lower)
+                {
+                    return Some(vid.to_string());
+                }
+            }
+            if let Some(sid_raw) = segments.get(idx + 1) {
+                let sid = strip_common_url_ext(sid_raw);
+                let sid_lower = sid.to_ascii_lowercase();
+                if is_valid_id_chars(sid)
+                    && !is_generic_route_segment(&sid_lower)
+                    && !is_quality_or_episode_marker(&sid_lower)
+                {
+                    return Some(sid.to_string());
+                }
+            }
+            continue;
+        }
+
+        let is_strict_id_prefix = matches!(
+            lower.as_str(),
+            "id" | "video"
+                | "videos"
+                | "shorts"
+                | "embed"
+                | "reel"
+                | "reels"
+                | "p"
+                | "pin"
+                | "status"
+                | "statuses"
+                | "comments"
+                | "post"
+                | "v"
+        );
+        let is_loose_id_prefix = matches!(
+            lower.as_str(),
+            "drama" | "series" | "detail" | "play" | "watch" | "movie" | "show" | "vod" | "clip"
+        );
+
+        if is_strict_id_prefix || is_loose_id_prefix {
+            if let Some(next_raw) = segments.get(idx + 1) {
+                let next = strip_common_url_ext(next_raw);
+                let next_lower = next.to_ascii_lowercase();
+                if !is_valid_id_chars(next)
+                    || is_generic_route_segment(&next_lower)
+                    || is_quality_or_episode_marker(&next_lower)
+                {
+                    continue;
+                }
+                if let Some(slug_id) = extract_trailing_slug_numeric_id(next) {
+                    return Some(slug_id.to_string());
+                }
+                if is_strict_id_prefix || next.chars().any(|c| c.is_ascii_digit()) {
+                    return Some(next.to_string());
+                }
+            }
+        }
+    }
+
+    // 4. Generic right-to-left path fallback for numeric or alphanumeric ID segments
+    for seg in segments.iter().rev() {
+        let cleaned = strip_common_url_ext(seg);
+        let lower = cleaned.to_ascii_lowercase();
+        if !is_valid_id_chars(cleaned)
+            || is_generic_route_segment(&lower)
+            || is_quality_or_episode_marker(&lower)
+        {
+            continue;
+        }
+
+        // Pure numeric ID (skip common 4-digit calendar years like /2025/04/video.mp4)
+        if cleaned.len() >= 3 && cleaned.chars().all(|c| c.is_ascii_digit()) {
+            if cleaned.len() == 4 {
+                if let Ok(num) = cleaned.parse::<u32>() {
+                    if (1900..=2099).contains(&num) {
+                        continue;
+                    }
+                }
+            }
+            return Some(cleaned.to_string());
+        }
+
+        // Slug ending in numeric ID (e.g. my-cool-drama-987654 -> 987654)
+        if let Some(slug_id) = extract_trailing_slug_numeric_id(cleaned) {
+            return Some(slug_id.to_string());
+        }
+
+        // Mixed alphanumeric ID token (at least one digit and one letter, length >= 5)
+        let has_digit = cleaned.chars().any(|c| c.is_ascii_digit());
+        let has_alpha = cleaned.chars().any(|c| c.is_ascii_alphabetic());
+        if cleaned.len() >= 5 && has_digit && has_alpha && !cleaned.contains('-') {
+            return Some(cleaned.to_string());
+        }
+    }
+
+    None
+}
+
+/// Appends `[id]` extracted from `url` to `title` if an ID is found and not already present.
+/// Preserves any trailing media file extension (e.g. `clip.mp4` -> `clip [12345].mp4`).
+pub fn append_url_id_to_title(title: &str, url: &str) -> String {
+    let trimmed = title.trim();
+    let Some(id) = extract_id_from_url(url) else {
+        return trimmed.to_string();
+    };
+    if trimmed.is_empty() {
+        return format!("[{}]", id);
+    }
+    if trimmed.contains(&id) {
+        return trimmed.to_string();
+    }
+
+    let (stem, ext_opt) = crate::filesystem::split_stem_and_ext(trimmed);
+    if let Some(ext) = ext_opt {
+        format!("{} [{}].{}", stem.trim_end(), id, ext)
+    } else {
+        format!("{} [{}]", trimmed, id)
+    }
+}
+
+/// Applies the URL's ID to `metadata.title` (and updates matching series-prefixed playlist entry titles).
+pub fn apply_url_id_to_metadata(metadata: &mut VideoMetadata, url: &str) {
+    let orig_title = metadata.title.trim().to_string();
+    let updated_title = append_url_id_to_title(&orig_title, url);
+    if updated_title == orig_title {
+        return;
+    }
+
+    if metadata.is_playlist && !orig_title.is_empty() {
+        for entry in &mut metadata.playlist_entries {
+            if let Some(rest) = entry.title.strip_prefix(&orig_title) {
+                if rest.is_empty() || rest.starts_with(' ') || rest.starts_with('-') {
+                    entry.title = format!("{}{}", updated_title, rest);
+                }
+            }
+        }
+    }
+
+    metadata.title = updated_title;
+}
+
 /// Inspects a video or album/playlist streaming URL to fetch metadata with optional browser cookies and proxy
 pub async fn inspect_video_with_options(
     url: &str,
@@ -931,7 +1289,16 @@ pub async fn inspect_video_with_options(
     proxy: Option<&str>,
 ) -> Result<VideoMetadata> {
     let normalized_url = normalize_media_url(url);
-    let url = normalized_url.as_str();
+    let mut meta = inspect_video_with_options_inner(&normalized_url, cookies_browser, proxy).await?;
+    apply_url_id_to_metadata(&mut meta, &normalized_url);
+    Ok(meta)
+}
+
+async fn inspect_video_with_options_inner(
+    url: &str,
+    cookies_browser: Option<&str>,
+    proxy: Option<&str>,
+) -> Result<VideoMetadata> {
 
     // Fast path: Custom short drama native parsers without yt-dlp delay
     if url.contains("anyreel.app")
@@ -1042,8 +1409,10 @@ pub async fn inspect_video_with_options(
                     first_line
                 );
                 if let Some(b) = cookies_browser {
-                    let cache_file = get_bin_dir().join(format!("cookies_{}.txt", b.trim()));
-                    let _ = std::fs::remove_file(&cache_file);
+                    if cookies_file_path(b).is_none() {
+                        let cache_file = get_bin_dir().join(format!("cookies_{}.txt", b.trim()));
+                        let _ = std::fs::remove_file(&cache_file);
+                    }
                 }
                 if let Ok(guest_meta) = Box::pin(inspect_video_with_options(url, None, proxy)).await {
                     info!("Guest mode inspection succeeded for {}", url);
@@ -4470,8 +4839,10 @@ where
                 err_detail
             );
             if let Some(b) = cookies_browser {
-                let cache_file = get_bin_dir().join(format!("cookies_{}.txt", b.trim()));
-                let _ = std::fs::remove_file(&cache_file);
+                if cookies_file_path(b).is_none() {
+                    let cache_file = get_bin_dir().join(format!("cookies_{}.txt", b.trim()));
+                    let _ = std::fs::remove_file(&cache_file);
+                }
             }
             return Box::pin(download_stream(
                 &target_url,
@@ -4946,6 +5317,161 @@ pub fn parse_extractor_progress_line(line: &str) -> Option<DownloadProgress> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_extract_id_from_url_across_platforms() {
+        assert_eq!(
+            extract_id_from_url("https://hongguoduanju.com/detail?series_id=7722534784567626814").as_deref(),
+            Some("7722534784567626814")
+        );
+        assert_eq!(
+            extract_id_from_url("https://hongguoduanju.com/player/7722534784567626814").as_deref(),
+            Some("7722534784567626814")
+        );
+        assert_eq!(
+            extract_id_from_url("https://hongguoduanju.com/player/7722534784567626814/7722534784567626899").as_deref(),
+            Some("7722534784567626899")
+        );
+        assert_eq!(
+            extract_id_from_url("https://hongguoduanju.com/video/public/7722534784567626899/360p.mp4").as_deref(),
+            Some("7722534784567626899")
+        );
+        assert_eq!(
+            extract_id_from_url("https://huangguoai.com/en/video/21245/ep-3/").as_deref(),
+            Some("21245")
+        );
+        assert_eq!(
+            extract_id_from_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42").as_deref(),
+            Some("dQw4w9WgXcQ")
+        );
+        assert_eq!(
+            extract_id_from_url("https://youtu.be/dQw4w9WgXcQ?si=abc").as_deref(),
+            Some("dQw4w9WgXcQ")
+        );
+        assert_eq!(
+            extract_id_from_url("https://www.tiktok.com/@creator/video/7123456789012345678").as_deref(),
+            Some("7123456789012345678")
+        );
+        assert_eq!(
+            extract_id_from_url("https://www.bilibili.com/video/BV1xx411c7mD/?p=1").as_deref(),
+            Some("BV1xx411c7mD")
+        );
+        assert_eq!(
+            extract_id_from_url("https://www.pinterest.com/pin/987654321/").as_deref(),
+            Some("987654321")
+        );
+        assert_eq!(
+            extract_id_from_url("https://x.com/user/status/1845123456789012345").as_deref(),
+            Some("1845123456789012345")
+        );
+        assert_eq!(
+            extract_id_from_url("https://www.instagram.com/reel/C9xYz123AbC/").as_deref(),
+            Some("C9xYz123AbC")
+        );
+        assert_eq!(
+            extract_id_from_url("https://kisskh.co/Drama/Some-Drama?id=9876").as_deref(),
+            Some("9876")
+        );
+        assert_eq!(
+            extract_id_from_url("https://example.com/index.php/vod/play/id/30/sid/1/nid/2.html").as_deref(),
+            Some("30")
+        );
+        assert_eq!(
+            extract_id_from_url("https://example.com/drama/my-awesome-drama-987654").as_deref(),
+            Some("987654")
+        );
+        assert_eq!(
+            extract_id_from_url("https://example.com/2025/04/movie.mp4"),
+            None
+        );
+    }
+
+    #[test]
+    fn test_append_url_id_to_title_and_metadata() {
+        assert_eq!(
+            append_url_id_to_title("My Drama", "https://hongguoduanju.com/detail?series_id=7722534784567626814"),
+            "My Drama [7722534784567626814]"
+        );
+        // Idempotent when ID is already present
+        assert_eq!(
+            append_url_id_to_title("My Drama [7722534784567626814]", "https://hongguoduanju.com/detail?series_id=7722534784567626814"),
+            "My Drama [7722534784567626814]"
+        );
+        assert_eq!(
+            append_url_id_to_title("Hongguo Drama 7722534784567626814", "https://hongguoduanju.com/detail?series_id=7722534784567626814"),
+            "Hongguo Drama 7722534784567626814"
+        );
+        // Preserves media extension
+        assert_eq!(
+            append_url_id_to_title("clip.mp4", "https://cdn.example.com/123456/clip.mp4"),
+            "clip [123456].mp4"
+        );
+        // Unchanged when URL has no ID
+        assert_eq!(
+            append_url_id_to_title("movie.mp4", "https://example.com/movie.mp4"),
+            "movie.mp4"
+        );
+
+        // Playlist metadata updates both series title and prefixed episode titles without duplication
+        let mut meta = VideoMetadata {
+            url: "https://hongguoduanju.com/video/public/111/360p.mp4".to_string(),
+            title: "My Drama".to_string(),
+            is_playlist: true,
+            playlist_count: 2,
+            playlist_entries: vec![
+                PlaylistEntry {
+                    title: "My Drama - EP 01".to_string(),
+                    url: "https://hongguoduanju.com/video/public/111/360p.mp4".to_string(),
+                    referer: None,
+                },
+                PlaylistEntry {
+                    title: "EP02".to_string(),
+                    url: "https://hongguoduanju.com/video/public/222/360p.mp4".to_string(),
+                    referer: None,
+                },
+            ],
+            ..Default::default()
+        };
+        apply_url_id_to_metadata(&mut meta, "https://hongguoduanju.com/detail?series_id=7722534784567626814");
+        assert_eq!(meta.title, "My Drama [7722534784567626814]");
+        assert_eq!(meta.playlist_entries[0].title, "My Drama [7722534784567626814] - EP 01");
+        assert_eq!(meta.playlist_entries[1].title, "EP02");
+    }
+
+    #[test]
+    fn test_cookies_file_path_helper() {
+        assert_eq!(cookies_file_path("file:/tmp/cookies.txt"), Some("/tmp/cookies.txt"));
+        assert_eq!(cookies_file_path("  file: /tmp/my cookies.txt  "), Some("/tmp/my cookies.txt"));
+        assert_eq!(cookies_file_path("file:   "), None);
+        assert_eq!(cookies_file_path("chrome"), None);
+    }
+
+    #[test]
+    fn test_apply_browser_cookies_with_custom_file() {
+        let tmp_path = std::env::temp_dir().join(format!(
+            "nvd_test_cookies_{}.txt",
+            std::process::id()
+        ));
+        std::fs::write(
+            &tmp_path,
+            "# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tFALSE\t0\tsid\tval\n",
+        )
+        .unwrap();
+
+        let mut cmd = Command::new("yt-dlp");
+        let spec = format!("{}{}", COOKIES_FILE_PREFIX, tmp_path.display());
+        apply_browser_cookies(&mut cmd, &spec);
+
+        let args: Vec<String> = cmd
+            .as_std()
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(args, vec!["--cookies".to_string(), tmp_path.display().to_string()]);
+        assert!(tmp_path.exists());
+
+        let _ = std::fs::remove_file(&tmp_path);
+    }
 
     #[tokio::test]
     async fn test_clear_all_caches() {
